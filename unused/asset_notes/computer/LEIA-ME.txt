@@ -1,0 +1,39 @@
+COMPUTADOR DE BORDO - ARQUIVOS PERSONALIZAVEIS
+===============================================
+Pasta no jogo:  mods/data/policeModSZK/assets/computer/
+
+1) BRASAO (o quadrado do topo esquerdo)
+   Pasta:   assets/computer/badge/
+   Padrao:  brasao.png   (128x128, fundo transparente)
+   - Coloque quantos PNGs quiser nessa pasta.
+   - Para escolher qual aparece, edite no settingscomputer.ini:  badge_png = nome_do_arquivo.png
+   - Se o nome do ini nao existir, usa o 1o .png da pasta (ordem alfabetica).
+   - Pasta sem nenhum PNG (ou show_badge = 0) = o quadrado some, nao fica branco.
+
+2) ICONE DO WIDGET (a bolinha que abre o computador)
+   Pasta:   assets/computer/widget/
+   Padrao:  widget_computer.png   (256x256, fundo transparente)
+   - Para trocar: substitua o arquivo OU coloque outro PNG na pasta e
+     escreva o nome em  widget_icon = outro.png  no settingscomputer.ini.
+   - Se nao achar, usa o antigo assets/widgets/widget_computer.png.
+
+3) BOTOES E LINHAS (fundo dos textos - todos pretos com borda vermelha)
+   Pasta:   assets/computer/   (256x64, cantos transparentes)
+   btn_red.png    botao normal (abas, anterior/proxima, voltar, -, +) e ocorrencia EM ANDAMENTO
+   btn_sel.png    aba selecionada e ocorrencia NOVA (borda vermelha grossa)
+   btn_dark.png   ocorrencias do historico (concluida/cancelada/expirada)
+   btn_close.png  botao FECHAR
+   Se algum PNG faltar, o fundo fica PRETO (as letras brancas sempre aparecem).
+
+POSICAO E TAMANHO  ->  mods/data/policeModSZK/settingscomputer.ini   secao [computer]
+   widget_x / widget_y   posicao do widget na tela
+   widget_size           tamanho do widget (40..400)
+   panel_x / panel_y     posicao do painel aberto
+   panel_size            tamanho do painel em % (30..150)
+   always_visible        1 = widget tambem a pe | 0 = so dentro do veiculo
+   enabled               1 = liga | 0 = desliga o computador
+   show_badge            1 = mostra o brasao | 0 = esconde
+   badge_png             nome do PNG do brasao (pasta badge/)
+   widget_icon           nome do PNG do widget (pasta widget/)
+- O jogo RELE o arquivo sozinho (~1,5 s). Salvou o .ini, ja muda com o jogo aberto.
+- Nao edite o .ini enquanto estiver no modo "arrastar widgets".

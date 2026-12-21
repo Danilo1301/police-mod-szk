@@ -1,0 +1,22 @@
+V240 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.bat / build.ps1 e instale os .so novos (32 e 64 bits).
+Mudanca so em src/Partners.cpp (alem das da V239). A sintaxe das funcoes alteradas foi conferida com compilador de teste (stubs).
+
+PROBLEMA VISTO NO LOG (policeModSZK_1.log, 23:02:53 a 23:03:13):
+ Os 3 parceiros ficaram ~20 s com "lutando=9993" (presos nesse bandido) enquanto OUTRO bandido (10757) atirava neles: o "ON TASK"
+ mostra 5378 e 2563 perdendo 25 de vida varias vezes e o jogador perdendo 8, tudo do 10757. Quando o 9993 morreu, eles trocaram
+ para o 10757 e mataram em ~1 s. Ou seja: o alvo era escolhido UMA vez (o mais perto) e so trocava quando ele sumia. Se o alvo
+ estava atras de parede / longe / sem linha de tiro, o parceiro ficava parado olhando pra ele.
+
+CORRECAO (src/Partners.cpp):
+ - Novo "atirador ativo" (IsActiveAttacker): quem recebeu ordem de atirar na equipe nos ultimos ~2 s, ou causou dano / foi flagrado
+   atacando nos ultimos 4 s (s_attackerHitMs).
+ - Escolha do alvo (parceiro livre): quem esta atirando na equipe vem ANTES do mais perto.
+ - Parceiro lutando: a cada 2 s reavalia. Troca de alvo se (a) outro bandido esta atirando na equipe e o atual nao, ou (b) ha um alvo
+   a mais de 4 m mais perto (entre os do mesmo tipo). Log: "Partners: TROCA DE ALVO parceiro=.. de=.. para=.. motivo=.. distAntigo=.. distNovo=..".
+ - Regra mantida: armado que so esta na rua NAO e alvo; quem ainda nao atirou nem foi marcado como hostil pelo mod nao e alvo.
+ - Depois que o alvo morre / rende / e algemado, os parceiros voltam a seguir como no mod original (nada mexido).
+
+NAO RESOLVIDO / PRECISA DE LOG:
+ - "Parceiro que nem quis atirar": no log aparece um parceiro (1540) com lutando=0 por ~1 s ao descer da viatura (23:01:54), depois
+   engaja. Se acontecer de novo, mande o log: o DIAG mostra carro/esperando/parado/posturaSusp de cada parceiro.
+ - Parceiro dentro da viatura nao atira (regra antiga: "busy" se IS_CHAR_IN_ANY_CAR). Visto no log 23:01:46-52 (carro=1, hostis=6).

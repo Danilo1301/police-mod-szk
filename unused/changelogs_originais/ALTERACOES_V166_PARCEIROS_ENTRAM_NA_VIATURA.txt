@@ -1,0 +1,67 @@
+V166 - P3/P4 ENTRAM NA VIATURA QUANDO EU ENTRO DE PASSAGEIRO (motorista espera)
+==========================================================================
+
+CAUSA (deduzida do codigo): quando eu sentava de passageiro, a patrulha do motorista comecava NO MESMO INSTANTE (PD_WAIT_PLAYER -> PD_ACTIVE ->
+PM_PATROL). A viatura saia andando e os outros parceiros (P3/P4), que ainda estavam a pe ao lado do carro, nao conseguiam mais entrar
+(nao da para embarcar em carro andando). Por isso eles "seguiam ate perto do carro e paravam".
+
+CORRECAO (src/Partners.cpp)
+1) Novo PdPartnersStillBoarding: enquanto houver parceiro a pe (nao esperando/revistando/combatendo), a menos de 45 m e com banco livre,
+   o motorista NAO manda nenhuma ordem de direcao: a viatura fica parada. Maximo 10 s (depois sai de qualquer jeito).
+   Vale so no comeco da patrulha, no modo automatico/ambos (no modo manual quem dirige sou eu).
+   Logs: "motorista aguardando os outros parceiros entrarem..." / "parceiros embarcaram (ou tempo esgotado) - patrulha liberada".
+2) UpdatePartnerRideAlong mais rapido: manda o parceiro a pe entrar apos 1,5 s (antes 2,5 s) e coloca no banco (warp) apos 8 s (antes 12 s),
+   para ficar dentro dos 10 s da espera do motorista.
+Ordem dos bancos continua: P3 atras do motorista, P4 atras do passageiro da frente (banco livre se ocupado).
+
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK). Os .so do zip sao os antigos: rode ndk-build.
+Se ainda falhar, mande o log (linhas "motorista aguardando", "passageiro ref=", "embarque por funcao").
+
+----------------------------------------------------------------------------------------------------
+V166 (versao final): EMBARQUE EM QUALQUER DISTANCIA + DESCER JUNTO NA HORA (experimentos removidos)
+----------------------------------------------------------------------------------------------------
+Retorno do teste: a base funcionou so com o parceiro MUITO perto da viatura; longe nao entrava (o codigo ignorava quem estava a mais de 70 m e a ordem de
+entrar tinha so 15 s de tempo). Depois que eu saia, eles ficavam ~2 s sentados (o mod so reagia quando eu ja estava totalmente fora).
+
+1) EMBARQUE (src/Partners.cpp, UpdatePartnerRideAlong): sem limite de distancia. Entrei na viatura do motorista parceiro -> todo parceiro a pe
+   (nao revistando/combatendo) vai ate a viatura e entra no banco (ordem com 60 s de tempo, reenviada a cada 4 s). Se nao entrar: warp no banco
+   (10 s se estiver a menos de 35 m; 20 s em qualquer distancia). Nao depende do widget esperar/seguir nem do modo manual/automatico.
+   So funciona com "Selecionar motorista" ligado (motorista Off = nao faz nada).
+2) ESPERA DO MOTORISTA (modo automatico): aguarda parceiros a pe ate 150 m, maximo 20 s, antes de sair andando.
+3) DESCER: os parceiros passageiros descem NO INICIO da minha animacao de sair (CAR_GETOUT_LHS/RHS, conferida a cada 100 ms), sem esperar eu
+   ficar totalmente fora. O gatilho antigo (eu fora do carro) continua como garantia. O motorista continua sentado ate 2 cliques no widget.
+   Log: "Partners: parceiro ref=.. descendo junto comigo".
+4) Menu/ini: o menu de experimentos (Base/Exp 1-4) foi REMOVIDO (settings.ini experimento_embarque e texto t_experimento_embarque tambem).
+5) Diagnostico no log mantido: linhas "Partners: embarque diag ..." e "Partners: passageiro ref=..".
+
+ARQUIVOS: src/Partners.cpp / Partners.h, src/ModData.cpp, src/LanguageBuiltinPtBr.inc, localization/policeModSZK/*.ini.
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK). Os .so do zip sao os antigos: rode ndk-build.
+Se ainda sentarem demais ao descer, mande o log (se nao aparecer "descendo junto comigo", o nome da animacao de sair nao bateu neste jogo).
+
+----------------------------------------------------------------------------------------------------
+V166 (correcao da causa real): "PARAR + SEGUIR" AGORA E FEITO SOZINHO AO ENTRAR NA VIATURA
+----------------------------------------------------------------------------------------------------
+Retorno: so entravam se estivessem perto E eu clicasse parar + seguir no widget. Isso mostra a causa: com o widget em "esperar"
+(g_partnersWaiting) o sistema de postura poe o parceiro parado em IDLE_armed, e essa animacao derruba a ordem de entrar no carro. As versoes
+anteriores ignoravam o esperar mas a postura continuava ativa. Parar + seguir resolvia porque seguir desliga o esperar e solta a postura.
+CORRECAO (src/Partners.cpp, UpdatePartnerRideAlong):
+- Ao eu estar numa viatura cujo motorista e um parceiro (motorista ligado), o mod faz o "seguir" UMA vez por entrada: g_partnersWaiting = false +
+  MakePartnersFollow() (o mesmo caminho do clique: solta postura, tira o esperar, embarca por funcao sem limite de 40 m). Log:
+  "Partners: embarque - seguir forcado ao entrar na viatura (estava em esperar: sim/nao)".
+- A ordem de entrar agora tambem limpa a animacao/postura do parceiro (PostureStop + SetAnim vazio) antes de mandar entrar.
+- Parceiro ja perto da porta (<3,5 m) nao tem a ordem cancelada/reenviada nos primeiros 9 s (deixa a animacao de entrar terminar).
+- Mantido: qualquer distancia, warp de seguranca (10 s perto / 20 s longe), descer junto no inicio da animacao de sair.
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK). Rode ndk-build.
+
+----------------------------------------------------------------------------------------------------
+V166 (3a correcao): PARCEIRO ANDA ATE A PORTA ANTES DE ENTRAR
+----------------------------------------------------------------------------------------------------
+Retorno: mesmo com parar + seguir, so entra quem esta LITERALMENTE colado na porta. A tarefa "entrar no carro" do jogo nao leva o ped ate a viatura
+de longe (ele para no meio do caminho). Correcao (UpdatePartnerRideAlong):
+1) Longe da porta do banco dele (> 3 m): o mod manda ANDAR/CORRER ate a porta (TASK_GO_TO_COORD_ANY_MEANS, com caminho), reenviando a cada 2,5 s.
+   Porta = lado do banco (P2 banco 0 direita/frente; P3 banco 1 esquerda/tras; P4 banco 2 direita/tras).
+2) Colado na porta (< 3 m): manda ENTRAR no banco (reenvia a cada 4 s).
+3) Se em 14 s ainda esta a pe: warp no banco, de qualquer distancia.
+Log: "passageiro ref=.. (porta a X m, carro a Y m) - indo ate a porta / colado na porta, mandado entrar / warp".
+Mantido: seguir automatico ao entrar (tira do esperar/postura), descer junto no inicio da animacao de sair.
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK). Rode ndk-build.

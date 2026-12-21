@@ -1,0 +1,10 @@
+V104 (base v103_2)
+
+1) Placa duplicada: DocsWindow::ShowVehicleResults ignora chamada repetida (mesmo veiculo/modo) em 3 s -> nao fala nem abre a janela duas vezes.
+2) Ini [chances] chance_of_exiting_vehicle_when_shot (padrao 0.25): fugitivo cujo carro e alvejado (nao so ele) (queda de vida + opcode 031A) rola a chance de descer. Cooldown 2,5 s entre rolagens.
+3) Veiculo abordado com ocupantes: botao "Opcoes de passageiros" no fim do menu -> Motorista / Passageiro 1..3 (so os existentes) -> menu sem widget com RG, CNH, Conversar e Voltar (volta ao menu do carro).
+4) Menu de testes > "Funcoes auxiliares" (liga/desliga, salvo em settings.ini [aux_functions]):
+   - Viatura que passa entra na perseguicao (padrao Off): durante fuga de carro, viatura num raio de 60 m do fugitivo rola chance (settings.ini chase_join_chance, padrao 0.5 = 50%) e passa a seguir o fugitivo com sirene.
+5) Textos novos nos 4 idiomas (localizations/*.ini + LanguageBuiltinPtBr.inc): t_opcoes_passageiros, t_motorista, t_passageiro, t_funcoes_auxiliares, t_dica_viatura_persegue, t_viatura_aderiu_perseguicao.
+Obs.: nao compilado aqui (sem NDK); recompile para gerar as .so.
+Ajuste: ao descer por causa de tiro no carro, entra o mesmo fluxo de quem desce normalmente (correr / atirar nos policiais / render), pois usa a mesma saida de veiculo (AICriminal: wasInCar && !inCarNow).

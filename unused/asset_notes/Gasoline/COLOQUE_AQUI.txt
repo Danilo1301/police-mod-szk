@@ -1,0 +1,3 @@
+gasoline1.png  = borda/fundo (pode desligar no menu teste)
+gasoline2.png  = parte que ESTICA pela esquerda (combustivel)
+Icongasoline.png = icone ao lado (pode desligar no menu teste)

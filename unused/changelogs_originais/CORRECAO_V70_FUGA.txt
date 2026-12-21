@@ -1,0 +1,27 @@
+CORRECAO v70 - fuga apos batida e fuga que parava de funcionar
+
+1) Bateu (ex.: moto) e se rendia sozinho
+   - src/AICriminal.cpp: ao cair/descer do veiculo em fuga, agora SEMPRE corre a pe
+     (removido o sorteio "fica parado 2-3s e rende").
+   - Rendicao automatica por ficar perto do policial tambem foi desligada para quem esta
+     fugindo. Quem corre so para/rende se o JOGADOR causar dano (tiro, soco, atropelamento...)
+     - logica ja existente em src/Ped.cpp (o dano da propria queda tem 3s de tolerancia).
+   - A chave chance_of_fleeing_on_foot_after_crash do settings.ini continua existindo,
+     mas e IGNORADA (sempre corre).
+
+2) Depois que um fugiu, os outros nao fugiam mais (so apos "Abortar ocorrencia")
+   - src/Pullover.cpp: a ordem de parada pulava o sorteio de fuga em qualquer veiculo que
+     ja estivesse com o icone/widget ativo (showWidget), mesmo sem ter rolado a chance.
+     Agora existe a flag Vehicle::flags.fleeRolled: so pula se a chance JA foi rolada
+     naquele veiculo. Cada veiculo novo sempre rola a chance do INI, independente de
+     outro ter fugido.
+   - Limpa estado velho (fuga agendada / forceStayInVehicle) antes do sorteio.
+   - src/Chase.cpp: novo Chase::PruneInvalid() tira da lista de fuga veiculos que sumiram.
+   - FreeVehicle e AbortChase zeram fleeRolled.
+   - Corrigido "return;" em funcao bool (PulloverClosestTargetImpl) que nao compilaria.
+
+Obs.: a chance de o veiculo ser "irregular" (20% roubado / 20% documento vencido) e fixa
+no codigo (Vehicle.cpp); o INI so controla a chance de FUGIR quando irregular.
+
+Arquivos alterados: AICriminal.cpp, Pullover.cpp, Chase.cpp, Chase.h, Vehicle.h, ModData.cpp
+Precisa recompilar o .so (a pasta obj/ foi removida do zip para ficar leve).

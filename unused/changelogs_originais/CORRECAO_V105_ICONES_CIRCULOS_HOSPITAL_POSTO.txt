@@ -1,0 +1,34 @@
+V105 (base v114)
+
+1) Icone do blip por local (menu de testes):
+   - Definir delegacia / Definir hospital / Definir posto de gasolina > escolher o local > "Icone no mapa".
+   - Lista todos os .png que estiverem em mods/data/policeModSZK/assets/map/ (+ "Icone padrao").
+   - Cada delegacia/hospital/posto tem o seu. Padrao: police_dep.png / hospital_dep.png / gas_station.png.
+   - Muda o blip do radar/mapa e o blip 3D da delegacia (quando "Blip 3D da delegacia" esta On).
+   - Salvo no .ini do local: chave icon = "arquivo.png" (vazio = padrao).
+   - Hospital e posto nao tem blip 3D no mod, so radar/mapa.
+
+2) Circulo vermelho (esfera) - tamanho e esconder, em cada menu "Definir ...":
+   - "Tamanho do circulo vermelho (%)": 10 a 100 (padrao 100). Delegacia = Deixar criminoso e Pegar parceiro
+     (todas as delegacias). Hospital = Deixar vitima (todos). Posto = Abastecer (todos).
+     A area que ativa acompanha o tamanho do circulo.
+   - "Sumir com marcador vermelho": Off/On. Some com o circulo de TODOS do tipo; o gatilho continua funcionando.
+   - Salvo em settings.ini [blips]: police_/hospital_/gas_ + circle_scale / hide_circle.
+
+3) Novos menus em Opcoes de testes:
+   - "Definir hospital": Hospital novo / mais proximo / lista. Cada um: Blip do hospital, Deixar vitima,
+     Icone no mapa, Excluir. Arquivos em data/bases_hospital/hospital_N.ini ([Hospital], mesmas chaves de antes
+     + icon). Sem "Deixar vitima" definido, o blip do hospital serve de circulo (como antes).
+     O circulo extra de heli/teto continua via .ini (leave_pacient_heli_position_*), sem editor no menu.
+     O hospital padrao embutido (quando nao ha .ini) some ao salvar o primeiro hospital pelo menu.
+   - "Definir posto de gasolina": Posto novo / mais proximo / lista. Cada um: Blip do posto, Abastecer
+     (refuel1 do .ini), Icone no mapa, Excluir. Arquivos em data/postos/posto_N.ini ([Posto]).
+     refuel2..4 ja existentes no .ini sao mantidos. Sem Abastecer definido, o blip serve de ponto (como antes).
+     Obs.: os postos so carregam com a gasolina ligada (igual antes).
+
+4) Tecnico:
+   - Checkpoint: novos campos hidden e raio dinamico (recria a esfera se o raio mudar); IsInRange usa position e
+     margem proporcional ao raio (igual ao original para raio >= 2.0).
+   - Novo MapIcons.h (lista/cache de texturas de assets/map).
+   - Textos t_* faltantes das delegacias (nao existiam nos .ini) + novos, nos 4 idiomas e no LanguageBuiltinPtBr.inc.
+Obs.: nao compilado aqui (sem NDK); recompile para gerar as .so (as .so deste zip sao as antigas).

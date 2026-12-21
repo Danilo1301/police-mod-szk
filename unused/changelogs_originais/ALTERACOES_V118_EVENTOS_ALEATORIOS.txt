@@ -1,0 +1,36 @@
+V118 - EVENTOS ALEATORIOS + CREDITOS
+====================================
+
+NOVO SISTEMA: src/RandomEventsSystem.cpp / .h  (so em servico, modo policial)
+Um evento por vez, sorteado a cada [random_events] interval_seconds.
+
+1) Moto em fuga (bike_escape)
+   - Dois NPCs numa moto (PCJ-600, Freeway, FCR-900 ou BF-400) aparecem 80-110 m a frente
+     da viatura e fogem em alta velocidade, se afastando do player.
+   - Uma vitima do roubo aparece na calcada, corre ate voce e pede ajuda.
+   - Os dois sao marcados como criminosos (blip vermelho, nao se rendem; o garupa pode estar armado).
+   - Se ficarem a +350 m ou passar 6 min, a moto e os NPCs sao removidos com seguranca.
+
+2) NPC corre (ped_runs_away)
+   - Um NPC a pe e escolhido a 45-120 m. Quando a viatura chega a 30 m dele, ele comeca a correr
+     (vira criminoso procurado). A fuga e renovada a cada 4 s.
+
+3) NPC atira na viatura (ped_shoots)
+   - Um NPC a pe e escolhido a 45-120 m. Quando a viatura chega a 35 m, ele saca uma arma
+     (pistola, deagle, uzi ou AK) e atira. O ataque e reemitido a cada 2,5 s.
+
+settings.ini - nova secao:
+   [random_events]
+   enabled = 1
+   interval_seconds = 60
+   chance = 0.5
+   bike_escape = 1
+   ped_runs_away = 1
+   ped_shoots = 1
+
+CREDITOS (64 bits, PoliceMod.cpp): adicionado "mglmagalhaesyt" em Editores.
+
+ARQUIVOS ALTERADOS: src/RandomEventsSystem.cpp/.h (novos), src/PoliceMod.cpp, src/pch.h,
+src/ModData.cpp, Android.mk, settings.ini.
+
+IMPORTANTE: e preciso RECOMPILAR (ndk-build / build.bat) para gerar os novos .so.

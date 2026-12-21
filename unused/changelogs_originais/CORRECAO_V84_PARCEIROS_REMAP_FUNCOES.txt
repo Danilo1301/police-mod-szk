@@ -1,0 +1,30 @@
+V84 - Parceiros: skin salva, remap e atribuir funcao (src/Partners.cpp/.h, ModData.cpp, IMultiRemap.h)
+
+1) Skin do parceiro salva
+   O menu Parceiros > Skin ID agora volta na skin que ficou da ultima vez (antes sempre voltava na primeira).
+   Salva em settings.ini [partners] skin_ped_id / skin_index (acha pelo ID do ped; o indice so desempata IDs repetidos).
+   O botao Spawnar parceiro tambem usa a skin salva mesmo sem abrir o menu na sessao.
+
+2) Remap do parceiro
+   Nova opcao "Remap" logo abaixo da skin. Lista Padrao + os remaps que a skin tem no MultiRemap
+   (GetModelInfoRemaps(id da skin)). Padrao = aleatorio ("random"). Ao trocar a skin o remap volta para Padrao e,
+   se a lista de remaps da nova skin for diferente, o menu reabre sozinho para mostrar a lista nova.
+   NAO salva: ao abrir o jogo vem sempre em Padrao. So e chamado no spawn e so se a skin tem remap.
+   ATENCAO: a interface IMultiRemap deste projeto (1.1.1) so tem SetVehicleRemap. Para aplicar em ped compile com
+   -DMULTIREMAP_PED_API e confira se as funcoes SetPedRemap/GetPedRemap (IMultiRemap.h) batem com o seu MultiRemap,
+   NA MESMA ORDEM. Sem o define o remap nao e aplicado (fica so uma linha no log) e nada quebra.
+
+3) Atribuir funcao (P2 / P3 / P4)
+   Nova chave "Atribuir funcao" no menu Parceiros (padrao DESLIGADA, salva em [partners] atribuir_funcao).
+   A funcao e dada na ordem em que os parceiros sao criados (spawn ou recrutar): 1o = P2, 2o = P3, 3o = P4.
+   Nao muda. Se um parceiro morre/e removido, a funcao dele fica livre para o proximo.
+   Com a chave ligada, quando EU entro no carro como motorista, cada parceiro a pe vai para o seu banco:
+   P2 = passageiro da frente (banco 0), P3 = atras do motorista (banco 1), P4 = atras do passageiro da direita (banco 2).
+   P2 sai primeiro, P3 e P4 logo atras (0,6 s entre cada). Quem nao tem funcao (4o parceiro em diante), ou se o veiculo
+   nao tem aquele banco / o banco esta ocupado, segue o comportamento normal do grupo.
+   Leve: so age no instante em que entro no carro (mais uma checagem curta de 250 ms por parceiro com funcao, no maximo
+   16 s). Depois de sentado o parceiro volta ao grupo, para descer junto com o jogador.
+
+4) Idiomas
+   Nova chave t_atribuir_funcao em data/localization/policeModSZK/*.ini e em "cor mod"/*.ini (8 arquivos),
+   em ModsPolicia/localizations/*.ini e no fallback LanguageBuiltinPtBr.inc.

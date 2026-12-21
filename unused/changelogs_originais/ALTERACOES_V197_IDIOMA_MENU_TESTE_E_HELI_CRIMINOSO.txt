@@ -1,0 +1,23 @@
+V197 - Selecao de idioma no Menu de teste + criminoso nao some com helicoptero de apoio
+
+1) IDIOMA PELO JOGO (Menu de teste > "Idioma (+)")
+   - src/TestWindow.cpp/.h: novo botao "Idioma (+)" logo abaixo de "Equipar" e novo submenu TestWindow::OpenLanguageMenu()
+     com Portugues (BR), English, Espanol e Bahasa Indonesia. O idioma atual aparece em verde com [x].
+     Ao escolher: salva, recarrega os textos na hora, mostra aviso e reabre o submenu ja traduzido. "Voltar" volta ao Menu de teste.
+   - src/LanguageSystem.cpp:
+     * SaveSettings() agora REGRAVA police_mod_settings.ini (antes so acrescentava uma linha Language= a cada troca).
+     * Codigos normalizados (english/en_US -> en, spanish -> es, indonesian -> id, pt_BR/portuguese -> pt-br).
+   - Textos novos t_idioma e t_idioma_alterado adicionados em portuguese-br.ini, english.ini, spanish.ini, indonesian.ini
+     e em src/LanguageBuiltinPtBr.inc.
+   Obs.: textos de janelas que ja estavam abertas so mudam ao reabri-las.
+
+2) CRIMINOSO NAO SOME COM HELICOPTERO DE APOIO
+   - src/DualPatrol.h/.cpp: novo DualPatrol::HasActiveSupportHeli() = true se existe heli vivo no comboio/apoio
+     (inclui Aguia de ocorrencia/orbit) ou Aguia chamada pelo radio (BackupUnits::backupVehicles).
+   - src/Ped.cpp: fugindo/inconsciente a mais de 350 m nao e mais removido enquanto houver heli de apoio.
+   - src/Chase.cpp: carro em fuga alem de chase_max_flee_distance nao e mais removido (carro + ocupantes) com heli de apoio.
+   - src/RandomEventsSystem.cpp: eventos aleatorios (moto / suspeito) nao sao encerrados por distancia com heli de apoio.
+   Sem heli de apoio, tudo continua como antes. Assim que o heli vai embora/some, a regra de distancia volta a valer.
+
+Precisa recompilar (ndk-build) - os .so do ZIP sao os antigos. Nao compilado aqui (sem NDK).
+Copie a pasta localization/policeModSZK/ atualizada para mods/data/localization/policeModSZK/ (tem as chaves novas).

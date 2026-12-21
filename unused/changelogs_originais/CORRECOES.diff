@@ -1,0 +1,259 @@
+diff -ru ../pol/mp/src/ExtraFunc1System.cpp src/ExtraFunc1System.cpp
+--- ../pol/mp/src/ExtraFunc1System.cpp	2026-10-15 01:34:36.000000000 +0000
++++ src/ExtraFunc1System.cpp	2026-10-18 03:48:17.676028251 +0000
+@@ -221,8 +221,10 @@
+         s_widget->size = CVector2D(s_widgetSize, s_widgetSize);
+         s_widget->horizontalAlign = HorizontalAlign::Left;
+         s_widget->verticalAlign = VerticalAlign::Top;
+-        s_widget->drawBackground = true;
+-        s_widget->backgroundColor = CRGBA(255,255,255,255);
++        // Igual aos outros widgets (MakeDragIcon): sem fundo solido, so a imagem.
++        // Antes: fundo branco 255,255,255 aparecia atras do PNG/transparencia.
++        s_widget->drawBackground = false;
++        s_widget->backgroundColor = CRGBA(0, 0, 0, 0);
+         s_widget->canBeDragged = WidgetUIGlobals::dragMode;
+         s_widget->hideWhenPauseGame = true;
+         if (std::filesystem::exists(path)) s_widget->SetBackgroundImage(path);
+diff -ru ../pol/mp/src/Ped.cpp src/Ped.cpp
+--- ../pol/mp/src/Ped.cpp	2026-10-15 01:34:36.000000000 +0000
++++ src/Ped.cpp	2026-10-18 03:48:17.676510660 +0000
+@@ -64,6 +64,7 @@
+         widgetOptions->Close();
+         widgetOptions = nullptr;
+     }
++    RemoveWorldWidgetsForPed(ref);
+ }
+ 
+ void Ped::Update()
+diff -ru ../pol/mp/src/Peds.cpp src/Peds.cpp
+--- ../pol/mp/src/Peds.cpp	2026-10-15 01:34:36.000000000 +0000
++++ src/Peds.cpp	2026-10-18 03:48:17.676125752 +0000
+@@ -84,14 +84,18 @@
+ 
+ void Peds::Update()
+ {
+-    auto pedsCopy = peds;
++    // Snapshot leve (vector reaproveitado): continua seguro se um ped for removido durante o Update
++    static std::vector<std::pair<int, Ped*>> snapshot;
++    snapshot.assign(peds.begin(), peds.end());
+ 
+-    // percorre todos os peds no map
+-    for (auto& pair : pedsCopy)
++    // percorre todos os peds
++    for (auto& pair : snapshot)
+     {
+         Ped* ped = pair.second;
+-        
++
+         if (!ped) continue;
++        // pode ter sido removido por um Update anterior deste mesmo frame
++        if (peds.find(pair.first) == peds.end() || peds[pair.first] != ped) continue;
+         if (!ACTOR_DEFINED(ped->ref)) continue;
+ 
+         // chama o update individual do ped
+diff -ru ../pol/mp/src/PoliceMod.cpp src/PoliceMod.cpp
+--- ../pol/mp/src/PoliceMod.cpp	2026-10-15 02:38:50.000000000 +0000
++++ src/PoliceMod.cpp	2026-10-18 03:48:17.675808492 +0000
+@@ -314,7 +314,9 @@
+     //
+ 
+     auto ppos = GetPlayerPosition();
+-    g_playerPosition = new CVector(ppos);
++    // (antes: new CVector a cada frame = vazamento de memoria + alocacao por frame)
++    if (!g_playerPosition) g_playerPosition = new CVector(ppos);
++    else *g_playerPosition = ppos;
+ 
+     //
+ 
+diff -ru ../pol/mp/src/Vehicle.cpp src/Vehicle.cpp
+--- ../pol/mp/src/Vehicle.cpp	2026-10-15 01:34:36.000000000 +0000
++++ src/Vehicle.cpp	2026-10-18 03:48:17.676783509 +0000
+@@ -105,6 +105,7 @@
+         widgetOptions->Close();
+         widgetOptions = nullptr;
+     }
++    RemoveWorldWidgetsForVehicle(ref);
+ 
+     if(trunk)
+     {
+diff -ru ../pol/mp/src/Vehicles.cpp src/Vehicles.cpp
+--- ../pol/mp/src/Vehicles.cpp	2026-10-15 01:34:36.000000000 +0000
++++ src/Vehicles.cpp	2026-10-18 03:48:17.676204511 +0000
+@@ -85,14 +85,16 @@
+ 
+ void Vehicles::Update()
+ {
+-    auto vehiclesCopy = vehicles;
++    static std::vector<std::pair<int, Vehicle*>> snapshot;
++    snapshot.assign(vehicles.begin(), vehicles.end());
+ 
+-    // percorre todos os peds no map
+-    for (auto& pair : vehiclesCopy)
++    for (auto& pair : snapshot)
+     {
+         Vehicle* veh = pair.second;
+ 
+         if (!veh) continue;
++        auto it = vehicles.find(pair.first);
++        if (it == vehicles.end() || it->second != veh) continue;
+         if (!CAR_DEFINED(veh->ref)) continue;
+ 
+         // chama o update individual do ped
+diff -ru ../pol/mp/src/WorldWidgets.cpp src/WorldWidgets.cpp
+--- ../pol/mp/src/WorldWidgets.cpp	2026-10-15 01:34:36.000000000 +0000
++++ src/WorldWidgets.cpp	2026-10-18 03:48:17.676306238 +0000
+@@ -3,34 +3,70 @@
+ #include "Peds.h"
+ #include "Vehicles.h"
+ 
++#include <algorithm>
++#include <cmath>
++
++#ifdef AML64
++#include "menucompat/MenuCompat.h"
++#endif
++
++// ---- Ajuste do tamanho dos blips 3D (widgets sobre ped/veiculo) ----
++// Ate WIDGET_NEAR_DIST metros: tamanho cheio. Depois diminui proporcional a distancia,
++// ate o minimo WIDGET_MIN_SCALE (fracao do tamanho base).
++static const float WIDGET_BASE_SIZE = 100.0f;   // mesmo valor usado no CreateWidget (Ped.cpp / Vehicle.cpp)
++static const float WIDGET_NEAR_DIST = 8.0f;
++static const float WIDGET_MIN_SCALE = 0.30f;
++
++static float DistanceScale(const CVector& a, const CVector& b)
++{
++    float dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
++    float d = std::sqrt(dx * dx + dy * dy + dz * dz);
++    if (d <= WIDGET_NEAR_DIST) return 1.0f;
++    return std::max(WIDGET_MIN_SCALE, WIDGET_NEAR_DIST / d);
++}
++
++static void PlaceWidget(IWidget* widget, const CVector& worldPos)
++{
++    if (!widget) return;
++#ifdef AML64
++    if (g_playerPosition)
++        MenuCompat_SetWidgetSize(widget, WIDGET_BASE_SIZE * DistanceScale(worldPos, *g_playerPosition));
++#endif
++    auto screenPos = menuSZK->ConvertWorldPositionToScreenPosition(worldPos);
++    auto size = widget->GetSize();
++    widget->SetPosition(screenPos.x - size.x / 2, screenPos.y - size.y / 2);
++}
++
+ void UpdateWorldWidgets()
+ {
+-    for(auto wWidget : WorldWidgets)
++    for (const auto& wWidget : WorldWidgets)
+     {
+-        if(wWidget.attachToPed != -1)
++        if (!wWidget.widget) continue;
++
++        if (wWidget.attachToPed != -1)
+         {
+             auto ped = Peds::GetPed(wWidget.attachToPed);
+-
+-            if(Peds::IsValid(ped))
+-            {
+-                auto screenPos = menuSZK->ConvertWorldPositionToScreenPosition(ped->GetPosition());
+-                auto size = wWidget.widget->GetSize();
+-
+-                wWidget.widget->SetPosition(screenPos.x - size.x/2, screenPos.y - size.y/2);
+-            }
++            if (Peds::IsValid(ped))
++                PlaceWidget(wWidget.widget, ped->GetPosition());
+         }
+ 
+-        if(wWidget.attachToVehicle != -1)
++        if (wWidget.attachToVehicle != -1)
+         {
+             auto vehicle = Vehicles::GetVehicle(wWidget.attachToVehicle);
+-
+-            if(Vehicles::IsValid(vehicle))
+-            {
+-                auto screenPos = menuSZK->ConvertWorldPositionToScreenPosition(vehicle->GetPosition());
+-                auto size = wWidget.widget->GetSize();
+-
+-                wWidget.widget->SetPosition(screenPos.x - size.x/2, screenPos.y - size.y/2);
+-            }
++            if (Vehicles::IsValid(vehicle))
++                PlaceWidget(wWidget.widget, vehicle->GetPosition());
+         }
+     }
+-}
+\ No newline at end of file
++}
++
++void RemoveWorldWidgetsForPed(int pedRef)
++{
++    WorldWidgets.erase(std::remove_if(WorldWidgets.begin(), WorldWidgets.end(),
++        [pedRef](const WorldWidget& w) { return w.attachToPed == pedRef; }), WorldWidgets.end());
++}
++
++void RemoveWorldWidgetsForVehicle(int vehicleRef)
++{
++    WorldWidgets.erase(std::remove_if(WorldWidgets.begin(), WorldWidgets.end(),
++        [vehicleRef](const WorldWidget& w) { return w.attachToVehicle == vehicleRef; }), WorldWidgets.end());
++}
+diff -ru ../pol/mp/src/WorldWidgets.h src/WorldWidgets.h
+--- ../pol/mp/src/WorldWidgets.h	2026-10-15 01:34:36.000000000 +0000
++++ src/WorldWidgets.h	2026-10-18 03:48:17.676255544 +0000
+@@ -12,3 +12,8 @@
+ inline std::vector<WorldWidget> WorldWidgets;
+ 
+ void UpdateWorldWidgets();
++
++// Remove da lista os widgets presos a um ped/veiculo que foi destruido
++// (antes a lista so crescia e era percorrida inteira todo frame).
++void RemoveWorldWidgetsForPed(int pedRef);
++void RemoveWorldWidgetsForVehicle(int vehicleRef);
+diff -ru ../pol/mp/src/menucompat/MenuCompat.cpp src/menucompat/MenuCompat.cpp
+--- ../pol/mp/src/menucompat/MenuCompat.cpp	2026-10-17 13:10:56.000000000 +0000
++++ src/menucompat/MenuCompat.cpp	2026-10-18 04:00:27.233855090 +0000
+@@ -521,10 +521,22 @@
+     }
+     void SetPosition(float x, float y) override { nw->SetPosition(x, y); }
+     CVector2D GetSize() override { float s = nw->GetSize(); return CVector2D(s, s); }
+-    void Close() override { if (nw) { nw->onClick->Remove(this); nw->Destroy(); nw = nullptr; } }
++    void Close() override
++    {
++        if (nw) { nw->onClick->Remove(this); nw->Destroy(); nw = nullptr; }
++        // sai da lista que o Sync percorre todo frame (antes widgets fechados ficavam la pra sempre)
++        g_widgets.erase(std::remove(g_widgets.begin(), g_widgets.end(), this), g_widgets.end());
++    }
++    void SetSizeCompat(float s) { if (nw) nw->SetSize(s); }
+     void Sync() { if (nw && lastVisible != visible) { lastVisible = visible; nw->SetVisible(visible); } }
+ };
+ 
++static void CompatSetWidgetSizeImpl(IWidget* widget, float size)
++{
++    // todo IWidget criado neste build 64 bits e um CompatWidget
++    if (widget) static_cast<CompatWidget*>(widget)->SetSizeCompat(size);
++}
++
+ class CompatAudio : public IAudio
+ {
+   public:
+@@ -688,6 +700,12 @@
+ CompatMenu g_menu;
+ } // namespace
+ 
++// Fora do namespace anonimo para ter linkage externo (declarada em MenuCompat.h)
++void MenuCompat_SetWidgetSize(IWidget* widget, float size)
++{
++    CompatSetWidgetSizeImpl(widget, size);
++}
++
+ bool MenuCompat_Init()
+ {
+     m64 = (M64_IMenuSZK*)GetInterface("menuSZK_v2");
+diff -ru ../pol/mp/src/menucompat/MenuCompat.h src/menucompat/MenuCompat.h
+--- ../pol/mp/src/menucompat/MenuCompat.h	2026-10-15 01:34:36.000000000 +0000
++++ src/menucompat/MenuCompat.h	2026-10-18 03:48:17.676935691 +0000
+@@ -6,3 +6,7 @@
+ //
+ // Chame MenuCompat_Init() no OnModLoad; ela preenche o global "menuSZK".
+ bool MenuCompat_Init();
++
++class IWidget;
++// Muda o tamanho de um widget criado por esta camada (usado p/ reduzir os blips 3D com a distancia).
++void MenuCompat_SetWidgetSize(IWidget* widget, float size);

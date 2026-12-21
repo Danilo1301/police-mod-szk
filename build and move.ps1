@@ -51,8 +51,8 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Output "[BUILD] Done!"
 
-$filesList = "$PSScriptRoot/(files)/auto_move/files.txt"
-$stateFile = "$PSScriptRoot/(files)/auto_move/.files-state.json"
+$filesList = "$PSScriptRoot/.automove/files.txt"
+$stateFile = "$PSScriptRoot/.automove/.files-state.json"
 
 $androidRoot = "/storage/emulated/0/Android_unprotected/data/com.rockstargames.gtasa"
 

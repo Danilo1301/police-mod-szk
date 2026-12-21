@@ -1,0 +1,9 @@
+V226 - Procurado pela justica ARMADO nao morria (busca e apreensao)
+Arquivo: src/callouts/WantedSearchCallout.cpp (monitor "wanted_search_monitor")
+
+CAUSA (mais provavel): quando o suspeito armado (willKillCops) estava a menos de 45 m, o monitor chamava KILL_ACTOR(suspeito, jogador)
+a CADA FRAME (~20x por segundo). Isso recria a task de ataque do ped toda hora e cancela a task de morte do proprio jogo: com a vida em 0
+ele continuava em pe, atirando. Vida (100) e provas (SET_CHAR_PROOFS tudo false) ja estavam certas e NAO foram alteradas.
+CORRECAO: o ataque so e reemitido a cada 2 s (mesmo padrao do AICriminal e das outras ocorrencias) e nunca quando a vida ja e <= 0.
+OBS: nao compilado e nao testado em aparelho (sem NDK aqui). Recompile; os .so do zip sao os ANTIGOS (V225).
+Se ainda ficar imortal depois disso, mande o log da ocorrencia (arquivo de log do mod) e diga o que aparece em cima do suspeito.

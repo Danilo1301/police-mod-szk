@@ -1,0 +1,55 @@
+V134 - PARCEIRO MOTORISTA + PATRULHA AUTOMATICA
+==============================================
+
+NOVA OPCAO: Menu Parceiros > "Atribuir motorista"  (Off / P2 / P3 / P4)
+- Parecida com o "Atribuir funcao": escolhe QUAL parceiro (pela funcao P2/P3/P4, na ordem em que foram criados) vira o motorista.
+- Salva em settings.ini [partners] motorista_funcao (0 = desligado, 2 = P2, 3 = P3, 4 = P4). Padrao: DESLIGADO.
+- O "Atribuir funcao" continua igual e continua sendo usado: os outros parceiros embarcam pelos bancos da funcao deles.
+
+COMO FUNCIONA
+1) Chego perto (6,5 m) de uma viatura VAZIA (a minha ultima viatura ou uma viatura da policia):
+   o parceiro-motorista vai ate o banco do motorista e fica la. Ele nao pode ser "jackeado"
+   (SET_CHAR_STAY_IN_CAR_WHEN_JACKED), entao eu entro como PASSAGEIRO. So assume o volante quando eu CHEGO perto:
+   se eu acabei de descer da viatura ele nao toma o volante (so depois que eu me afastar >12 m e voltar).
+2) Eu sentado de passageiro -> ele PATRULHA: escolhe pontos aleatorios da malha de ruas (220..650 m) e vai um apos o outro
+   (obedece semaforo, ~54 km/h).
+3) Aceitei uma OCORRENCIA -> ele segue o GPS (posicao do marker amarelo) com a sirene, ~100 km/h. No local fica parado
+   ate a ocorrencia acabar. Quando a ocorrencia termina ele volta a patrulhar.
+4) Ha PERSEGUICAO (fugitivo em Chase::vehiclesInChase) -> ele persegue o fugitivo (CAR_FOLLOW_CAR), tem prioridade sobre o GPS.
+   Se o fugitivo para e ele chega colado, ele tambem para (nao bate). Quando o fugitivo sai do carro a perseguicao de carro acaba.
+5) Eu desco da viatura -> ele freia, desce e volta ao grupo (segue a pe como sempre).
+- Cancela sozinho se: eu pegar o volante antes, ele morrer, a viatura for destruida, eu me afastar, ou eu desligar a opcao.
+- Para dirigir voce mesmo: coloque "Atribuir motorista" em Off.
+
+MENSAGENS NOVAS (4 idiomas): t_atribuir_motorista, t_motorista_assumindo, t_patrulha_patrulhando, t_patrulha_ocorrencia,
+t_patrulha_perseguicao.
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h : bloco "V134 PARCEIRO MOTORISTA" (UpdatePartnerPatrolDriver), menu, BoardPartnersByRole
+  (agora tambem vale quando eu sou o passageiro: banco da funcao ou primeiro livre), IsDrivePartner (o seguir/postura/combate
+  ignoram o parceiro que dirige).
+- src/pch.h, src/CleoFunctions.h : g_activeCalloutPos / g_activeCalloutPosValid (posicao do marker da ocorrencia, gravada no CreateMarker).
+- src/ModData.cpp : salvar/carregar motorista_funcao.
+- src/LanguageBuiltinPtBr.inc, localizations/*.ini : textos.
+
+IMPORTANTE: precisa recompilar (ndk-build) para gerar os novos .so. Nao testado em jogo.
+
+V134b - JOGADOR NAO EXPULSA MAIS O MOTORISTA
+- Antes eu podia ir ao banco do motorista e expulsar (jackear) o parceiro. Agora, assim que o parceiro vai para o volante, o
+  JOGADOR e mandado sozinho para o banco de PASSAGEIRO (ACTOR_ENTER_CAR_PASSENGER_SEAT, a mesma tarefa nativa de passageiro dos
+  parceiros, primeiro banco livre). Repete a cada 3 s enquanto eu estiver a menos de 8 m e fora do carro.
+- Alem disso SET_CHAR_STAY_IN_CAR_WHEN_JACKED do parceiro e reaplicado enquanto ele espera.
+- Arquivo: src/Partners.cpp (PdSendPlayerAsPassenger). Precisa recompilar.
+
+V134c - VELOCIDADES
+- Patrulha: 40 (antes 15). Deslocamento ate a ocorrencia (GPS) e perseguicao: 110 (antes 28 e 62).
+- Constantes kPdSpeedPatrol / kPdSpeedRush em src/Partners.cpp.
+
+V134d - PARCEIRO VAI PARA O LOCAL MARCADO NO MAPA
+- Marcou um destino no mapa (o mesmo destino que o GPS usa) e esta de passageiro com o parceiro motorista: ele dirige ate la
+  (velocidade 110, sem sirene). Ao chegar o GPS do jogo limpa o destino e ele volta a patrulhar. Marcar outro lugar troca o destino.
+- Prioridade: perseguicao > ocorrencia (GPS da ocorrencia) > destino marcado por mim > patrulha.
+- GpsAutoRoute::GetMapTargetPos le o destino em gMobileMenu + CRadar::ms_RadarTrace (simbolo _ZN6CRadar13ms_RadarTraceE, offsets
+  fixos). Ignora o destino escondido que o proprio mod cria para a ocorrencia. Se o simbolo nao for achado, so essa parte fica
+  desligada (ver no log: "ms_RadarTrace OK/MISSING").
+- Texto novo: t_patrulha_destino (4 idiomas). Arquivos: GpsAutoRoute.cpp/.h, Partners.cpp. Precisa recompilar.

@@ -1,0 +1,15 @@
+=== Gasoline v1.3 (barra forçada visível pra debug) ===
+
+1. IMPORTANTE: no gasoline.ini coloque:
+   enabled = 1
+
+2. O arquivo gasoline.ini fica em:
+   mods/data/policeModSZK/gasoline.ini
+
+3. Depois de buildar, olhe o policeModSZK.log e procure:
+   - GasolineSystem: ENABLED
+   - GasolineSystem: bar UI CREATED successfully
+
+Se aparecer "root container null", me manda o log.
+
+Nesta versão a barra fica SEMPRE visível (mesmo a pé) pra facilitar o teste.

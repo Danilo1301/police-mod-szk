@@ -1,0 +1,15 @@
+Nada aqui entra no build (build and move.ps1 usa so src/, aml/mod/, include/ e GAME_FOLDER/).
+Pode apagar a pasta quando tiver certeza de que nao precisa de nada.
+
+root/                 copias antigas de .cpp/.h, CMakeLists.txt, settings.ini de exemplo etc.
+src/                  trechos .txt/.bak e globals.h (nao incluido por ninguem)
+localization_keys/    chaves de traducao que o codigo nao usa
+data_examples/        exemplos originais (nomes antigos); o que e usado foi copiado para GAME_FOLDER/
+GAME_FOLDER_old/      GAME_FOLDER antigo (estava num caminho que o mod nao le)
+asset_notes/          notas "coloque os PNGs aqui"
+changelogs_originais/ logs separados (juntados em docs/CHANGELOG.txt)
+files_old/, include/, aml-psdk/   outros arquivos sem uso
+old_data/             sua data antiga (nomes em portugues); a versao convertida esta em GAME_FOLDER
+sample_data/          exemplos que eu tinha criado, substituidos pela sua data
+runtime_files/        arquivos gerados pelo mod em jogo (settings etc.)
+unused_assets/        imagens que o codigo nao carrega

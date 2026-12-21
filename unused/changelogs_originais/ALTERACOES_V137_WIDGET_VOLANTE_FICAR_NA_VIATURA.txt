@@ -1,0 +1,57 @@
+V137 - WIDGET VOLANTE + "FICAR NA VIATURA" (EXPERIMENTAL) + EMBARQUE DO MOTORISTA MAIS CONFIAVEL + MODO MANUAL MAIS SEGURO
+===============================================================================================================
+
+1) MODO DO MOTORISTA: "IA" / "JOGADOR"  (menu Parceiros > Atribuir motorista, logo abaixo: "Modo do motorista")
+   - IA (parceiro pilota): igual antes (patrulha / GPS da ocorrencia / destino do mapa / perseguicao).
+   - Jogador (eu controlo): o parceiro fica no volante, eu entro no banco de PASSAGEIRO e a viatura le os MEUS controles
+     (mesmo mecanismo da V135: STATUS_PLAYER). So mudou o nome na tela (antes "Automatico" / "Manual").
+   - Seguranca nova (UpdatePartnerManualDrive): a cada 100 ms confere que a viatura ainda existe/nao morreu e que EU ainda estou
+     sentado nela; se nao, devolve a viatura a IA na hora e nunca escreve em viatura que sumiu. Antes so conferia a cada 250 ms.
+   - Continua valendo a trava: so escreve o byte de status se os 3 bits baixos forem 2 (VEHICLE); senao cai no modo IA.
+
+2) EXPERIMENTAIS PARCEIRO: "ficar na viatura"  (menu Parceiros, Off/On, padrao OFF, salvo em settings.ini [partners] motorista_fica_viatura)
+   - ON: quando eu desco da viatura (eu estava de passageiro), o motorista NAO desce: freia, continua sentado no volante e espera.
+     Ele so desce e passa a me seguir quando eu, FORA da viatura, dou 2 cliques rapidos (ate 1,2 s) no widget de parar/seguir.
+     Os outros parceiros (P3/P4 nos bancos) continuam descendo normalmente comigo; os 2 cliques tambem mandam todos seguir.
+   - Se eu voltar para a viatura como passageiro, o motorista retoma (patrulha / modo jogador) sem precisar de nada.
+   - OFF: comportamento antigo (ele desce e segue a pe).
+   (src/Partners.cpp: PdPark, Partners::HasParkedDriver / ReleaseParkedDriver; src/PartnersWidgetSystem.cpp: contagem dos 2 cliques)
+
+3) WIDGET VOLANTE (novo, do lado ESQUERDO do widget de parar/seguir; icone assets/widgets/widget_wheel.png)
+   - So aparece com "Atribuir motorista" ligado (P2/P3/P4) e com parceiro spawnado. Acompanha a posicao/tamanho do widget de seguir.
+   - Clicou (com eu a pe): o parceiro-motorista vai para o banco do motorista de
+       a) a MINHA ULTIMA VIATURA (a que o mod guardou), mesmo que haja outra mais perto; se ela sumiu/morreu/tem outro motorista:
+       b) a viatura mais perto de mim (ate 80 m), policia tem prioridade sobre carro comum.
+     Ele fica la, sentado, ate eu entrar (sem cancelar por tempo ou distancia). Quando eu chego perto, entro como passageiro.
+   - Outros parceiros: embarcam por funcao quando eu entro (P2 banco da frente, P3 atras do motorista, P4 atras do passageiro...), igual antes.
+   - Clicar de novo na mesma viatura nao faz nada; clicar com outra viatura como alvo troca o destino do motorista.
+   - Mensagens: t_motorista_chamado, t_motorista_desligado, t_motorista_sem_parceiro, t_motorista_sem_viatura.
+
+4) "AS VEZES ELES NAO ENTRAVAM"  (corrigido no embarque do motorista, vale para o automatico e para o widget)
+   - Se o parceiro esta sentado em outro banco/outra viatura, ele desce primeiro e depois entra no volante (antes a ordem era ignorada).
+   - Se ele esta a pe, a menos de 30 m e ha 7 s nao chega mais perto da viatura (porta travada, tarefa perdida, preso em algo), ele e
+     colocado no volante direto (opcode 0430 WARP_CHAR_INTO_CAR, so com o volante vazio). Aparece no log:
+     "motorista nao conseguiu entrar a pe - colocado no volante (warp)".
+   - Desiste depois de 30 s (automatico) ou 90 s (widget volante).
+
+COMO CONFERIR NO LOG
+   "Partners: widget volante - motorista P.. vai para a viatura N"
+   "Partners: jogador desceu - motorista fica na viatura (experimental)"
+   "Partners: modo manual ATIVO / encerrado (... reescritas=N)"
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h : g_partnerStayInCar, PdTryEnter, PdBeginBoarding, PdFindCarForCall, PdPark, SendDriverToVehicle,
+  HasParkedDriver, ReleaseParkedDriver, HasDriverPartner, menu "Experimentais parceiro", check de seguranca do modo manual.
+- src/PartnersWidgetSystem.cpp : widget volante + 2 cliques para o motorista descer.
+- src/CleoFunctions.h : WARP_CHAR_INTO_CAR (0430).
+- src/ModData.cpp : salvar/carregar motorista_fica_viatura.
+- src/LanguageBuiltinPtBr.inc, localizations/*.ini : textos novos (4 idiomas) e nomes IA/Jogador.
+- assets/widgets/widget_wheel.png : icone novo (copie para a pasta assets/widgets do mod no celular, junto com os outros widgets).
+
+LIMITES / O QUE NAO FOI TESTADO
+- NAO TESTADO EM JOGO. Aqui so deu para checar a sintaxe (Partners.cpp, PartnersWidgetSystem.cpp, ModData.cpp compilam sem erro
+  proprio com headers de teste). Precisa recompilar (ndk-build) para gerar os novos .so.
+- Modo JOGADOR: os botoes de dirigir NA TELA (touch) do jogo podem nao aparecer para quem esta de passageiro: o widget do mod so tem
+  "clique", nao "segurar", entao nao da para criar acelerar/frear/direcao proprios. Com controle fisico/Bluetooth funciona pelo status
+  da viatura. Se o touch nao mostrar os botoes, preciso do simbolo/offset da interface de toque (CTouchInterface) do seu GTA SA.
+- No modo jogador a tarefa de dirigir da IA pode brigar com o status; o log avisa ("reescritas=N", AVISO com 60).

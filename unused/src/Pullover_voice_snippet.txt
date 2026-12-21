@@ -1,0 +1,31 @@
+// Pullover.cpp — includes:
+// #include "VoiceSettings.h"
+// #include "RadioSounds.h"
+
+static void PlayPedStopVoice()
+{
+    if (!VoiceSettings::Abordagem()) return;
+    int id = 1 + (rand() % 5);
+    auto g = AudioCollection::GetGroup(std::string("ped_stop_") + std::to_string(id));
+    if (!g) return;
+    auto a = g->GetRandomAudio();
+    if (a) RadioSounds::PlayAudioNowDontAttach(a);
+}
+static void PlayPedFleeVoice()
+{
+    if (!VoiceSettings::Abordagem()) return;
+    int id = 1 + (rand() % 3);
+    auto g = AudioCollection::GetGroup(std::string("ped_flee_") + std::to_string(id));
+    if (!g) return;
+    auto a = g->GetRandomAudio();
+    if (a) RadioSounds::PlayAudioNowDontAttach(a);
+}
+
+// DEPOIS de Partners::OnTargetStopped(ped->ref) quando o ped PARA a pe:
+//   if (!IS_CHAR_IN_ANY_CAR(ped->ref)) PlayPedStopVoice();
+
+// QUANDO isFleeing = true e FLEE_FROM_ACTOR a pe:
+//   if (!IS_CHAR_IN_ANY_CAR(ped->ref)) PlayPedFleeVoice();
+
+// A voz do OFICIAL (audioPulloverPed) ja passa por PlayAsVoice + VoiceSettings::Pedindo().
+// Se ficou mudo: confira voice_pedindo=1 no settings.ini e menu Testes > Vozes.

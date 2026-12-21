@@ -1,0 +1,23 @@
+CORREÇÃO Mod Polícia v42 — Suspeito não corria (ficava rendido)
+
+Problema:
+Ao dar ordem de parada ou durante abordagem, a mensagem "o indivíduo correu"
+aparecia, mas o ped ficava parado rendido (mão na cabeça) em vez de fugir.
+
+Causas:
+1) Em Ped.cpp (Update): se a animação atual era handsup / IDLE_stance / etc.,
+   o código FORÇAVA flags.isFleeing = false no mesmo frame. A fuga era
+   cancelada imediatamente.
+2) Na fuga imediata (Pullover.cpp) não limpava a animação de rendição antes
+   de chamar FLEE_FROM_ACTOR.
+3) Dano durante fuga: tinha CHANCE de render. Agora qualquer dano (tiro,
+   soco, atropelamento) faz ele parar e se render de verdade.
+
+Correções:
+- Ped.cpp: removido o reset de isFleeing por animação; dano = sempre para.
+- Pullover.cpp: limpa animação (SetAnim("", "")) antes de iniciar a fuga
+  imediata (igual já era feito na fuga com delay).
+
+Arquivos alterados: src/Ped.cpp e src/Pullover.cpp
+Substitua na pasta do source e recompile o .so.
+

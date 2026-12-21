@@ -1,0 +1,29 @@
+V171 - VERIFICACAO NA CONSULTA DE BANCOS (CRASH AO PARCEIRO FECHAR A PORTA / OUTRO ENTRANDO)
+===========================================================================================
+SINTOMA: SIGSEGV em libGTASA.so + 0x41B194 (CRunningScript::ProcessCommands1000To1099), opcode 0x432
+(GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT), chamado pelo proprio Mod Policia (o script que chamou e o do PoliceMod).
+Endereco do acesso invalido ~0x7408CCD472 (impar/desalinhado = indice de pool enorme, nao um ponteiro normal).
+
+CAUSA (provavel - deduzida do log, nao testada em jogo):
+  O opcode 0x432 le m_apPassengers[banco] do veiculo e converte o ponteiro do ocupante em handle (CPools::GetPedRef).
+  Se esse ponteiro nao for um ped valido do pool (banco fora da faixa, viatura em transicao com a ordem de
+  entrar/sair/fechar porta, ponteiro velho de ped removido), o jogo calcula um indice fora do pool e cai.
+  O embarque automatico (RoleAutoBoardTick / BoardPartnersByRole / PdPickPassengerSeat) chama esse opcode ate 4x por
+  segundo por parceiro, e nenhuma chamada conferia o ponteiro antes. Parceiro fechando a porta + outro entrando = momento
+  em que a viatura tem ocupantes em transicao.
+
+CORRECAO (src/CleoFunctions.h, sem mudar a logica de embarque):
+  - GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT: antes do opcode confere (1) carro existe, (2) banco 0..7 e < max de
+    passageiros, (3) 64 bits: le o ponteiro do ocupante com leitura segura (SZK_SafeRead) e ve se e legivel e se esta
+    alinhado ao pool de peds (diferenca para o ped do jogador multipla de sizeof(CPed)=0x988). Banco vazio devolve 0 sem
+    chamar o opcode. Se algo nao bate devolve 0 (ninguem) em vez de crashar.
+  - CAR_PASSENGER_SEAT_FREE: carro precisa existir e banco 0..7; invalido => "nao esta livre".
+  - CAR_MAX_PASSENGERS: carro precisa existir; invalido => 0.
+  Todas as chamadas do mod (Partners.cpp, Vehicle.cpp...) passam por esses wrappers, entao ficam protegidas.
+  Efeito colateral: banco vazio agora devolve 0 (antes -1); os chamadores ja tratavam ambos como "ninguem".
+
+LIMITES (LEIA)
+  - NAO COMPILADO COM NDK e NAO TESTADO EM JOGO. Os .so deste zip sao os ANTIGOS: rode ndk-build / build.ps1.
+  - A causa e a mais provavel pelo log; se ainda crashar, mande o novo aml_crashlog.txt.
+  - A verificacao de alinhamento do pool so vale em 64 bits (offsets do libGTASA_64_imodisa.h).
+Backup: src/CleoFunctions.h.bak_antes_verificacao

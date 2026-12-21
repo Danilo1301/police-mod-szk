@@ -1,0 +1,24 @@
+V73 - Parceiros e viatura pra conduzir
+
+1) Parceiro em pe dentro do carro ao mandar ficar parado (src/Partners.cpp)
+   Causa: MakePartnersWait/MakePartnersFollow chamavam CLEAR_ACTOR_TASK em parceiro DENTRO do carro, o que deixa o
+   passageiro (principalmente o de tras) em pe dentro do veiculo. Alem disso a postura IDLE_armed podia ficar aplicada
+   no ped que acabou de entrar no carro (IS_CHAR_IN_ANY_CAR ainda dava false na transicao).
+   Correcao: dentro do carro nao limpa a task (so tira do grupo e solta a postura); a postura nunca vale para ped no carro
+   e fica travada 1,5 s depois de sair/entrar. Os demais pontos que mexem em parceiros (revista, massagem cardiaca,
+   dual patrol pausado) ja ignoravam quem esta no carro.
+
+2) Parceiros demoram para seguir (src/Partners.cpp)
+   Novo UpdatePartnerFollow: a cada 400 ms, parceiro a pe, no grupo do jogador e a mais de 4,5 m recebe
+   TASK_FOLLOW_FOOTSTEPS (recomando no maximo a cada 1,2 s por parceiro para nao gaguejar). So alguns opcodes por
+   parceiro, sem impacto no FPS. Nao age em: esperar, parceiro dirigindo, mirando/revistando, algemando, em carro,
+   fora do grupo por acao de outro codigo.
+   A postura IDLE_armed agora so vale com o parceiro a menos de 5,5 m (antes 10 m), quem esta mais longe continua seguindo.
+
+3) Viatura pra conduzir (src/PoliceVehicles.cpp/.h)
+   Agora os .ini ficam direto em data/police_vehicles/viatura_pra_conduzir/ e o NOME DO ARQUIVO e o nome do botao
+   no menu (ex.: Police.ini -> "Police"). Secao [conduzir] com vehicle_model_id, ped_skin_id, occupants, remaps, chance.
+   Compatibilidade: subpastas antigas com conduzir.ini ainda sao lidas (nome = nome da pasta). Lista em ordem alfabetica.
+   Os padroes (Police, PoliceFS, PoliceLS) sao criados como arquivos soltos. data_examples ja esta no novo formato.
+
+O pacote nao inclui obj/ nem libs/ (binarios antigos).

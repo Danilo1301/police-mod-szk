@@ -1,0 +1,7 @@
+V229 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+
+IML / ambulancia / resgate: com menos corpos que ocupantes (ex.: 1 corpo), so o passageiro trabalha no corpo.
+O motorista, em vez de esperar dentro do carro, DESCE e fica parado ao lado da viatura (nao pega corpo).
+Quando todos terminam, motorista e passageiro entram de volta e a viatura vai embora (fluxo que ja existia).
+Com 2+ corpos continua igual (passageiro e motorista trabalham).
+Mudancas: Ped.h (flag standbyOutside), AIMedic.cpp (DispatchOnArrival desce todos; DoAction ignora quem so espera), AIMedic.h (comentario).

@@ -1,0 +1,35 @@
+V239 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.bat / build.ps1 e instale os .so novos (32 e 64 bits).
+Mudanca so em src/Partners.cpp. A sintaxe das funcoes alteradas foi conferida com um compilador de teste (stubs), nao com o NDK.
+
+REGRA PEDIDA (Parceiro agressivo, modos "Ligado" e "On task"):
+ - Armado na rua, sem atacar, NAO e ameaca. Ninguem leva tiro so por estar com arma na mao.
+ - Ameaca = quem COMECA a atirar ou agredir o jogador ou alguem da equipe.
+ - Atacou: os parceiros a pe reagem na hora e ficam atirando ate o alvo morrer / ficar inconsciente / se render / ser algemado
+   / ficar longe demais (mais de 150 m do jogador).
+ - Depois disso os parceiros voltam a seguir o jogador como no mod original (nada disso foi mexido).
+
+O QUE ESTAVA ERRADO NAS VERSOES V235-V238:
+ 1) V236 (a causa principal): a varredura de agressores fazia "if (Peds::GetPed(r)) continue;" achando que ped registrado = ped do
+    mod. Mas o mod registra TODOS os pedestres do jogo (menuSZK->onPedAdded -> Peds::AddPed). Resultado: a varredura pulava todo
+    mundo e nunca marcou ninguem (0 linhas "AGRESSOR" no log, mesmo com enumOk=1 e peds=29 apos a V238). REMOVIDO.
+ 2) V231: o alvo expirava em 30 s sem novo dano, e so era renovado por dano novo. Com o bandido vivo e armado a 20 m, o parceiro
+    cancelava a tarefa (CLEAR_ACTOR_TASK), voltava a seguir e ficava parado. REMOVIDO o tempo limite.
+ 3) Quem recebia ordem de atirar na equipe (KILL_ACTOR do proprio mod) valia so ~6 s depois da ultima ordem. Agora vira alvo fixo.
+ 4) V235 (plano B do dano): sem causador conhecido, pegava o ped armado MAIS PERTO ate 60 m, mesmo de costas ou so passando.
+    Agora o armado so conta se estiver virado para a vitima.
+
+O QUE FOI FEITO (src/Partners.cpp):
+ - UpdateAggressorScan: nao pula mais ped "registrado pelo mod". Exclui jogador, parceiros e forcas amigas por modelo
+   (265-267, 274-288: Tenpenny/Pulaski/Hern, socorro, bombeiro, policia, SWAT, FBI, exercito, xerife) para policial atirando em
+   bandido perto da equipe nao virar alvo.
+ - Lista de animacoes de tiro corrigida/ampliada (COLT45_FIRE_2HANDS, SILENCED_CROUCHFIRE).
+ - UpdateTaskDamageWatch: sem tempo limite; o alvo sai so por morte/rendicao/algemado/sumiu ou distancia > 150 m, com log do motivo.
+ - UpdatePartnerCombat: quem recebeu KILL_ACTOR contra o jogador/parceiro vira alvo fixo (log "ALVO FIXO por ordem de atirar").
+ - Plano B do dano: o ped armado so conta se estiver virado para a vitima (PedFacingDot).
+
+COMO CONFERIR NO LOG (policeModSZK.log):
+ - "Partners: V239 scan 64|32 bits enumOk=1 peds=N | ultimos 10 s: perto=.. armados=.. apontandoPraNos=.. atacando=.. amigos(ignorados)=.."
+   (se armados e apontandoPraNos sobem mas atacando fica 0 enquanto o ped atira, as animacoes de tiro daquele ped nao estao na lista)
+ - "Partners: AGRESSOR alvo=... vitima=... arma=... dist=..." quando alguem comeca a atirar/socar a equipe
+ - "Partners: ALVO FIXO removido alvo=... motivo=..." quando o alvo sai
+ - "Partners: DIAG parceiro=... lutando=<alvo>" (lutando diferente de 0 = parceiro com ordem de matar)

@@ -1,0 +1,23 @@
+V175 - VOLTA PARA A V172 + DIAGNOSTICO DE AUDIO (SOMENTE LEITURA)
+=================================================================
+A V174 (chamar JustGotInVehicleAsDriver / refazer o modo de jogador no audio) piorou o som: REMOVIDA por completo.
+O codigo (Partners.cpp, PassengerTouch.cpp/.h) voltou ao estado da V172 (pedal solto = zero, motor ligado enquanto acelero,
+guarda do motor nao forca no modo manual). Opcoes Som XP1/XP2/XP3 continuam removidas.
+
+O header libGTASA_64_imodisa_1.h enviado e IDENTICO ao anterior (mesmo tamanho, diff vazio): os offsets sao os mesmos. Ele descreve
+o LAYOUT das estruturas, nao a logica do audio do jogo; por isso nao da para saber so pelos offsets qual campo faz o motor sumir.
+
+O QUE ESTA NESTA VERSAO: PassengerTouch::AudioDiagTick (somente leitura, nao escreve nada na viatura) grava no policeModSZK.log, enquanto
+o modo manual esta ativo, linhas "PassengerTouch: audio diag [inicio|MUDOU|amostra] ..." com:
+  status da viatura, playerDriven, onlyAttached, saindo, estado do audio, marcha do audio, banco dummy/jogador, volume/frequencia do motor
+  dummy, fadeIn/fadeOut, estol mudo | marcha, trocaMarcha, giroRoda | gas, freio, motor ligado | piloto automatico (modo, missao,
+  velocidade atual, velocidade de cruzeiro) | vel.
+Uma linha "MUDOU" sai na hora em que um campo discreto muda (ex.: o audio troca de estado quando o motor some); "amostra" a cada 500 ms
+com a viatura em movimento ou eu acelerando/freando (ate 400 linhas por sessao do modo manual).
+
+COMO USAR: rode com esta versao, dirija no modo manual ate o motor ficar mudo (40-60 km/h) e volte a acelerar; feche o jogo e mande o
+policeModSZK.log. O momento do mudo mostra qual estado/campo muda e a partir dai a correcao e direta.
+
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO. Os .so do zip sao os ANTIGOS: rode ndk-build / build.ps1 e troque o .so na pasta mods.
+- Esta versao NAO corrige o mudo ainda; ela so mede. So 64 bits.

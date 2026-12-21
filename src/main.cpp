@@ -1,58 +1,99 @@
-#include "main.h"
+#include <mod/amlmod.h>
+#include <mod/config.h>
+#include <mod/logger.h>
 
-#include "globals.h"
-#include "mod/logger.h"
+MYMODCFG(com.daniloszk.policemod, PoliceMod, 1.0.1, DaniloSZK)
 
-#include "utils/logStorage.h"
+#include "pch.h"
 
-#include "hooks.h"
-#include "logHelper.h"
+#include "PoliceMod.h"
+#include "ModPolicia.h"
+#include "IModPoliciaPullover.h"
+#include "IModPoliciaDualPatrol.h"
+#include "IModPoliciaFuel.h"
+#include "IMultiRemap.h"
+#include <mod/interface.h>
 
-#include "policeMod/PoliceMod.h"
-#include <string>
+#ifdef AML64
+#include "menucompat/MenuCompat.h"
+#endif
 
-MYMODCFG(com.daniloszk.policemodszk64, PoliceMod SZK, 1.1.0, DaniloSZK);
+#ifdef AML32
+cleo_ifs_t* cleo = NULL;
+#endif
+ISAUtils* sautils = NULL;
+IMenuSZK* menuSZK = NULL;
+IMultiRemap* multiRemap = NULL;
 
-void _OnLoggerMessage(eLogPrio prio, const char* msg)
+ModData* modData = new ModData("policeModSZK");
+SZKLogger* localLogger = new SZKLogger("policeModSZK");
+
+extern "C" void OnModPreLoad()
 {
-    if (!msg) return;
+    logger->SetTag("PoliceModSZK-TW-PSDK");
+    logger->Info("OnModPreLoad");
 
-    if (menuSZK) { menuSZK->AddLogMessage("PoliceMod: " + std::string(msg)); }
-}
+    fileLog->Clear();
+    fileLog->Log("Log initialized");
+    fileLog->Log("OnModPreLoad");
 
-ON_MOD_PRELOAD()
-{
-    logger->SetTag("PoliceMod-PSDK");
-    logger->Info("Mod Preload");
-
-    logger->SetMessageCB(_OnLoggerMessage);
-}
-
-ON_MOD_LOAD()
-{
-    logger->Info("Mod loading...");
-
-    menuSZK = (IMenuSZK*)GetInterface("menuSZK_v2");
-
-    if (menuSZK == nullptr)
-    {
-        logger->Error("MenuSZK interface was not found. Do you have it installed?");
-        return;
-    }
+    // Interface para o GiroflexVSL sincronizar luzes nas viaturas DualPatrol
+    // (chamado so no clique do botao de luz — nao por frame)
+    RegisterInterface("ModPolicia", modPolicia);
+    // Abordagem do controlador Giroflex (interface separada = sem crash em versoes antigas)
+    RegisterInterface("ModPoliciaPullover", static_cast<IModPoliciaPullover*>(static_cast<ModPolicia*>(modPolicia)));
+    // DualPatrol para o LightsFuncs (farol/LED das viaturas de apoio). Interface separada = sem crash em versoes antigas
+    RegisterInterface("ModPoliciaDualPatrol", static_cast<IModPoliciaDualPatrol*>(static_cast<ModPolicia*>(modPolicia)));
+    // Gasolina para o VitalsSurvivalTW (nivel do tanque + esconder a barra do mod Policia). Interface separada = sem crash se faltar um dos mods
+    RegisterInterface("ModPoliciaFuel", static_cast<IModPoliciaFuel*>(static_cast<ModPolicia*>(modPolicia)));
+    fileLog->Log("Registered interface ModPolicia (DualPatrol giroflex sync)");
+    fileLog->Log("Registered interface ModPoliciaDualPatrol (LightsFuncs)");
+    fileLog->Log("Registered interface ModPoliciaFuel (VitalsSurvivalTW)");
 
     modData->LoadSettings();
 
-    //InitLogStorage();
+    policeMod->OnModPreLoad();
+}
+
+extern "C" void OnModLoad()
+{
+    fileLog->Log("OnModLoad");
+
+#ifdef AML32
+    loadInterface(&cleo, "CLEO", true);
+    if (!cleo) return;
+
+    loadInterface(&menuSZK, "MenuSZK");
+    if (!menuSZK) return;
+
+    loadInterface(&sautils, "SAUtils");
+    if (!sautils) return;
+#else
+    // 64 bits: sem CLEO/SAUtils. O MenuSZK 2.x e acessado por uma camada de
+    // compatibilidade que expoe a mesma API usada pelo codigo do 32 bits.
+    fileLog->Log("MenuCompat_Init: begin");
+    if (!MenuCompat_Init())
+    {
+        fileLog->Error("MenuSZK (menuSZK_v2) was not found");
+        return;
+    }
+    fileLog->Log("MenuCompat_Init: ok");
+#endif
+
+    // MultiRemap opcional — se nao estiver instalado, remap e ignorado
+    loadInterface(&multiRemap, "MultiRemap");
+    if (multiRemap)
+        fileLog->Log("MultiRemap interface loaded");
+    else
+        fileLog->Log("MultiRemap not found (optional)");
+
+    fileLog->Log("Finding addresses...");
 
     DoHooks();
 
-    logger->Info("Initializing policeMod...");
+    fileLog->Log("Initializing policeMod...");
 
     policeMod->OnModLoad();
 
-    logger->Info("Mod loaded");
-}
-
-ON_GAME_CRASH()
-{
+    fileLog->Log("Mod loaded!");
 }

@@ -1,0 +1,26 @@
+V216
+1) Sirene/luzes ligando junto de helicoptero (favela/Aguia/orbit) ou outros veiculos:
+   - DualPatrol::UpdateSirenSync: so viaturas do DualPatrol (flags.isDualPatrol) e NUNCA helicoptero (g_heliStates ou modelo de helicoptero).
+   - DualPatrol::RefreshHandleSnapshot (lista que o Giroflex/LightsFuncs le): helicopteros fora da lista.
+2) Saida da viatura (cientifica/IML, resgate/ambulancia, viatura pra conduzir): TODOS descem, motorista e passageiros.
+   - Novo Vehicle::MakeAllOccupantsLeaveReliable: carro parado, manda sair, confere e tenta de novo (max 5 passos, 1 a cada 1,5 s); no ultimo, remove do carro.
+   - Usado em AIMedic (resgate + IML), Escort (viatura pra conduzir/ambulancia), ScientificPoliceCallout e veiculos de emergencia no local.
+   - AIMedic::FindTarget: cada um escolhe um corpo DIFERENTE (ignora corpo ja escolhido por outro socorrista/perito).
+3) NOVO: Menu de Teste > "Distancia da viatura (conduzir)": Padrao / 3 / 5 / 7 / 10 m.
+   - Padrao = comportamento antigo, nada muda.
+   - 3/5/7/10: a viatura chega perto do no da rua, acelera um pouco (14) e dirige ate a posicao real do individuo, parando na distancia escolhida.
+   - Reemite o destino no maximo a cada 2 s (sem spam); se travar a ate 15 m, considera chegou.
+   - Salvo em settings: transport_stop_distance. Textos nos 4 idiomas.
+Sem vazamento: nenhum new/malloc sem dono; so lambdas com shared_ptr e WAIT limitado.
+
+V216 (ajuste IML/resgate): na chegada o AIMedic conta CORPOS x OCUPANTES.
+ - 2 corpos e 2 ocupantes: os dois descem, cada um num corpo diferente.
+ - 1 corpo: so o passageiro desce; o motorista fica esperando no carro (marcado como sem trabalho).
+ - Passageiros sempre descem primeiro; motorista so desce se faltar gente (ex.: carro so com motorista).
+ - Terminado o trabalho, quem desceu volta e a viatura vai embora.
+ - Viatura de conduzir (transporte): continua descendo todo mundo, agora com conferencia (passageiro nao fica mais sentado).
+
+V216 (build + sirene):
+ - Build: AIMedic.h agora inclui Vehicle.h; lambda de chegada do AIMedic nao usa mais 'this' (copia a posicao).
+ - ModPolicia::GetDualPatrolVehicles/HasDualPatrolUnits (lista que o GiroflexVSL usa para sincronizar sirene/luzes):
+   so viaturas do DualPatrol; helicoptero e veiculos estaticos de emergencia fora.

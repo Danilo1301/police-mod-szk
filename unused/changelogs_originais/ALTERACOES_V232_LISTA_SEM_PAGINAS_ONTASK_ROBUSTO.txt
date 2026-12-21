@@ -1,0 +1,19 @@
+V232 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.ps1 / ndk-build para gerar os .so novos.
+(Os .so dentro de libs/ ainda sao os antigos.) Checagem de sintaxe feita so em Partners.cpp (compilador do PC, headers Android falsos).
+
+1) LISTAS SEM PAGINA (Skin ID do parceiro, Viatura / Farda do comboio, Helicoptero de apoio)
+ - OpenListPicker() (Partners.cpp) agora coloca TODOS os itens direto na janela, como o Menu de Teste. Sem "Pagina anterior" /
+   "Proxima pagina" e sem "(1/3)" no titulo. Quem rola e o proprio menu SZK. O item atual continua em verde; clicar seleciona,
+   salva e volta; "Voltar" no fim da lista. Os 4 chamadores (Partners.cpp e DualPatrol.cpp) nao mudaram.
+
+2) PARCEIRO AGRESSIVO > On task (Partners.cpp, UpdateTaskDamageWatch)
+ Causas provaveis do parceiro ficar parado: a deteccao de dano dependia SO de ler vida/colete/ultimo agressor por offset de memoria do
+ CPed; se o offset nao batesse, nunca detectava dano e nada acontecia. E o agressor so era achado se o jogo informasse o responsavel
+ ou se o mod tivesse mandado KILL_ACTOR nele (soco nao passa por ai).
+ Correcoes:
+ - Se a leitura por offset falhar, a vida passa a vir do opcode ACTOR_HEALTH (nao depende de offset).
+ - Agressor nao identificado: plano B 1 = quem recebeu ordem de atirar em mim/parceiro; plano B 2 = criminoso hostil mais perto
+   (ate 40 m); plano B 3 = soco: ped nao parceiro colado na vitima (ate 3 m).
+ - A task expira em 30 s sem novo dano (antes 90 s). Reenvio do KILL_ACTOR a cada 2 s so enquanto existir alvo; sem dano nada roda.
+ - Continua: so alvo vivo/nao rendido/ate 150 m, nunca jogador/parceiro; dano so no carro ignorado.
+ - Log: "Partners: ON TASK alvo=... vitima=..." em policeModSZK.log. Se ainda nao reagir, mande o log.

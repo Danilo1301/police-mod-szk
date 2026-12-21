@@ -1,0 +1,32 @@
+V165 - PASSAGEIRO (P3) ENTRA JUNTO + MOTORISTA FICA + MOTOR SILENCIOSO + 1a VEZ SEM EXPULSAR
+==========================================================================================
+
+1) PASSAGEIRO ENTRA JUNTO COMIGO (src/Partners.cpp: UpdatePartnerRideAlong)
+   Com eu DENTRO de uma viatura cujo motorista e um parceiro, qualquer outro parceiro (P3, P4...) que continue a pe e mandado para o banco
+   da funcao dele (P3 = banco de tras; se ocupado/reservado, o primeiro livre). Nao depende do "embarque por funcao" nem do grupo:
+     - a pe ha 2,5 s com eu ja dentro -> ordem de entrar no banco; repete a cada 4 s;
+     - 12 s a pe e a menos de 35 m -> colocado no banco (warp), nao fica mais parado.
+   Nao age se: parceiros em "esperar", revistando/mirando/combatendo, ou "Desativar entrada automatica" ligado.
+   Log: "Partners: passageiro ref=.. entrando na viatura .. banco .." / "... colocado no banco .. (warp)".
+
+2) EU SAIO = SO O PASSAGEIRO SAI, O MOTORISTA FICA ATE EU MANDAR
+   "Motorista fica na viatura" agora e PADRAO LIGADO (chave nova settings.ini [partners] motorista_fica_viatura_v165; a antiga e ignorada).
+   Eu desco: o motorista freia e continua sentado; os passageiros descem comigo (V138). Ele so desce com os 2 cliques no widget de seguir.
+
+3) MOTOR (Motorista nao mexer no motor) REESCRITO
+   Antes: a cada 100 ms e pelo OPCODE do motor -> dava para ouvir ligar/desligar. Agora:
+     - roda TODO FRAME e escreve o bit bEngineOn DIRETO no CVehicle (silencioso). Offsets dos headers imodisa:
+       CVehicle::m_nVehicleFlags = +0x568 (64 bits) / +0x42C (32 bits), bEngineOn = bit 4. Agora funciona em 32 e 64 bits.
+     - fica armada durante toda a patrulha (embarque, espera, ele descendo + 4 s): enquanto eu estou FORA da viatura o motor e forcado de
+       volta ao estado de antes; com eu DENTRO o estado guardado acompanha o motor (se eu ligo/desligo, vale o que eu fiz), exceto 3 s
+       depois de ele sentar/descer.
+     - leitura/escrita com sonda segura (nao crasha).
+
+4) "NA 1a VEZ EU TIREI O MOTORISTA" - SEGUNDA CAMADA
+   (alem da V164: carro do motorista embarcando tambem e protegido). Se mesmo assim eu acabar no volante da viatura dele, o mod me passa
+   para o banco de passageiro (warp) e ele volta a entrar no volante. Log: "eu peguei o volante antes do motorista...".
+
+ARQUIVOS: src/Partners.cpp / Partners.h, src/PassengerTouch.cpp / .h, src/ModData.cpp. Nenhum texto de menu novo (sem mudanca de traducao).
+
+LIMITES (LEIA): NAO COMPILADO COM NDK e NAO TESTADO EM JOGO (so checagem de sintaxe com clang). Os .so do zip sao os ANTIGOS: compile.
+Se algo ainda falhar, mande o log (linhas "passageiro ref=", "botao padrao de entrar", "eu peguei o volante").

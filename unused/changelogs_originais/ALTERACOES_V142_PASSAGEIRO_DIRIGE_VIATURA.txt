@@ -1,0 +1,28 @@
+V142 - BOTOES DA TELA AGORA COMANDAM A VIATURA (MODO JOGADOR / PASSAGEIRO DIRIGINDO)
+====================================================================================
+PROBLEMA: os botoes aparecem e ficam verdes ao tocar (o widget recebe o toque), mas a viatura nao obedece.
+CAUSA PROVAVEL: com um ped da IA no volante o jogo nao chama CVehicle::ProcessControlInputs (a funcao que le o pad e escreve os
+pedais), entao os hooks de CPad e o estado do pad escrito nas V140/V141 nunca chegam na viatura.
+
+O QUE MUDOU
+- PassengerTouch::DriveVehicle (novo), chamado todo frame por UpdatePartnerManualDrive (Partners.cpp), depois de manter STATUS_PLAYER:
+  1) chama a rotina do proprio jogo ProcessControlInputs(viatura, pad 0) pela vtable (+0xC8, indice 25; vale em 32 e 64 bits).
+     Ela le os nossos hooks (botoes da tela) e faz tudo como se eu fosse o motorista (direcao suavizada, re, freio de mao).
+  2) confere os pedais; se o botao esta apertado e o pedal continua 0, escreve direto na viatura (SO 64 bits, offsets do
+     libGTASA_64_imodisa.h): m_fGasPedal +0x608, m_fBrakePedal +0x60C, m_fSteerAngle +0x600, bIsHandbrakeOn +0x568 bit 5.
+     Freio com a viatura quase parada (<1 m/s) vira re. Leitura/escrita so depois de sonda segura e se os floats forem validos.
+- Em 32 bits so vale o passo 1 (offsets de 32 bits nao foram conferidos).
+
+COMO CONFERIR NO LOG
+  "PassengerTouch: DriveVehicle botoes a=.. f=.. m=.. e=.. d=.. | pedais gas=.. freio=.. dir=.. vel=.. leitura=1"  (a cada 1,5 s com botao apertado)
+     gas=1 com a=1 -> o jogo aplicou. gas=0 com a=1 -> o passo 2 escreve (veja a linha abaixo).
+  "PassengerTouch: o jogo NAO aplicou os botoes na viatura - pedais escritos direto"  -> o passo 1 nao basta neste jogo, o 2 assumiu.
+  leitura=0 -> offsets nao conferem (me mande o log).
+
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO (so checagem de sintaxe com g++). Precisa rodar ndk-build: os .so deste zip sao os antigos.
+- Direcao escrita direto (so se o jogo nao esterce): usa +/-0.35 rad e o sinal (esquerda = positivo) nao foi testado. Se virar ao contrario, me avise.
+- Se o carro AINDA nao andar e o log mostrar status diferente de 0, o jogo esta desfazendo o STATUS_PLAYER (linha "reescritas=N").
+
+ARQUIVOS ALTERADOS
+- src/PassengerTouch.cpp / .h : DriveVehicle.  src/Partners.cpp : chamada em UpdatePartnerManualDrive.

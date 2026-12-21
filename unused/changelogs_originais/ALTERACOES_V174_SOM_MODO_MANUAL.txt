@@ -1,0 +1,29 @@
+V174 - SOM DO MOTOR NO MODO MANUAL (eu dirijo do banco de passageiro)  [substitui as opcoes experimentais Som XP1/XP2/XP3 da V173, removidas]
+================================================================================================================================
+SINTOMA: acelerando, o motor fica MUDO por ~3 s entre 40 e 60 km/h e depois "volta acelerando"; ao soltar o acelerador o som continua
+como se eu acelerasse por um tempo e o carro demora a parar de acelerar/frear.
+
+CAUSA PROVAVEL (deduzida; nao testada em jogo): o audio da viatura (CAEVehicleAudioEntity) so entra no modo "jogador dirigindo"
+(banco de motor do jogador, com marchas e reacao ao pedal) quando o PROPRIO jogador senta no volante (JustGotInVehicleAsDriver).
+No modo manual quem esta no volante e um ped da IA: o audio fica no modo de carro de transito, que decide o som pela velocidade /
+piloto automatico (parado em zero) e silencia o motor acima de certa velocidade; o fade-out lento explica o som "grudado" ao soltar.
+A V173 so forcava a flag m_bPlayerDriven sem carregar o banco de motor do jogador, por isso nao resolvia.
+
+O QUE MUDOU
+1) PassengerTouch::AudioManualTick (todo frame no modo manual): na 1a vez em cada viatura chama a rotina do PROPRIO jogo
+   CAEVehicleAudioEntity::JustGotInVehicleAsDriver na entidade de audio da viatura (CVehicle+0x198). Se o jogo desfizer
+   (m_bPlayerDriven volta a 0) refaz, no maximo 1x a cada 1,5 s. Ao sair do modo manual chama JustGotOutOfVehicleAsDriver.
+   Simbolos resolvidos por nome (_ZN21CAEVehicleAudioEntity24JustGotInVehicleAsDriverEv / ...27JustGotOutOfVehicleAsDriverEv); o log
+   diz "audio JustGotInVehicleAsDriver OK/MISSING" ao iniciar.
+2) DriveVehicle: sem entrada de acelerar/frear (botao da tela OU controle fisico, lido pela funcao original do pad) o pedal e zerado,
+   como quando eu dirijo. Antes o pedal podia ficar com o valor anterior (carro seguia acelerando/freando por um tempo).
+3) Diagnostico no log (1x por segundo, ate 80 linhas por viatura): "PassengerTouch: audio diag | playerDriven=.. state=.. marcha=..
+   bancoDummy=.. bancoJogador=.. motorLigado=.. gas=.. freio=.. vel=..". Se o som ainda falhar, mande o policeModSZK.log e o
+   trecho em que o motor some mostra qual estado do audio causa isso.
+4) Removidas as opcoes Som XP1/XP2/XP3 (menu, settings.ini e textos).
+
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO. Os .so do zip sao os ANTIGOS: rode ndk-build / build.ps1 e troque o .so na pasta mods.
+- So 64 bits. Se o log disser "JustGotInVehicleAsDriver MISSING" o jogo nao exporta o simbolo e o item 1 nao faz nada.
+- A causa do mudo foi deduzida do comportamento; se persistir, o diagnostico do item 3 e o proximo passo.
+Backups desta versao: src/*.bak_antes_V173 (estado antes das opcoes XP)

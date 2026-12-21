@@ -1,0 +1,23 @@
+V224 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+
+1) CRASH ao entregar criminoso (aml_crashlog.txt): SIGSEGV em CRunningScript::ProcessCommands1300To1399, opcode 0x56D (DOES_CHAR_EXIST = ACTOR_DEFINED)
+   com handle de ped cujo indice estava fora do pool (lixo/ref velha). Mesmo tipo de falha das V196/V219.
+   - CleoFunctions.h: ACTOR_DEFINED e CAR_DEFINED validam o handle (>0 e indice dentro do pool real, lido de CPools::ms_pPedPool/ms_pVehiclePool)
+     antes de chamar o opcode. Protege todos os chamadores. hooks.cpp le os pools (log: "CPools::ms_pPedPool OK/MISSING"; sem o simbolo usa limite 8192).
+   Nao deu pra descobrir QUEM guardava o handle ruim (o log nao tem backtrace do mod). Se ainda cair, mande o policeModSZK.log.
+
+2) BIG CIRCLE do QTH so enquanto o criminoso corre: some quando todos os criminosos estao rendidos, algemados, sendo conduzidos, inconscientes,
+   mortos ou na viatura. Tambem para o reforco automatico e zera a fila de prioridade do QTH. (BackupUnits.cpp, AnyCriminalRunning)
+
+3) MENSAGENS DO HELICOPTERO desligadas por padrao: nova chave Menu de testes > "Mensagens do helicoptero" (Desligado/Ligado), settings.ini [settings] heli_messages=0.
+   Desligado: chat do computador "AGUIA-01 ... orbitando/no local", "Abastecendo/Aeronave abastecida", "Chamando apoio do aguia...". Mensagens de ERRO continuam.
+   Obs.: nao sei qual texto exato era o "palmave"; se ainda aparecer alguma, me diga o texto.
+
+4) OCORRENCIA VEICULO ABANDONADO sem veiculo: o carro era liberado (REMOVE_REFERENCES) na hora e o jogo apagava. Agora fica preso ate o fim da
+   ocorrencia. Se o carro nao puder ser criado, a ocorrencia encerra com aviso (antes ficava pendurada). (callouts/AbandonedCarCallout.cpp)
+
+5) CONDUZIR INDIVIDUO: policial que desceu da viatura mas nao estava na lista de "owners" ficava parado quando a viatura ia embora.
+   Agora a tripulacao que desceu e registrada; ao partir, quem nao voltou e colocado no banco livre (ou removido se nao houver banco). (Escort.cpp)
+
+6) IDIOMA: portuguese-br.ini enviado por voce (cores RGB: escort_ped, free_ped, t_mandar_aproximar) + as chaves V223 + t_heli_mensagens.
+   Novas chaves tambem em english/spanish/indonesian (t_heli_mensagens) e LanguageBuiltinPtBr.inc (com RGB).

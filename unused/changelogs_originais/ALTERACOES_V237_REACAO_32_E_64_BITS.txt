@@ -1,0 +1,14 @@
+V237 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.bat / build.ps1.
+
+PROBLEMA: na V236 a varredura de agressores (UpdateAggressorScan) so existia em 64 bits. Em 32 bits EnumWorldPedRefs()
+devolvia false e a funcao saia sem fazer nada, entao os parceiros continuavam parados (nenhuma diferenca em relacao a V235).
+
+CORRECAO (src/Partners.cpp): EnumWorldPedRefs() agora le o pool de peds tambem em 32 bits
+(storage +0x0, flags +0x4, size +0x8; 64 bits continua +0x0/+0x8/+0x10). Handle = (indice << 8) | flags nas duas.
+
+IMPORTANTE: a reacao so vale com o menu Parceiros > Parceiro agressivo em "Ligado" ou "On task" (padrao e Desligado).
+Se nao mudar nada, confira essa opcao. Log: procure "Partners: AGRESSOR" em policeModSZK.log.
+
+DIAGNOSTICO (V237): policeModSZK.log agora tem
+ - "Partners: V237 scan 32|64 bits enumOk=1 peds=N" (1a vez e a cada ~10 s com o modo agressivo Ligado/On task): prova que a V237 esta instalada e que a varredura acha pedestres.
+ - "Partners: DIAG parceiro=..." (a cada ~1,5 s enquanto ha alvo/hostil): mostra por que cada parceiro esta parado (carro, motorista, esperando, parado, modo, alvos).

@@ -1,0 +1,5 @@
+Coloque aqui o PNG:
+  fundo_painel.png
+
+Caminho no jogo:
+  mods/data/policeModSZK/assets/extras/fundo_painel.png

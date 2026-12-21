@@ -1,0 +1,50 @@
+V159 - PARCEIRO MOTORISTA: 2 CLIQUES, WIDGET PADRAO, VOLANTE ESCONDIDO NO VEICULO, SEM TEXTOS
+==========================================================================================
+
+1) MENU DE TESTES: tirado "Computador de bordo: Widget X / Y / Tamanho" e o "Passo" que ficava logo abaixo de "Equipar".
+   Ficou so o botao "Computador de bordo (+)", que abre o menu proprio (la dentro ja tem X / Y / tamanho, tela, arrastar).
+   (src/TestWindow.cpp)
+
+2) WIDGET VOLANTE (parceiro dirigindo): com EU DENTRO de qualquer veiculo ele fica escondido; a pe ele volta (verifica a cada 150 ms).
+   (src/PartnersWidgetSystem.cpp - campo visible do widget; ao recriar o widget ja nasce escondido se eu estiver no carro)
+
+3) NOVA OPCAO (Parceiros > Extras): "2 cliques no seguir: motorista entra na viatura"  (padrao OFF, settings.ini [partners] duplo_clique_motorista_entra)
+   Precisa do motorista atribuido (Extras > Atribuir motorista ligado). Eu a pe, 2 cliques rapidos (ate 1,2 s) no widget de seguir:
+   - motorista A PE: ele vai para a viatura do RADIO (g_lastPlayerVehicle = a ultima em que eu entrei, QUALQUER distancia).
+     Se eu ainda nao entrei em nenhuma: vai para a viatura mais perto de mim, ate 10 m (viatura da policia tem prioridade).
+   - 2 cliques DE NOVO (motorista ja indo/na viatura): EU entro nessa mesma viatura, como PASSAGEIRO (nunca no volante).
+   - O 1o clique faz o normal (esperar/seguir); no 2o o mod desfaz esse efeito, entao os parceiros ficam como estavam.
+   - Com a opcao ligada, esses 2o 2-cliques substituem o "motorista parado desce e segue" da V137 (opcao desligada = V137 igual).
+   - Sem viatura valida: nada acontece (sem mensagem).
+
+4) NOVA OPCAO (Parceiros > Extras): "Usar widget do carro padrao do jogo (entro de passageiro)"  (padrao OFF, [partners] widget_padrao_passageiro)
+   Com um parceiro NO VOLANTE (qualquer um) e eu a menos de 8 m, ao tocar no botao padrao de entrar no carro do jogo o mod detecta
+   que eu estou entrando (opcode 09DE) e troca a ordem por "entrar como passageiro" no primeiro banco livre. Nunca tira o motorista.
+   Sem banco livre: cancela a minha entrada (para eu nao jackear o motorista). Cooldown 2 s; nao reemite por cima de uma entrada
+   de passageiro que o proprio mod ja mandou (volante / 2 cliques).
+   Log: "Partners: botao padrao de entrar - entrando como passageiro (carro N)"
+
+5) CORRECAO: 2 cliques rapidos de DENTRO do carro (opcao "Parceiro sair da viatura") com EU de passageiro nao tiram mais quem esta no volante
+   da minha viatura (antes so o motorista atribuido era poupado; agora qualquer parceiro que dirija o carro onde eu estou). Os outros descem normal.
+   (src/Partners.cpp - ExitPlayerVehicle)
+
+6) TEXTOS NA TELA DO PARCEIRO MOTORISTA REMOVIDOS: "modo manual ativo / indisponivel", patrulhando, perseguicao, ocorrencia, destino,
+   chegou ao destino, motorista desligado, sem parceiro, sem viatura. Nenhuma mensagem do motorista aparece mais (o log continua igual).
+   As chaves de texto continuam nos arquivos de idioma (sem uso), nada quebra. As mensagens do OUTRO recurso "parceiro dirige veiculo
+   e segue ate a delegacia" (t_parceiro_*) nao foram mexidas.
+
+TEXTOS NOVOS (4 idiomas + builtin): t_duplo_clique_motorista_entra, t_widget_carro_padrao.
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h : HasDriverOnFoot, SendDriverToRadioVehicle, SendPlayerToDriverCar, UpdatePartnerDefaultEnter, menu Extras,
+  ExitPlayerVehicle, mensagens removidas.
+- src/PartnersWidgetSystem.cpp : 2 cliques (HandleDriverEnterDoubleClick), volante escondido dentro do veiculo.
+- src/TestWindow.cpp : X/Y/tamanho/passo do computador de bordo removidos.
+- src/CleoFunctions.h : IS_CHAR_GETTING_IN_TO_A_CAR (09DE).
+- src/ModData.cpp : salvar/carregar as 2 opcoes novas.
+- src/LanguageBuiltinPtBr.inc, localizations/*.ini : textos novos.
+
+LIMITES (LEIA)
+- NAO COMPILADO e NAO TESTADO EM JOGO: sem NDK aqui (so revisao do codigo). Os .so deste zip sao os antigos: rode ndk-build.
+- Item 4 depende do opcode 09DE devolver "true" enquanto eu abro a porta/entro como motorista; se o seu GTA nao responder, o botao padrao
+  continua como antes (so essa opcao fica sem efeito). Me mande o log se isso acontecer.

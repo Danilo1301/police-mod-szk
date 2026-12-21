@@ -1,0 +1,24 @@
+v35 Fix - porta-malas preview + circulo + idiomas
+==================================================
+
+1) Copie por cima do projeto v35:
+   src/Trunk.cpp
+   src/Pullover.cpp
+   src/LanguageSystem.cpp   (NOVO - coloca em src/)
+   src/LanguageSystem.h     (NOVO - coloca em src/)
+   src/DocsWindow.cpp
+   src/main.cpp             (se existir LanguageSystem::Load)
+   Android.mk               (so se ainda nao tiver src/LanguageSystem.cpp na lista)
+
+2) Idiomas no celular:
+   mods/data/localization/policeModSZK/portuguese-br.ini
+   mods/data/localization/policeModSZK/english.ini
+   mods/data/localization/policeModSZK/spanish.ini
+   (copie a pasta localizations/ deste zip)
+
+3) Clean + Rebuild 64
+
+O que mudou:
+- Preview de 2 criminosos no porta-malas SEM WAIT (sem crash)
+- Circulo vermelho some ao fechar (onClose + g_trunkEditingVehicleRef = -1)
+- LanguageSystem compilado e carregado (antes nao entrava no build)

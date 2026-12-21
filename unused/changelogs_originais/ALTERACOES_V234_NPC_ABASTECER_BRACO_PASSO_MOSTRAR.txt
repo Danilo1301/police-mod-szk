@@ -1,0 +1,12 @@
+V234 (codigo-fonte; NAO compilado aqui - as .so dentro do zip sao as do V233, compile para valer)
+
+NPC abastecer (src/FuelAttendant.cpp)
+ - SEM animacao: removida a animacao (hndshkfa_swt). O braco agora e posto direto nos ossos, portado do mod MGL Trunk
+   ("Experimental 2": hook em CPed::PreRenderAfterTest, so para o frentista, gira ombro/cotovelo nas matrizes do esqueleto).
+   Novo ajuste "Altura do braco": 0 = para baixo, 50 = para frente na horizontal (padrao 20 = um pouquinho para frente).
+   INI: abastecer_npc_braco_altura, abastecer_npc_braco (0 direito / 1 esquerdo). Se os simbolos nao existirem, o braco fica parado (sem crash); veja o log "FuelAttendant: hook do braco".
+ - Passo: nova opcao "Passo" (1, 5, 10, 20, 50, 100) no topo do menu; vale para TODOS os ajustes numericos (X, Y, Z, rotacao, altura do braco, ID da arma). Salvo em abastecer_npc_passo.
+ - "Mostrar NPC": mostra o pedestre mesmo sem abastecer (precisa estar dentro de um carro com dummy petrolcap). NAO e salvo: ao reabrir o jogo volta desligado;
+   tambem desliga ao tocar em Voltar no menu.
+ - Idiomas: chaves t_fuelnpc_* adicionadas em localization/policeModSZK (english, spanish, portuguese-br, indonesian) e em LanguageBuiltinPtBr.inc.
+ - Removidas as chaves abastecer_npc_pose_anim / abastecer_npc_pose_arquivo (podem ficar no INI, sao ignoradas).

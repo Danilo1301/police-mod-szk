@@ -1,0 +1,11 @@
+V43
+1) Porta-malas > Editar: nova opcao "Animacao" (por veiculo/modelo). Padrao = algemadovtr (algemado na viatura).
+   Outra: paciente1 (mesmo grupo PED / mesmo arquivo de animacao). Salva em trunks/<modelo>.ini  -> [seat] anim = paciente1
+   (qualquer nome de anim do grupo PED pode ser escrito direto no ini; aparece no menu).
+2) Porta-malas > Editar: nova opcao "Apenas um ocupante" -> [seat] single_occupant = true
+   So 1 vaga (posicao principal), preview com 1 ped, nunca usa a 2a posicao, Inverter ignorado.
+3) Resgate: policia/ambulancia do local nao somem mais. DismissStaticEmergency agora descongela os
+   policiais, manda entrar, reenvia a ordem se travar, (15s) coloca no carro como ultimo recurso e sai
+   dirigindo (ScriptTask::DriveAwayFast). Tambem dispara ao encerrar o resgate ("Resgate concluido").
+   Quem ja saia sozinho continua igual.
+NAO compilado aqui (sem NDK). Compile no Termux como de costume.

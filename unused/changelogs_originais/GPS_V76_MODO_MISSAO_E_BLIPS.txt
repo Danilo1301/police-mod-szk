@@ -1,0 +1,29 @@
+V76 - GPS automatico com 3 opcoes + blip amarelo em todas as ocorrencias
+
+1) Menu de teste -> "GPS automatico na ocorrencia": Off / On / On 2   (settings.ini: gps_auto_ocorrencia = 0 / 1 / 2)
+   - Sem settings salvo vem em Off (0).
+   - On   : marca a ocorrencia como DESTINO do mapa (igual antes).
+   - On 2 : marca como MISSAO. Nao usa o destino do mapa. O GPS segue o proprio blip amarelo da ocorrencia, como faz em missao
+            do jogo (rota na cor do blip). Nao cria blip extra: so o amarelo do mod fica visivel.
+   Como: o GPS so desenha rota de missao se CTheScripts::IsPlayerOnAMission() for true. GpsAutoRoute.cpp faz hook nessa funcao e
+   responde true SO para quem chama de dentro do libGPS.so, e SO durante a ocorrencia. O resto do jogo continua vendo o valor real.
+   Se o hook falhar (simbolo ausente), o On 2 cai para o comportamento do On. Log: "GpsAutoRoute: hook IsPlayerOnAMission ...".
+   Requisito no GPS: MissionRoutes = true (padrao do GPS).
+
+2) Ocorrencia "pessoa descontrolada agredindo pedestres" (DisputeCallout.cpp)
+   - Antes: ligava o circulo vermelho grande ja ao aceitar, de longe, sem blip amarelo.
+   - Agora: blip amarelo pequeno padrao (CreateMarker 0,3,3) ate chegar (250 m); ao chegar o amarelo some e entra o circulo vermelho.
+
+3) Revisao das outras ocorrencias: todas ja usam CreateMarker(0,3,3). Unica diferente era Sequestro (KidnapCallout.h) com cor 5; agora 0 (padrao).
+
+Arquivos: GpsAutoRoute.cpp, pch.h, ModData.cpp, TestWindow.cpp, LanguageBuiltinPtBr.inc, localizations/*.ini (t_gps_auto_on2),
+callouts/DisputeCallout.cpp, callouts/KidnapCallout.h.
+IMPORTANTE: precisa recompilar (libs/*.so desta pasta sao os antigos).
+
+V76b - Cor do On 2 configuravel (so no settings.ini do mod policia, [settings]):
+  gps_missao_r = 255
+  gps_missao_g = 255
+  gps_missao_b = 0
+  gps_missao_a = 255
+O GPS pinta a linha de missao com a cor do blip, entao essa cor vale para o blip amarelo e para a linha no On 2
+(o GPS ignora o alfa na linha). As chaves sao gravadas no settings.ini na primeira vez que o mod salvar as configuracoes.

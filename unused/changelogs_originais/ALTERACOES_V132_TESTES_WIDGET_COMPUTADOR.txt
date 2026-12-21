@@ -1,0 +1,19 @@
+V132 - MENU DE TESTES: POSICAO DO WIDGET DO COMPUTADOR DE BORDO DIRETO NO MENU
+==============================================================================
+No menu de testes (Mod Policia - tests), logo abaixo de "Equipar", agora existem:
+- Computador de bordo: Widget X
+- Computador de bordo: Widget Y
+- Computador de bordo: Widget Tamanho
+- Passo (1 / 5 / 10 / 20 / 50 / 100 - quanto cada toque em + / - move)
+- Botao "Computador de bordo (+)": abre o menu completo (tela do computador, arrastar, previa, restaurar).
+  (antes esse botao ficava la embaixo na lista)
+
+Detalhes:
+- Cada ajuste e salvo na hora em settingscomputer.ini ([computer]).
+- Os valores partem da posicao REAL, entao funcionam certo depois de arrastar o widget.
+- O widget so aparece a pe se "Widget tambem a pe" estiver ligado; use o botao "(+)" para
+  ver o widget a pe enquanto posiciona.
+
+ARQUIVOS ALTERADOS: src/TestWindow.cpp, src/BoardComputer.cpp, src/BoardComputer.h
+(sem mudanca em localizacoes: usa t_board_computer, t_vehicle_widgets_widget_x/y/size/step)
+IMPORTANTE: recompilar (ndk-build) para gerar os novos .so.

@@ -1,0 +1,12 @@
+V168 - PARCEIROS ENTRAM NA VIATURA QUANDO EU DIRIJO (motorista Off), COMO NA V119
+================================================================================
+PROBLEMA: com "Selecionar motorista" desligado e eu dirigindo, P2/P3/P4 nao entravam na viatura (so colados na porta apos parar+seguir).
+CAUSA: o vigia de embarque da V165/V166 (UpdatePartnerRideAlong: anda ate a porta, manda entrar, warp de seguranca) tinha um return
+ logo no inicio quando g_partnerDriverRole == 0 e tambem ignorava o caso "eu estou no volante". Sem ele nada leva o parceiro de longe ate o carro.
+CORRECAO (src/Partners.cpp, UpdatePartnerRideAlong):
+- removido o return de motorista Off;
+- vale quando EU dirijo OU quando o motorista e um parceiro;
+- se eu dirijo e os parceiros estao em "esperar" (widget), respeita e nao forca (ordem sua);
+- continua respeitando "Desativar entrada automatica".
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK aqui). Os .so do zip sao os antigos: rode ndk-build.
+Se ainda falhar, mande o log (linhas "embarque diag", "passageiro ref=").

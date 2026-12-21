@@ -1,0 +1,16 @@
+V223 - Reforco em 2 categorias + prioridade do QTH. NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+
+1) CHAMAR REFORCO (radio > Reforco, e aba APOIO do computador de bordo)
+ - Agora abre primeiro um menu com 2 opcoes: Viaturas e Aereos. Cada uma abre so a lista da sua categoria
+   (Aereos = tudo que esta na lista de helicopteros). Botoes Voltar e Fechar nas listas.
+
+2) MENU DE TESTES > "Configurar mandar QTH (+)"
+ - "Prioridade no QTH" Desligado/Ligado (padrao DESLIGADO).
+ - "Escolher veiculos": Viaturas / Aereos -> cada veiculo com chave Desligado/Ligado.
+ - Com a prioridade LIGADA, ao mandar o QTH (primeiro QTH da perseguicao) as unidades ativas entram numa fila, na ordem em que foram
+   ativadas, e saem PRIMEIRO no reforco. Depois dessas, spawna o reforco normal (aleatorio por chance).
+ - Continua valendo o reforco automatico (Auto backup) e o limite de 5 unidades.
+ - Salvo em settings.ini [settings]: qth_priority_enabled, qth_priority_units (pastas separadas por |).
+
+ARQUIVOS: src/BackupUnits.cpp/.h, src/TestWindow.cpp/.h, src/ModData.cpp, src/pch.h,
+          src/LanguageBuiltinPtBr.inc, localization/policeModSZK/*.ini (pt-br, en, es, id), localizations_ptbr.tmp

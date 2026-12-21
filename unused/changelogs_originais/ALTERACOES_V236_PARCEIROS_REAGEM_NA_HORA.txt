@@ -1,0 +1,15 @@
+V236 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.bat / build.ps1. Os .so dentro de libs/ ainda sao os antigos.
+
+PROBLEMA: fora da favela (pedestre comum, abordagem, evento) o cara ataca o jogador e os parceiros ficam parados, so reagindo tarde.
+CAUSA: o "Parceiro agressivo" so enxergava o agressor DEPOIS de o jogador/parceiro perder vida ou colete (tiro que erra e soco nao disparavam nada),
+e so tratava como inimigo criminoso marcado (favela) ou quem o proprio mod mandou atirar (KILL_ACTOR). Pedestre comum do jogo era invisivel.
+
+CORRECAO (src/Partners.cpp, so nos modos "Ligado" e "On task" do Parceiro agressivo; Desligado nao muda nada):
+ - Novo UpdateAggressorScan(): a cada 250 ms varre os pedestres do mundo (ate 65 m do jogador) e marca como ALVO quem
+     * esta com arma de fogo (22..38) TOCANDO animacao de tiro, de frente (~40 graus) para o jogador ou um parceiro (ate 60 m); ou
+     * esta socando/chutando (animacoes FIGHT*) colado (ate 3,5 m) no jogador/parceiro, de frente.
+   O alvo entra na mesma lista do On task (KILL_ACTOR reenviado a cada 2 s, para quando morrer/render/algemar/30 s sem atacar).
+ - Ignora o jogador, parceiros e peds registrados pelo mod (policiais, SWAT, socorro, suspeitos): esses ja tem fluxo proprio, e a favela continua igual.
+ - O ciclo do combate foi de 500 ms para 250 ms.
+ - Log: "Partners: AGRESSOR alvo=... vitima=... arma=... dist=..." em policeModSZK.log (alem do "ON TASK" de antes).
+ - Limite: a varredura de pedestres do mundo so existe na versao 64 bits (.so arm64). Na 32 bits continua so o vigia de dano de antes.

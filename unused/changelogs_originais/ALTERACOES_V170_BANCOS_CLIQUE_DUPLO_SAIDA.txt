@@ -1,0 +1,21 @@
+V170 - BANCO CERTO PARA CADA PARCEIRO, SEM PARAR NA PORTA, CLIQUE DUPLO FIXO, SAIDA SEM FICAR SENTADO NO AR
+==========================================================================================================
+1) Parceiro roubando o banco do outro (src/Partners.cpp)
+   - BoardPartnersByRole nao manda mais entrar (so tira do grupo). O embarque e feito SO pelo UpdatePartnerRideAlong; antes 3 sistemas
+     (funcao, grupo do jogo e vigia) mandavam o mesmo parceiro para bancos diferentes.
+   - Ao eu entrar dirigindo (ou com motorista parceiro), quem esta a pe sai do grupo (o grupo escolheria banco sozinho).
+   - Cada banco tem dono (P2=0, P3=1, P4=2). Quem nao tem funcao nao pega banco de dono vivo. Dono com o banco ocupado por outro parceiro espera
+     (nao pega o banco de outro). Reserva do banco dura ate sentar (20 s).
+   - Guarda: parceiro sentado no banco de outro parceiro, ou fora do proprio banco que esta livre, desce e entra de novo no banco certo
+     (so com a viatura parada, a cada 5 s no maximo). Log: "estava no banco X que nao e o dele".
+2) Parado na porta (UpdatePartnerRideAlong)
+   - Cooldowns separados: ordem de correr (4 s) e de entrar (4 s). Ao chegar a 2 m da porta manda ENTRAR na hora (antes esperava o cooldown da
+     ordem de correr). Verificacao a cada 250 ms (antes 400).
+3) Clique duplo no seguir (PartnersWidgetSystem.cpp / Partners.cpp)
+   - Dependia da opcao "2 cliques" do menu, que vinha OFF. Agora e sempre ativo (opcao removida do menu).
+   - Sem veiculo no radio: usa a minha ultima viatura; senao a mais perto ate 25 m.
+4) Parceiros sentados no ar ao eu sair
+   - Causa: o seguir/hold e o WAIT de 2,5 s davam CLEAR_ACTOR_TASK no meio da animacao de sair. Agora quem esta descendo fica intocado ate acabar
+     a animacao (PartnerExitSettle) e so entao volta ao grupo; se sobrar pose de sentado fora do carro, ela e solta.
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK). Rode ndk-build. Se falhar, mande o log (linhas "passageiro ref=", "estava no banco", "descendo junto").
+Nomes das animacoes de sentado (CAR_SIT_LHS/RHS/SITP/SITPLO) foram deduzidos; se continuar sentado no ar, o log diz.

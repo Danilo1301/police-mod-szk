@@ -1,0 +1,25 @@
+V221 - "Motorista nao mexer no motor" (Parceiros > Extras). NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+A pasta libs/ foi removida de proposito: os .so antigos nao tem a correcao.
+Com a opcao OFF nada muda (todo o codigo novo so roda com a opcao ligada).
+
+ANALISE (V220)
+ A guarda ja era armada no INICIO do embarque (PdBeginBoarding, antes de o parceiro andar ate a porta) e ficava ativa ate depois da patrulha.
+ Foram achados 2 problemas reais:
+ 1) SAIDA: ao terminar a patrulha (PdEnd) a guarda so durava 4 s FIXOS. Se a viatura estava em movimento, o motorista freia e so
+    desce depois (pode passar de 4 s). A guarda largava o motor antes e o jogo desligava o motor quando ele finalmente saia.
+ 2) BRIGA COM O WIDGET DE MOTOR: com eu DENTRO da viatura o MotorSystem forca o estado do motor TODO FRAME (opcode 0918, com som) e o padrao
+    para viatura nova e "ligado". A guarda forcava o estado guardado (bit direto) no mesmo frame -> liga/desliga alternando, com som.
+
+CORRECAO
+ - Partners.cpp UpdateEngineGuard: depois do fim da patrulha a guarda espera o motorista DESCER de verdade (enquanto ele ainda esta sentado
+   nessa viatura, ate 30 s) e so entao faz a contagem final (>= 2,5 s) - o motor fica como estava.
+ - Partners::EngineGuardHolding (novo) + MotorSystem.cpp: enquanto a guarda segura o motor daquela viatura o widget de motor nao forca o
+   estado (e acompanha o estado guardado). Fora disso o widget funciona igual a antes.
+ - Log novo (ate 30 linhas por sessao no policeModSZK.log): "guarda do motor - o jogo mexeu no motor da viatura N (agora LIGADO/DESLIGADO),
+   restaurado para ..." - mostra quando o jogo ligou/desligou e a guarda desfez.
+
+LIMITE CONHECIDO (precisa de teste)
+ O mod nao tem hook no jogo: a guarda roda UMA vez por frame, no inicio do frame. Se o jogo ligar o motor no instante em que o parceiro senta
+ (processamento do ped), o motor pode ficar ligado por 1 frame antes de a guarda desfazer (pode soar o "liga" curto). Se ainda acontecer,
+ mande o policeModSZK.log: as linhas novas dizem se foi isso. Evitar 100% exigiria um hook no CVehicle::SetDriver / task de sentar.
+ARQUIVOS: src/Partners.cpp, src/Partners.h, src/MotorSystem.cpp

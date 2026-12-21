@@ -1,0 +1,18 @@
+V79 - Idioma do 32 bits agora SO em mods/data (igual ao 64 bits)
+
+Problema: no 32 bits o idioma era registrado pelo GetLocalizationsPath() do menu (mods/mods_data/localization) e o
+LanguageSystem ainda tinha mods/mods_data como primeira opcao de busca.
+
+Correcao:
+ - src/PoliceMod.cpp: registra SEMPRE mods/data/localization/policeModSZK/ (cria a pasta se nao existir), 32 e 64 bits.
+ - src/LanguageSystem.cpp: removidas as buscas em mods/mods_data. Agora le so de mods/data/localization/policeModSZK/
+   (fallback: mods/data/localization/ e mods/data/localizations/).
+   Tambem passa a achar os arquivos pelos nomes reais do pacote (portuguese-br.ini, english.ini, spanish.ini, indonesian.ini),
+   antes procurava pt-br.ini/en.ini/es.ini que nao existem no pacote e caia sempre no texto embutido.
+ - src/menucompat/MenuCompat.cpp: GetLocalizationsPath() do 64 bits aponta para mods/data/localization.
+ - Comentarios/LEIA-MEs que citavam mods/mods_data/policeModSZK atualizados para mods/data/policeModSZK
+   (o codigo ja gravava em mods/data; mods_data so e lido como fallback de instalacao antiga, exceto o menuSZK que continua la).
+
+INSTALACAO: copie a pasta mods/ do ZIP para Android/data/com.rockstargames.gtasa/ e APAGUE a pasta antiga
+mods/mods_data/localization/policeModSZK/ (se existir).
+IMPORTANTE: precisa recompilar (ndk-build) - os .so do ZIP sao os antigos.

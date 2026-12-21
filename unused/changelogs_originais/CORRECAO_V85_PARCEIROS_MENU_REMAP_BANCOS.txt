@@ -1,0 +1,24 @@
+V85 - Parceiros: menu sem fechar, remap Padrao/Aleatorio/remaps, ordem P2/P3/P4 (src/Partners.cpp/.h, ModData.cpp, IMultiRemap.h)
+
+1) Menu nao fecha mais ao trocar a skin
+   Antes: se a nova skin tinha outra lista de remap, o menu fechava e reabria. Agora so atualiza a opcao Remap na hora.
+   Limite do MenuSZK v2: nao da para limpar/trocar as opcoes de uma linha. Por isso a lista so cresce: ao trocar de skin
+   entram os remaps da nova skin que ainda nao estavam, e a escolha volta para Padrao. No spawn o nome escolhido e
+   conferido contra a skin que vai nascer (se for de outra skin, sorteia entre os da skin).
+
+2) Remap igual ao da viatura: Padrao (sem remap) / Aleatorio / remaps da skin
+   IMPORTANTE: o remap NUNCA era aplicado no ped. IMultiRemap so tinha SetVehicleRemap e SetPedRemap ficava dentro de
+   #ifdef MULTIREMAP_PED_API, que nao estava definido em nenhum Android.mk/CMake. Agora a chamada e controlada por
+   settings.ini [partners] remap_ped_api (padrao 0 = desligado, so grava uma linha no log).
+   Ligue remap_ped_api = 1 SOMENTE se o seu MultiRemap exporta SetPedRemap/GetPedRemap logo depois de GetVehicleRemap
+   (mesma ordem de IMultiRemap.h). Se nao exportar e ligar, o jogo quebra. Nao consegui confirmar isso daqui.
+
+3) P2 / P3 / P4 sempre no mesmo banco
+   - "Atribuir funcao" agora vem LIGADO por padrao.
+   - Antes de o jogador entrar, quem tem funcao saia ao grupo do jogo e o grupo escolhia o banco sozinho (principal causa
+     de ignorar a ordem). Agora quem tem funcao espera fora do grupo e embarca no banco certo quando o jogador entra.
+   - Parceiro que ja estava sentado em banco errado desce e entra de novo no banco da funcao.
+   - Parceiro criado/recrutado com o jogador ja dirigindo vai direto para o banco da funcao.
+   - Funcao: o 1o livre e P2 (banco do passageiro da frente), depois P3 (atras do motorista), P4 (atras do P2).
+     Remover parceiros zera tudo; recrutar usa a mesma regra do spawn.
+   - Veiculo sem aquele banco, ou jogador nao motorista: volta ao comportamento normal do grupo.

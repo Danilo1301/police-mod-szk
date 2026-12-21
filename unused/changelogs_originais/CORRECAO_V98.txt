@@ -1,0 +1,28 @@
+V98 - base v96_1 + correcao da viatura pra conduzir (v97) + pedidos novos
+
+0) Viatura pra conduzir (V97, ja incluida): velocidade/chegada iguais a v74 (src/Escort.cpp). INI continua o da v96.
+
+1) Depois de MANDAR REVISTAR o parceiro fica parado e nao volta a seguir (src/Pullover.cpp, src/Partners.cpp)
+   Antes: no fim da animacao ele era devolvido ao grupo do jogador e seguia. Agora Partners::HoldPartnerStill: so ele fica
+   parado onde esta (pose de espera/Idle armado conforme a opcao), os outros parceiros continuam seguindo normal.
+   Volta a seguir quando o jogador manda SEGUIR (ou esperar) na maozinha. Vale para revista de pessoa e de veiculo.
+
+2) Menu de conversa nao fecha mais ao escolher a conversa (src/Conversas.cpp): toca a conversa e o menu continua aberto.
+   O botao Voltar continua fechando.
+
+3) "Auto abordagem" (menu de testes > parceiros), On/Off, padrao OFF (settings.ini [partners] auto_abordagem)
+   Ligado: ao clicar em "Mandar aproximar" o parceiro aproxima; ao chegar faz a revista sozinho (sem abrir o menu de itens,
+   o individuo fica marcado como revistado); 10 s depois pede o RG; mais 10 s depois toca uma conversa aleatoria
+   (Conversas::StartRandomConversation). Depois disso o jogador abre o menu normal. O menu de itens da revista continua
+   no botao "Revistar" do menu.
+
+4) Tiroteio (src/Partners.cpp, UpdatePartnerCombat)
+   Individuo hostil (willKillCops, vivo, nao rendido/algemado) a menos de 60 m: os parceiros a pe atiram nele e so param
+   quando ele morrer/ficar inconsciente/render/ser algemado. O KILL_ACTOR e reenviado a cada 2 s. Depois voltam a seguir
+   (ou ficam parados se estavam esperando/parados). Nao age em parceiro dentro do carro, dirigindo, revistando ou mirando.
+
+5) Mensagens na tela (menu de testes): "Mensagens na tela" On/Off, padrao ON (settings.ini [settings] show_screen_messages)
+   Off = nenhuma mensagem do mod aparece (BottomMessage e TopMessage: "individuo fugiu", "se rendeu", "aguia sobrevoando"...).
+
+Textos novos (t_auto_abordagem, t_mensagens_na_tela) em pt-br, en, es, id e no idioma embutido.
+O pacote nao inclui libs/ nem obj/ (binarios antigos): compile de novo.

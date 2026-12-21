@@ -1,0 +1,15 @@
+V169 - SEM ENTRADA AUTOMATICA COM MOTORISTA, ESPERAR NAO ENTRA, PARCEIROS CORREM ATE A PORTA
+=========================================================================================
+1) Eu e o motorista nao entramos mais sozinhos (src/Partners.cpp, UpdatePartnerPatrolDriver)
+   - Removido o inicio automatico quando eu chego perto da viatura (o motorista ia pro volante e eu entrava junto).
+   - Removidos os PdSendPlayerAsPassenger automaticos nos estados BOARDING e WAIT_PLAYER.
+   - Eu so entro pelo widget de carro do jogo (botao padrao) ou pelo widget volante.
+   - O motorista so entra com 2 cliques no widget de seguir (a pe) ou pelo widget volante.
+2) Parceiro em ESPERAR nao entra no carro (UpdatePartnerRideAlong)
+   - Bloqueia sempre que g_partnersWaiting estiver ligado (antes, com motorista parceiro, o mod forcava "seguir").
+   - Removido o "seguir forcado" ao entrar na viatura. Entra so quem esta para me seguir.
+3) Parceiros correm ate a porta (UpdatePartnerRideAlong)
+   - Modo 6 (sprint) em vez de 4 (andando), desde onde estiverem (sem esperar chegar perto).
+   - A ordem era limpa e reenviada a cada 2,5 s (reiniciava o passo = lento). Agora e enviada uma vez e refeita so a cada 5 s.
+   - Primeira ordem apos 0,3 s (antes 1 s). Ao chegar a 2 m ou menos da porta manda entrar no banco.
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK aqui). Os .so do zip sao os antigos: rode ndk-build.

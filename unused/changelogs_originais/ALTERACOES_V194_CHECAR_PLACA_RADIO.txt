@@ -1,0 +1,26 @@
+V194 - Checar placa pelo radio + anti-pisca do widget
+
+1) NOVA TELA NO RADIO: "Checar placa" (id check_plate)
+   - Fica no grupo principal do radio, logo depois de "Ocorrencias" (callout_menu).
+   - PNG: assets/radio/screens/check_plate.png  (copia tambem em data_examples/radio/screens/).
+     Instalar em: mods/data/policeModSZK/assets/radio/screens/check_plate.png
+     (pode trocar por uma arte sua, 256x256, com o mesmo nome).
+   - Ao selecionar: procura o veiculo mais perto A FRENTE (cone ~60 graus) ate 20 m
+     (Pullover::FindVehicleInFront). Ignora a propria viatura, DualPatrol, apoio e viatura de conducao.
+   - Sem veiculo: mensagem "Nenhum veiculo a frente (ate 20 m)..." (radio continua aberto).
+   - Com veiculo: fecha o radio, toca a voz de consulta (license_plate_check.wav) com o radio na mao,
+     depois mostra o MESMO pop-up da revista (DocsWindow::ShowVehicleResults): placa, roubado/procurado ou nao,
+     documento e caracteristicas, e le a placa por voz + resposta "roubado"/"regular".
+   - NAO da ordem de parada, NAO mexe no veiculo/motorista.
+   - Respeita a opcao silence_vehicle_check_voice (sem voz, so o pop-up).
+   - Novo parametro DocsWindow::ShowVehicleResults(v, byPlate, autoChassis=true): o radio passa false
+     para nao disparar consulta de chassi automatica.
+   - Nova traducao: t_checar_placa_sem_veiculo (pt-BR, en, es, id + LanguageBuiltinPtBr.inc).
+
+2) BUG: widget pullover piscando perto do radio
+   Causa mais provavel: PartnersWidgetSystem usa o icone widget_pullover.png (a "maozinha" de seguir/esperar
+   parceiro) e destruia/recriava o widget toda vez que HasPartners() oscilava (parceiro entrando/saindo da
+   viatura, grupo do jogo, DualPatrol) e a cada 2 s quando o widget volante nao era criado.
+   Correcao: so remove depois de 1,5 s sem parceiros, recria no maximo a cada 2 s e desiste do volante se nao
+   conseguir criar. Passou a gravar no policeModSZK.log as linhas "PartnersWidgetSystem: ..." para confirmar.
+   Outra possibilidade (nao alterada): widget de abordagem preso em NPC (Ped.cpp) projetado na tela.

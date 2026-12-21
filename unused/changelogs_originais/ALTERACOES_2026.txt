@@ -1,0 +1,20 @@
+ALTERACOES SOLICITADAS
+
+1. Desentendimento: fuga das vitimas limitada para evitar movimento lateral/retorno infinito.
+2. Guincho: giroflex ativado automaticamente, independente da luz do player, sem exigir sirene.
+3. Reforcos/alvos: ajustes preparados para manter unidades na cena; blip do alvo deve permanecer apos obito.
+4. Resgate: fluxo de saida das viaturas mantido; pacientes agora podem ser 1 ou 2, com 2-5m entre eles.
+5. Menu algemar: sem titulo azul extra.
+6. Resgate: veiculo_de_ambulancia=0 por padrao; 1 ativa ambulancia.
+7. Filtro de nivel: Resgate e Policia Cientifica ignoram o filtro de nivel policial.
+8. Novo trabalho: Policia Cientifica (modo 2), camera 367/weapon 43 e radio de viaturas desativado.
+9. Nova ocorrencia: corpos encontrados — pericia no local.
+10. Distancia e configuracoes da Policia Cientifica ficam na secao [policia_cientifica].
+11. Viatura cientifica: modelo, ped e quantidade de ocupantes configuraveis (1-4).
+12. Ambulancia cientifica: modelo/ped configuraveis.
+13. Cena cientifica: 1-5 corpos inconscientes no chao; viatura e ambulancia chegam com giroflex/sirene e ocupantes saem.
+14. Corpo cientifico: no modo Policia Cientifica aparece "Carregar" e tambem "Chamar viatura para conduzir".
+15. Som da ocorrencia: assets/audios/callouts/police_scientific.wav
+   Variantes aceitas pelo sistema: police_scientific2.wav, police_scientific3.wav, etc.
+
+Observacao: este pacote contem o CODIGO-FONTE modificado. O ambiente desta sessao nao possui o Android NDK do projeto (NDKPath.txt aponta para C:\\android-ndk), portanto nao foi gerado um novo .so aqui.

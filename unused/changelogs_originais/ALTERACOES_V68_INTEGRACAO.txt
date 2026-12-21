@@ -1,0 +1,13 @@
+V68 - INTEGRACAO COM O LIGHTSFUNCS (farol / barra de LED nas viaturas do Dual Patrol)
+Revisao + otimizacao. NAO compilado aqui (sem NDK): compile no Termux como de costume.
+
+1) DualPatrol.cpp/.h: RefreshHandleSnapshot() / GetHandleSnapshot(). A cada 250 ms o Update guarda ate 32 handles
+   das viaturas/helis de apoio. O LightsFuncs so copia essa lista.
+2) ModPolicia.cpp: GetDualPatrolEscortHandles() agora so devolve essa lista. Antes varria escortVehicles e chamava
+   CAR_DEFINED (opcode) por viatura, a cada chamada do LightsFuncs.
+3) LightsLockDoorSystem.cpp: o loop que reimpunha FORCE_CAR_LIGHTS TODO frame (Vehicles::IsValid = varredura linear +
+   CAR_DEFINED + CAR_DEFINED + opcode, por viatura) agora roda a cada 250 ms e so manda o opcode pra viatura nova ou
+   com estado diferente (cache handle -> estado). Tambem deixou de brigar com o LightsFuncs: se ele mudar o farol da
+   viatura depois, este mod nao desfaz.
+Sem o LightsFuncs: nada muda (o widget de farol continua funcionando sozinho). A interface "ModPoliciaDualPatrol" continua
+com a mesma assinatura, entao LightsFuncs antigo/novo funciona com este Mod Policia.

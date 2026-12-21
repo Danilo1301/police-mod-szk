@@ -1,0 +1,8 @@
+Giroflex Panel v3 (police only, Giroflex nao alterado)
+
+- Widget so aparece quando o veiculo TEM config no Giroflex (HasModelInfo)
+  = mesma condicao do painel original do Giroflex
+- Arraste: corrige sobrescrita de posicao; auto-abre painel no modo edicao
+- Mover em conjunto: Testes > Giroflex > Mover icones em conjunto
+- Horn ao SEGURAR: toca assets/giroflex/horn.wav (copie do Giroflex)
+- Emergencia/OFF/Pattern: ToggleGiroflex via interface (sem mudar patterns no Giroflex)

@@ -1,0 +1,17 @@
+V116 (base v115_1)
+
+Comportamento CERTO dos blips de locais (delegacia / hospital / posto) no radar:
+- Jogando (sem pausa): so aparecem os locais ate [blips] location_max_distance (padrao 3000.0 m).
+- Pausado / mapa aberto: aparecem TODOS os locais, sem limite.
+- location_max_distance = 0 -> sem limite tambem jogando.
+
+Mudancas em src/pch.h (ShouldDrawRadarIcon), usada por PoliceBase.cpp, HospitalBase.cpp e GasolineSystem.cpp:
+1) Pausado continua mostrando tudo (como pedido).
+2) Jogando: se a posicao do jogador ainda for (0,0,0) (nao atualizada), o blip fica escondido.
+   Antes a distancia era medida a partir da origem do mapa, e quase todos os locais passavam do limite
+   (parecia que o limite nao funcionava).
+3) Log de diagnostico no policeModSZK.log (no maximo 1x a cada 5 s, so jogando):
+   "radar local (jogando): limite=... m, distancia=... m -> mostra/esconde | jogador=(x, y)".
+   Se mesmo assim mostrar tudo jogando, esse log diz o limite lido do ini e a distancia real.
+
+Obs.: nao compilado aqui (sem NDK); recompile para gerar as .so (as .so deste zip sao as antigas).

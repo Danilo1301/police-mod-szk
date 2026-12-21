@@ -1,0 +1,25 @@
+V228 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+
+1) REMAP DA VIATURA (conduzir / reforco / IML)
+ - Antes: so aplicava remap se o .ini tinha "remaps"; sem isso a viatura vinha sem remap. E o MultiRemap podia sobrescrever
+   o remap logo depois do carro ser criado.
+ - Agora: PoliceVehicles::ApplyUnitRemap(carRef, remaps)
+     * .ini com remaps -> sorteia um da lista; .ini sem remaps -> usa "random" (igual ao "Aleatorio" do DualPatrol).
+     * reaplica o mesmo remap 2x (400 ms e 1500 ms) se o MultiRemap trocar.
+ - Usado em: Escort::SpawnTransportUnit (conduzir + ambulancia), BackupUnits::SpawnBackupUnit (REFORCO: mesmo problema, corrigido)
+   e BackupUnits::SpawnIMLUnit.
+
+2) ENVIAR QTH (radio / computador de bordo)
+ - Causas: (a) a fila de prioridade so era consumida pelo reforco AUTOMATICO (Auto backup ligado, 1 unidade a cada 8 s) e era apagada
+   em Update() sempre que nenhum criminoso estivesse "correndo"; (b) o ModelLoader so aceita UM LoadAll por vez (callback unico),
+   entao varios spawns no mesmo frame perdem unidades.
+ - Agora, ao enviar QTH (SendQTH -> StartQTHBurst): chama 3 viaturas de reforco, uma por vez (1,5 s ate a 1a, depois a cada 3,5 s,
+   esperando o modelo anterior carregar), INDEPENDENTE de Auto backup e de "Prioridade no QTH".
+     * "Prioridade no QTH" LIGADA: as unidades escolhidas no menu de testes (moto, helicoptero, etc.) saem PRIMEIRO, na ordem da selecao,
+       e as vagas restantes (ate 3) sao completadas com viaturas sorteadas por chance. Escolhidas ignoram o limite de 5 reforcos vivos.
+     * DESLIGADA: 3 viaturas sorteadas.
+ - A fila so e cancelada se nao houver mais nenhum suspeito. O reforco automatico (Auto backup) continua como antes.
+ - Constantes em BackupUnits.cpp: QTH_BURST_TOTAL (3), QTH_BURST_MAX_ACTIVE (5), QTH_BURST_FIRST_DELAY_MS, QTH_BURST_INTERVAL_MS.
+
+ARQUIVOS: src/PoliceVehicles.cpp/.h, src/Escort.cpp, src/BackupUnits.cpp/.h, src/ModelLoader.cpp/.h
+Se ainda falhar, mande o policeModSZK.log (procure "QTH burst" e "ModelLoader").

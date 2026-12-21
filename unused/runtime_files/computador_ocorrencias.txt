@@ -1,0 +1,60 @@
+1246	4	0	0	12:12	Recebemos uma denuncia de trafico de drogas	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1247	4	0	0	12:13	Viatura da PM emboscada - disparos contra a guarnicao, apoio imediato	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1248	4	0	0	12:13	Invasao domiciliar em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1249	4	0	0	12:14	Viatura da PM emboscada - disparos contra a guarnicao, apoio imediato	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1250	4	0	0	12:14	Assalto a banco em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1251	5	0	0	12:15	Busca e apreensao — individuo procurado na regiao	Local no mapa	Desloque-se ate o local e ajude se possivel.	M-09241
+1252	4	0	0	12:15	Viatura da PM emboscada - disparos contra a guarnicao, apoio imediato	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1253	4	0	0	12:16	Veiculo abandonado foi relatado por transeuntes	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1254	4	0	0	12:16	Invasao domiciliar em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1255	4	0	0	12:16	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1256	4	0	0	12:17	Conducao de individuo detido	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1257	4	0	0	12:17	Ocorrencia de sequestro em andamento. Veiculo com multiplos ocupantes.	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1258	4	0	0	12:18	Veiculo abandonado foi relatado por transeuntes	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1259	4	0	0	12:18	Recebemos uma denuncia de trafico de drogas	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1260	4	0	0	15:26	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1261	4	0	0	15:27	Veiculo abandonado foi relatado por transeuntes	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1262	4	0	0	15:27	Veiculo roubado na regiao — aborde o suspeito	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1263	4	0	0	15:27	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1264	4	0	0	15:28	Roubo a carro-forte em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1265	4	0	0	15:28	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1266	4	0	0	15:28	Conducao de individuo detido	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1267	4	0	0	15:29	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1268	4	0	0	15:41	Conducao de individuo detido	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1269	4	0	0	15:41	Veiculo abandonado foi relatado por transeuntes	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1270	4	0	0	15:50	Invasao domiciliar em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1271	4	0	0	15:58	Busca e apreensao — individuo procurado na regiao	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1272	4	0	0	15:59	Ocorrencia de sequestro em andamento. Veiculo com multiplos ocupantes.	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1273	4	0	0	15:59	Invasao domiciliar em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1274	5	0	0	15:59	Busca e apreensao — individuo procurado na regiao	Local no mapa	Desloque-se ate o local e ajude se possivel.	M-09765
+1275	4	0	0	16:00	Veiculo roubado na regiao — aborde o suspeito	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1276	4	0	0	16:00	Busca e apreensao — individuo procurado na regiao	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1277	4	0	0	16:01	Denuncia de assalto a caixa eletronico em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1278	4	0	0	16:01	Recebemos uma denuncia de trafico de drogas	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1279	4	0	0	16:02	Veiculo roubado na regiao — aborde o suspeito	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1280	4	0	0	16:02	Recebemos uma denuncia de trafico de drogas	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1281	4	0	0	16:03	Troca de tiros em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1282	4	0	0	16:03	Troca de tiros em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1283	4	0	0	16:03	Roubo a carro-forte em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1284	4	0	0	16:10	Roubo a carro-forte em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1285	4	0	0	16:10	Troca de tiros em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1286	4	0	0	16:10	Veiculo roubado na regiao — aborde o suspeito	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1287	4	0	0	16:11	Roubo a carro-forte em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1288	4	0	0	16:11	Veiculo abandonado foi relatado por transeuntes	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1289	4	0	0	16:12	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1290	5	0	0	16:20	Denuncia de assalto a caixa eletronico em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	M-09267
+1291	5	0	0	16:20	Busca e apreensao — individuo procurado na regiao	Local no mapa	Desloque-se ate o local e ajude se possivel.	M-09846
+1292	4	0	0	16:21	Invasao domiciliar em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1293	5	0	0	16:21	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	M-09241
+1294	4	0	0	16:22	Desentendimento em via publica	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1295	4	0	0	16:22	Ocorrencia de sequestro em andamento. Veiculo com multiplos ocupantes.	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1296	4	0	0	16:22	Busca e apreensao — individuo procurado na regiao	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1297	4	0	0	16:23	Invasao domiciliar em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1298	5	0	0	16:23	Assalto a banco em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	M-09733
+1299	0	0	0	16:24	Conducao de individuo detido	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1300	0	0	0	16:24	Assalto a banco em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1301	0	0	0	16:25	Veiculo roubado na regiao — aborde o suspeito	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1302	0	0	0	16:25	Viatura da PM emboscada - disparos contra a guarnicao, apoio imediato	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1303	0	0	0	16:26	Veiculo abandonado foi relatado por transeuntes	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1304	0	0	0	16:26	Assalto a banco em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	
+1305	0	0	0	16:26	Troca de tiros em andamento	Local no mapa	Desloque-se ate o local e ajude se possivel.	

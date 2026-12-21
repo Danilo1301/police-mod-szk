@@ -1,0 +1,74 @@
+V139 - BOTOES DE DIRIGIR NA TELA (TOUCH) PARA O MODO "JOGADOR" (EU DIRIJO DO BANCO DE PASSAGEIRO)
+==============================================================================================
+PROBLEMA: no modo Jogador a viatura ja le os meus controles (STATUS_PLAYER, V135/V137), mas o jogo so mostra/liga os widgets
+de dirigir (acelerar, freio, freio de mao, direcao, buzina...) quando EU sou o motorista. Sentado de passageiro a tela ficava
+sem esses botoes (so funcionava com controle fisico).
+
+O QUE MUDOU
+- src/PassengerTouch.cpp/.h (novo): acha a tabela de widgets do jogo (_ZN15CTouchInterface10m_pWidgetsE), localiza os widgets de
+  dirigir pelo HIDMapping (freio, freio de mao, acelerar, buzina, direcao X/Y/esq/dir, olhar, nitro) e os mantem LIGADOS
+  (m_bEnabled) enquanto o modo Jogador esta ativo. Reescaneia a tabela a cada 1 s (o jogo pode recriar os widgets).
+- Toda leitura de memoria do jogo usa sonda segura (write() em pipe devolve EFAULT em vez de crash); se o simbolo ou o layout
+  nao baterem, o modulo simplesmente nao faz nada.
+- src/hooks.cpp: PassengerTouch::Init. src/Partners.cpp: PassengerTouch::Update dentro de UpdatePartnerManualDrive.
+- Android.mk: src/PassengerTouch.cpp adicionado.
+
+COMO CONFERIR NO LOG
+  "PassengerTouch: CTouchInterface::m_pWidgets OK"      -> simbolo achado
+  "PassengerTouch: CTouchInterface::m_pWidgets MISSING"  -> simbolo nao existe nesta versao do jogo (me mande o log)
+  "PassengerTouch: widget[N] hid=H enabled=E"             -> tabela completa ao entrar no modo Jogador
+  "PassengerTouch: N widgets validos, M de dirigir"      -> M = 0 significa que nao achou os botoes (me mande o log)
+  "PassengerTouch: widget hid=H estava desligado - ligado" -> o modulo ligou um botao que o jogo tinha desligado
+
+LIMITES (LEIA)
+- NAO TESTADO EM JOGO e NAO COMPILADO: nao ha NDK no ambiente onde foi feito. Precisa rodar ndk-build para gerar os novos .so
+  (os .so dentro deste zip sao os da V138, sem esta correcao).
+- Ligar o widget pode nao bastar: se o jogo tambem decide DESENHAR os botoes por outro teste (ex.: "jogador e o motorista"),
+  eles continuam invisiveis. Nesse caso o log acima mostra a tabela real de widgets e o proximo passo e um hook no
+  CTouchInterface (preciso do log pra saber o nome/assinatura exata).
+
+V139b - CORRECAO DE COMPILACAO + MENU "EXTRAS"
+- PassengerTouch.cpp nao depende mais de CWidget/HID_MAPPING_* (o cabecalho do SDK nao estava incluido): offsets do CWidget e valores
+  dos botoes agora estao no proprio arquivo.
+- Menu Parceiros > "Extras" (novo): Atribuir funcao, Atribuir motorista, Modo do motorista, Experimentais (ficar na viatura) e
+  Desativar entrada automatica foram movidos para la. Botao Voltar do Extras volta para Parceiros. Texto novo: t_extras (4 idiomas).
+
+V139c - BOTOES APARECIAM MAS NAO RESPONDIAM AO TOQUE
+- Agora liga m_bEnabled E m_bCachedEnabled dos widgets de dirigir (antes so o primeiro).
+- Desliga, enquanto o modo Jogador esta ativo, os widgets de andar a pe (atacar, correr, pular, agachar, joystick de andar): eles
+  ocupam o mesmo lugar da tela que acelerar/freio e podem estar pegando os toques. Ao sair do modo Jogador (ou descer), religa.
+- Log novo: "widget hid=H estava desligado (enabled=E cached=C) - ligado".
+- Se AINDA nao responder: me mande o log ("PassengerTouch: widget[N] hid=..."). O proximo passo e hook em CPad::GetAccelerate /
+  GetBrake / GetSteeringLeftRight lendo o valor direto dos widgets.
+
+V140 - CONTROLE REAL DO CARRO PELOS BOTOES + MOTORISTA UNICO + MODO AMBOS + BOTAO ENTRAR
+1) BOTOES CLICAVEIS MAS O CARRO NAO OBEDECIA
+   O carro le os controles por CPad::GetAccelerate / GetBrake / GetHandBrake / GetSteeringLeftRight / GetHorn. Agora estas 5 funcoes
+   sao interceptadas (aml->Hook, simbolos _ZN4CPad...): com o modo Jogador ativo e o controle fisico em 0, devolvem o que os
+   botoes da tela mandam (IsHeldDown do widget, vtable indice 11). Fora do modo Jogador devolvem sempre o original (custo ~zero).
+   Do libGTASA_64_imodisa.h: CWidget m_HIDMapping +0x8, m_bEnabled +0x59, m_bCachedEnabled +0x5A (conferem com o que ja estava no
+   codigo); CTouchInterface::WidgetIDs ACCELERATE=2, BRAKE=3, HANDBRAKE=4, STEER_LEFT=5, STEER_RIGHT=6, HORN=7 (usado como reserva
+   se o HIDMapping nao bater).
+   Log: "PassengerTouch: hook ... OK/FALHOU", "papeis acelerar=1 freio=1 ...", "botao da tela controlando o carro: acelerar".
+2) MOTORISTA UNICO (menu Parceiros > Extras)
+   Sai o seletor P2/P3/P4. O motorista e sempre o primeiro parceiro spawnado (menor funcao viva); o 2o fica atras do motorista (P3),
+   o 3o atras do passageiro (P4); eu fico no banco da frente. Um seletor so: Off / IA / Jogador / Ambos.
+3) AMBOS
+   Ha destino (perseguicao, GPS de ocorrencia ou local marcado no radar) = a IA dirige. Sem nada marcado = eu dirijo do banco de
+   passageiro. Ao chegar no local marcado o destino e limpo e o controle volta pra mim.
+4) "Botao entrar = eu dirijo (volante = passageiro)" (Extras, padrao OFF, settings.ini [partners] entrar_btn_dirige)
+   ON: o motorista NAO assume o volante sozinho quando chego perto. Botao de entrar do jogo = eu dirijo e os parceiros embarcam
+   de passageiros; volante do mod = o motorista vai pro volante e eu entro de passageiro.
+- settings.ini: motorista_funcao agora so 0/2; motorista_modo 0=IA, 1=Jogador, 2=Ambos. Saves antigos (P3/P4) viram 2.
+NAO COMPILADO / NAO TESTADO EM JOGO. Precisa ndk-build.
+
+V141 - CONTROLE PELO ESTADO DO PAD + SEM MENSAGEM DE "MOTORISTA ENTRANDO" + DIAGNOSTICO
+- Removidas as mensagens "Parceiro assumiu o volante..." e "Motorista indo para a viatura".
+- Novo hook em CPad::UpdatePads: depois que o jogo atualiza os pads, com o modo Jogador ativo o mod escreve no CControllerState do
+  pad 0: acelerar (ButtonCross), freio/re (ButtonSquare), freio de mao (RightShoulder1), buzina (ShockButtonL), direcao (LeftStickX
+  -128/+128). Os 5 hooks das funcoes CPad::Get... continuam (agora sao 6 hooks).
+- DIAGNOSTICO no log (a cada 1,5 s, ate 40/60 linhas):
+    "PassengerTouch: diag | acel seg=0/1 touch=N en=1/1 | freio ..."   seg = botao segurado, touch = indice do toque no widget
+    "Partners: diag manual: status=0 vel=.. motorista=.."              status 0 = STATUS_PLAYER (carro aceita controle do jogador)
+  Se "seg" vira 1 ao apertar mas vel nao muda e status=0, o jogo esta ignorando o controle do jogador porque o motorista nao e o
+  jogador (proximo passo: forcar os pedais direto na viatura). Se "seg" fica 0 mesmo apertando, o toque nao chega no widget.

@@ -1,0 +1,34 @@
+V82 - Parceiro em pe no carro: causa achada pelo log (policeModSZK_1.log, 21:19:32 a 21:19:55)
+
+Provado no log:
+ 1) Ped.cpp:441 (Ped::PerformAnims) fez CLEAR_ACTOR_TASK + PERFORM_ANIMATION(IDLE_armed) no parceiro 8194 com
+    parceiroNoCarro=1 (21:19:54), e o parceiro "ENTROU no carro" no mesmo instante. CLEAR_ACTOR_TASK em ped no carro = em pe.
+ 2) Partners.cpp:279 (ClearAnim da postura) fez CLEAR_ACTOR_TASK + hndshkfa_swt em parceiro que ainda estava ENTRANDO
+    (parceiroNoCarro=0, jogadorNoCarro=1) logo apos "jogador ENTROU no carro" (21:19:32, 21:19:38, 21:19:55).
+Causa comum: a postura IDLE_armed (reaplicada a cada frame pelo Ped) continua ativa no instante em que o jogador entra/o
+parceiro entra, e o codigo limpa a tarefa do parceiro nessa hora.
+
+Correcao (so isso):
+ - Ped.cpp PerformAnims: se a anim e IDLE_armed e o parceiro esta no carro OU o jogador esta no carro, so esquece a anim
+   (sem CLEAR_ACTOR_TASK, sem PERFORM_ANIMATION).
+ - Partners.cpp (UpdatePartnerPosture): com o jogador fora de "a pe", solta a postura com SetAnim("","") em vez de ClearAnim().
+Mantidos: seguir segurado perto da viatura (V82) e o rastreamento TRACE no log (pode ser removido depois).
+Obs.: neste log a postura IDLE_armed estava ATIVA (linhas REMOVE_ACTOR_FROM_GROUP em Partners.cpp:267). Se com a opcao
+desligada no menu ainda aparecer TRACE de CLEAR_ACTOR_TASK em parceiro entrando no carro, mande o novo log.
+Precisa recompilar. Copiar: Partners.cpp e Ped.cpp.
+
+--- Atualizacao (teste do usuario + log policeModSZK_37c063.log) ---
+Usuario: so fica em pe com a "animacao militar dos parceiros" LIGADA; desligada nao acontece.
+Log da versao anterior: nenhuma ordem do mod limpando tarefa de parceiro entrando no carro (so a postura sendo reaplicada
+em loop ate o instante da entrada). Entao a correcao passa a ser: a postura IDLE_armed NAO vale a menos de 8 m da ultima
+viatura do jogador (Partners.cpp, UpdatePartnerPosture: eligible && !playerNearCar). Se ja estava ativa, e solta com o
+jogador ainda a pe (ClearAnim normal), bem antes de entrar no carro. Na pratica reproduz a condicao "opcao desligada" so
+perto da viatura; longe dela a postura continua normal.
+
+--- Atualizacao 3 (log policeModSZK_a73234.log) ---
+1) Parceiros nao embarcavam (21:49:30 a 21:49:46): seguindo a pe com TASK_FOLLOW_FOOTSTEPS, nenhuma ordem do mod ate o usuario
+   clicar esperar+seguir (CLEAR_ACTOR_TASK + PUT_ACTOR_IN_GROUP), e ai embarcaram. Correcao (Partners.cpp, UpdatePartnerFollow):
+   quando o jogador chega a menos de 4,5 m da viatura e o parceiro (a pe) esta a menos de 7 m dela, faz uma vez
+   CLEAR_ACTOR_TASK + PUT_ACTOR_IN_GROUP nele (o mesmo que o esperar->seguir), antes de o jogador entrar.
+2) Postura militar: briga com o seguir (abaixa a arma, tenta repetir) e e o gatilho do bug do parceiro em pe. Desligada no
+   codigo (kPartnerPostureForcedOff = true em Partners.cpp). Para religar, trocar para false.

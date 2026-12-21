@@ -1,0 +1,22 @@
+V74 - GPS automatico na ocorrencia (sem mexer no mod GPS)
+
+Como o GPS funciona: o GTASA_GPS desenha a rota ate o marcador de destino do mapa do jogo
+(gMobileMenu->m_TargetBlipHandle). Ele NAO le blips de script (so em missao do jogo). Entao o mod policia define esse destino.
+
+Fluxo (src/GpsAutoRoute.cpp):
+ - CreateMarker (CleoFunctions.h), usado por todas as ocorrencias, chama GpsAutoRoute::OnCalloutMarkerCreated.
+ - Com a chave ligada e o GPS carregado, cria um blip de coordenada ESCONDIDO (display 0) no mesmo ponto do blip amarelo
+   e grava como destino (MobileMenu::m_nTargetBlipIndex). O amarelo continua sendo o do mod; o GPS limpa o destino ao chegar
+   perto (ClosestMaxGPSDistance, 50 m) e isso nao apaga o amarelo.
+ - Update (a cada 500 ms): se o amarelo sumiu (g_activeCalloutMarker mudou), se o destino foi trocado/limpo por fora,
+   ou se a chave foi desligada, remove a marcacao. So solta o destino se ainda for o criado pelo mod.
+ - Sem GPS (HasMod net.dk22pac.rusjj.gps / libGPS.so) ou sem o simbolo gMobileMenu: nao cria nada e nao escreve nada.
+
+Chave: Menu de teste -> "GPS automatico na ocorrencia" Off/On (padrao: On). settings.ini [settings] gps_auto_ocorrencia.
+Idioma: t_gps_auto_ocorrencia / t_gps_auto_on / t_gps_auto_off em english, portuguese-br, spanish e LanguageBuiltinPtBr.inc.
+
+Arquivos: src/GpsAutoRoute.h/.cpp (novos, ja no Android.mk; CMake pega por GLOB), CleoFunctions.h, pch.h, hooks.cpp,
+PoliceMod.cpp, TestWindow.cpp, ModData.cpp.
+
+V75: removido o include de aml-psdk/MobileMenu.h do GpsAutoRoute.cpp (conflito de CVector/CVector2D/CRGBA com include/simpleGta.h).
+O campo do destino do mapa agora e acessado por offset fixo (72 em 32 bits, 104 em 64 bits).

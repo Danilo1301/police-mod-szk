@@ -1,0 +1,41 @@
+V127 - COMPUTADOR DE BORDO: ABA CHAT ENTRE UNIDADES
+===================================================
+Nova aba "CHAT" no computador de bordo (ao lado de TODAS | ATIVAS | HISTORICO).
+
+O que aparece:
+- Outras unidades de IA conversando pelo radio, com o prefixo M-09xxx.
+  Unidades: M-09001, M-09072, M-09087, M-09241, M-09281, M-09472, M-09718, M-09728, M-09918
+  (sao as mesmas que ja aparecem em "ATENDIDO M-xxxxx" no historico).
+- Cada mensagem mostra: codigo da unidade + horario, e o texto em ate 2 linhas.
+- 4 mensagens por tela, mais antiga em cima / mais nova embaixo.
+  Botoes "< ANTIGAS" e "NOVAS >" rolam o historico (guarda as ultimas 80 mensagens).
+- Barra de status na aba: UNIDADES NO AR / MENSAGENS.
+- Aba fechada com mensagens novas: o rotulo vira "CHAT +N". (O widget NAO pisca por causa
+  do chat; a bolinha vermelha continua so para ocorrencias novas.)
+
+Como as conversas funcionam:
+- 19 conversas prontas (abordagem, veiculo roubado, perseguicao, banco, caixa eletronico,
+  blitz/bafometro, tiroteio, posto de gasolina, apoio aereo, pericia, guincho, teste de radio...),
+  2 ou 3 unidades por conversa, sorteadas entre as 9. Nao repete a mesma conversa em sequencia.
+- Cada mensagem "chega" 5-13 s depois da anterior. Entre uma conversa e outra, 30-80 s de pausa
+  (media de ~2 mensagens por minuto). Roda o tempo todo, mesmo com o computador fechado.
+- Ao abrir o jogo ja existe uma conversa recente no chat.
+- Integrado com as ocorrencias:
+    * Chegou ocorrencia nova: em ~45% das vezes uma unidade comenta ("Chamado #07 ... alguem assume?").
+    * Ocorrencia que voce nao aceitou virou "ATENDIDO M-xxxxx": essa mesma unidade avisa no chat
+      que atendeu (ex.: "Ocorrencia #05 atendida...").
+- O chat nao e salvo em arquivo (cada sessao comeca com conversa nova).
+- Somente leitura: nao tem campo para digitar.
+
+Para personalizar (src/BoardComputer.cpp, no inicio do arquivo):
+- kUnits[]        lista de codigos M-09xxx
+- kChatThreads[]  as conversas. Tokens {0} {1} {2} viram o codigo da 1a/2a/3a unidade.
+                  Sem acentos e sem o caractere til (a fonte do jogo nao tem). Maximo ~100 caracteres
+                  por mensagem (2 linhas) e 6 mensagens por conversa.
+- ChatUpdate()    tempos: 5000-13000 (entre mensagens) e 30000-80000 (entre conversas), em ms.
+- ChatReactNewCall()  o "45" e a chance de comentar um chamado novo.
+
+ARQUIVOS ALTERADOS: src/BoardComputer.cpp
+(sem mudanca em settingscomputer.ini, localizacoes ou Android.mk)
+IMPORTANTE: recompilar (ndk-build) para gerar os novos .so. Os .so da pasta libs sao da v126
+e NAO contem a aba de chat.

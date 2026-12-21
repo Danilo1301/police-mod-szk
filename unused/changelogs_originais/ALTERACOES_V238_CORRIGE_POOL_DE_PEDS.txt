@@ -1,0 +1,24 @@
+V238 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.bat / build.ps1 e instale os .so novos (32 e 64 bits).
+
+CAUSA REAL do "Parceiro agressivo" nao reagir (V236/V237): o log mostrava "hooks: CPools::ms_pPedPool MISSING" e
+"Partners: V237 scan ... enumOk=0 peds=0". O simbolo era procurado com o nome mangled errado:
+  usado:     _ZN6CPools10ms_pPedPoolE      _ZN6CPools14ms_pVehiclePoolE   (10 e 14 letras)
+  correto:   _ZN6CPools11ms_pPedPoolE      _ZN6CPools15ms_pVehiclePoolE   (11 e 15 letras: "ms_pPedPool" / "ms_pVehiclePool")
+Conferido com llvm-nm -D nas libGTASA.so de arm64-v8a e armeabi-v7a (as duas exportam os dois simbolos).
+Sem o pool, EnumWorldPedRefs() saia na 1a linha e a varredura nunca via nenhum pedestre.
+
+CORRECOES:
+ - src/hooks.cpp: nomes dos simbolos corrigidos; log novo "hooks: CPools::ms_pVehiclePool OK|MISSING".
+ - src/CleoFunctions.h (SZK_HandleInPool): o tamanho do pool era lido em +16 nos dois bits. Em 32 bits o m_nSize fica em +0x8.
+   Agora que o pool e encontrado, isso quebraria a validacao de handle no 32 bits. Corrigido (64 bits = +0x10, 32 bits = +0x8).
+ - src/Partners.cpp (EnumWorldPedRefs): le os flags em blocos de 64 bytes (menos chamadas de leitura).
+
+Layout do CPool conferido no disassembly de CPools::GetPed: 64 bits storage +0x0, flags +0x8, slot do ped 0x9C8;
+32 bits flags +0x4 (size +0x8, layout padrao do CPool).
+
+EFEITO COLATERAL BOM: PedRefFromWorldPtr (V233, 64 bits) tambem dependia desse ponteiro e nunca funcionava; agora passa a funcionar.
+
+COMO CONFERIR NO LOG:
+ - "hooks: CPools::ms_pPedPool OK" e "ms_pVehiclePool OK"
+ - "Partners: V237 scan 64|32 bits enumOk=1 peds=N" com N > 0
+ - "Partners: AGRESSOR alvo=..." quando um pedestre atacar (menu Parceiros > Parceiro agressivo em Ligado ou On task)

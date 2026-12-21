@@ -1,0 +1,53 @@
+V136 - PARCEIRO MOTORISTA DIRIGE "COMO NPC": VELOCIDADE DA VIA, RUA CERTINHA, SEM CONTRAMAO, SEMAFORO
+=======================================================================================================
+
+O QUE MUDOU (src/Partners.cpp, bloco "V136" dentro do bloco V134; src/CleoFunctions.h: 2 opcodes novos)
+
+1) VELOCIDADE PADRAO DOS NPCs EM CADA VIA
+   - A cada 1 s o motorista mede a velocidade dos NPCs em movimento num raio de 75 m (ignora policia, apoio, fugitivos,
+     carros roubados, parados e o meu carro), pega o percentil 70 e suaviza. Esse valor e o teto de velocidade dele.
+   - Sem NPC por perto volta devagar para 14 m/s (~50 km/h). Limites: 8 a 28 m/s.
+   - Patrulha = 1,0x. Ocorrencia / destino do mapa = 1,0x. Perseguicao = acompanha o fugitivo, no maximo 1,6x NPC (e 30 m/s).
+   - Antes: patrulha 40 e deslocamento 110 (= sem limite). Isso foi removido.
+   - Ajustar: constantes kPdPatrolSpeedMult / kPdRushSpeedMult / kPdChaseSpeedMult no topo do bloco V136.
+
+2) RUA CERTINHA / SEM CONTRAMAO / SEM BATER
+   - SET_CAR_CAN_GO_AGAINST_TRAFFIC(false) (opcode 073B): nao entra na contramao nem escolhe rota contra o fluxo.
+   - SET_CAR_STAY_IN_SLOW_LANE(true) (opcode 0714): nao troca de faixa para ultrapassar.
+   - Estilo de direcao StopForCars (freia atras de carro/pedestre) no lugar de AvoidCars (que desviava pela pista contraria).
+   - O CAR_DRIVE_TO era reenviado a cada 2,5 s (ocorrencia/mapa) e o CAR_FOLLOW_CAR a cada 1,2 s. Cada reenvio recalcula a
+     rota a partir do no mais proximo (pode ser da pista contraria = volta/contramao do nada). Agora so reenvia quando o
+     destino mudou >15 m, ficou preso (>10 s sem carro na frente), mudou o modo, ou a cada 30 s (perseguicao: 6 s).
+   - Destino ajustado para o no de rua mais proximo (GET_CLOSEST_CAR_NODE): nao tenta cortar por calcada/predio.
+   - Ao chegar a menos de 14 m do ponto da ocorrencia (no de rua) ele freia e fica parado na rua.
+   - Reduz na aproximacao final (<40 m) e nunca encosta no carro da frente: o teto cai conforme a distancia/velocidade dele.
+   - Seguir o fugitivo agora a 12 m (antes 5 m) para ter espaco de frear.
+
+3) SEMAFORO
+   - Patrulha: obedece (o proprio jogo freia no vermelho).
+   - Ocorrencia / destino do mapa / perseguicao: o jogo freia no vermelho; ao detectar freada forte ou parada SEM carro
+     na frente, ele passa a ignorar a luz por ate 6 s ou 40 m, com teto de 8 m/s. Ou seja: reduz no semaforo e atravessa
+     no vermelho devagar, sem acelerar para dentro do cruzamento. Se tem carro na frente ele espera (nao desvia).
+
+4) PATRULHA MAIS CALMA
+   - Preso >20 s (antes 7 s) para escolher outro destino; reenvia a rota depois de 12 s parado. Semaforo vermelho dura
+     10-20 s, e escolher outro destino no meio dele fazia ele dar a volta.
+
+COMO CONFERIR NO LOG
+   "Partners: motorista - velocidade de NPC da via = X km/h, carro = Y km/h, modo=N"  (a cada 20 s)  -> modo 1 patrulha,
+        2 ocorrencia, 3 perseguicao, 5 destino do mapa. Se o carro anda bem diferente do NPC com X estavel, ajuste os multiplicadores.
+   "Partners: motorista freou/parou sem carro na frente (semaforo?) - atravessando devagar"  -> passou a ignorar a luz.
+
+LIMITES / O QUE NAO FOI TESTADO
+   - NAO TESTADO EM JOGO. Aqui so deu para checar a sintaxe do bloco novo (compilador com stubs). Precisa recompilar (ndk-build).
+   - Os opcodes 073B e 0714 e a unidade do teto de velocidade (assumi m/s, igual ao CAR_SPEED) vem da tabela de opcodes do psdk;
+     se a viatura andar mais devagar/rapido que os NPCs, e so ajustar os multiplicadores.
+   - A deteccao de semaforo e indireta (pela freada do proprio jogo). Cruzamento sem semaforo onde ele freia forte tambem
+     aciona a travessia lenta (inofensivo).
+   - Parado atras de um carro quebrado/atravessado ele espera (nao desvia mais pela contramao). Se isso incomodar, me avise
+     que coloco um desvio controlado so nesse caso.
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp : bloco V136 (PdSampleNpcSpeed, PdVehicleAhead, PdGovernSpeed, PdApplyProfile, PdRouteTo, PdHold, PdRushLights) e
+  os casos PM_PATROL / PM_CALLOUT / PM_WAYPOINT / PM_CHASE / PM_HOLD de UpdatePartnerPatrolDriver; PdEnd restaura os flags.
+- src/CleoFunctions.h : SET_CAR_CAN_GO_AGAINST_TRAFFIC, SET_CAR_STAY_IN_SLOW_LANE.

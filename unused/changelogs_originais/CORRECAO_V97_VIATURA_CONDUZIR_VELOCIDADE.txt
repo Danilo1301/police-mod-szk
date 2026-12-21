@@ -1,0 +1,12 @@
+V97 - Viatura pra conduzir vinha muito devagar (src/Escort.cpp, tarefa "transport_arrive")
+
+Causa: na v96 a aproximacao final foi mudada. Quando faltavam menos de 40 m ate o individuo, o teto de velocidade caia
+de 25 para 9 (SET_CAR_MAX_SPEED) e, com menos de 22 m, para 5, e o carro era mandado direto pro individuo. Na v74 o teto
+ficava em 25 o trajeto todo e a viatura chegava normal.
+
+Correcao: velocidade e chegada voltam a ser as da v74 (teto 25 durante todo o trajeto; chegou = a menos de 12 m do destino).
+Mantido da v96, sem mexer na velocidade: tambem conta como chegou se estiver a <=10 m do individuo, e a trava de
+seguranca de 90 s (preso perto, <30 m do individuo).
+
+Sistema de INI: continua o da v96 (todos os .ini direto em data/police_vehicles/viatura_pra_conduzir, chave "name" no
+[conduzir], menu em ordem alfabetica). Nada mudou nele.

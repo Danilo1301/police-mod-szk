@@ -1,0 +1,5 @@
+// Em Ped.cpp no construtor, troque:
+//   name = Names::GetName(isMale);
+// por:
+    name = Names::GetName(isMale);
+    nameAudioCode = Names::GetLastAudioCode();

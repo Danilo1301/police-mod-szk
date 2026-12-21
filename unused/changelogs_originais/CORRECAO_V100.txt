@@ -1,0 +1,28 @@
+V100 - Auto abordagem com ordem e tempo por etapa + correcoes (base v99)
+
+1) AUTO ABORDAGEM virou menu (menu de testes > parceiros > "Auto abordagem")
+   - Ativar: Off/On (padrao Off) - e o liga/desliga geral, dentro do novo menu.
+   - Etapas: Revista, Pedir RG, Pedir CNH, Conversa. Cada uma abre um submenu com:
+       Ordem: seta de lado Off, 1, 2, 3, 4, 5 (Off = etapa desligada; empate segue revista, RG, CNH, conversa)
+       Tempo ate a proxima etapa: 0..60 s, contado do INICIO da etapa (ex.: revista 10 s = 10 s depois que ela comecou
+       passa para a proxima). Cada etapa tem o seu tempo individual.
+   - Padrao: 1 Revista (10 s), 2 Pedir RG (10 s), 3 Conversa (10 s), CNH desligada.
+   - Salvo em settings.ini: [partners] auto_abordagem e [auto_abordagem] revista/rg/cnh/conversa _ordem e _tempo.
+   - Tudo com o menu de abordagem fechado; ao terminar o jogador abre o menu e escolhe o que quiser.
+
+2) REVISTA da auto abordagem agora faz a animacao
+   Causa: a revista comecava com o parceiro ainda andando; ao chegar, a aproximacao aplicava a pose de espera e cortava a
+   animacao. Agora a auto abordagem espera a aproximacao TERMINAR (Partners::IsApproachRunning) + 1 s e so entao revista
+   (mesmo fluxo do "Mandar revistar": parceiro vai atras do individuo, animacao, mensagem; so nao abre o painel de itens).
+
+3) O tempo definido agora e respeitado (era fixo em 10 s). Ver item 1.
+
+4) Individuo colocado DENTRO da viatura (escoltado/preso sentado no carro): o widget de abordagem nao aparece mais
+   (src/Ped.cpp: beeingEscorted + dentro de um carro).
+
+5) Textos novos nos 4 idiomas (pt-br, en, es, id) em: localizations/ (fonte), data/localization/policeModSZK/ (pasta do jogo)
+   e no idioma embutido (LanguageBuiltinPtBr.inc):
+   t_auto_abordagem, t_mensagens_na_tela, t_aa_ativar, t_aa_revista, t_aa_pedir_rg, t_aa_pedir_cnh, t_aa_conversa,
+   t_aa_ordem, t_aa_tempo.
+
+O pacote nao inclui libs/ nem obj/: compile de novo.

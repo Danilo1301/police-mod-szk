@@ -1,0 +1,33 @@
+V133 - APOIO PELO COMPUTADOR DE BORDO + POP-UP DA REVISTA NA AUTO ABORDAGEM
+===========================================================================
+(acumula V132: widget X/Y/Tamanho direto no menu de testes)
+
+1) NOVA ABA "APOIO" NO COMPUTADOR DE BORDO
+- Abas agora: TODAS | ATIVAS | HISTORICO | CHAT | APOIO (as 5 abas ficaram um pouco mais estreitas).
+- Botoes (mesmas acoes do apoio do radio):
+    APOIO DE VIATURA     -> abre a lista de viaturas (o computador fecha, como o radio fecha)
+    ENVIAR MEU QTH       -> igual ao radio (precisa ter suspeito; senao mostra o aviso de sempre)
+    APOIO AEREO (AGUIA)  -> chama o helicoptero
+    AMBULANCIA (SAMU)    -> chama o resgate
+    IML                  -> abre a lista do IML
+    BOMBEIROS            -> chama os bombeiros
+- Depois de pedir QTH / Aguia / SAMU / Bombeiros o computador vai sozinho para a aba CHAT, onde o Copom
+  e as unidades respondem (deslocando, ETA, no local).
+- Anti-spam: 8 s entre pedidos diretos (1,5 s nos que abrem lista).
+- Para nao duplicar codigo, as acoes do radio foram movidas para RadioWindow::RequestSupport(id); o radio
+  e o computador usam a mesma funcao (o comportamento do radio nao muda). BackupUnits::SendQTH() agora
+  devolve bool (false = sem suspeitos).
+- Se o audio do SAMU nao existir, o resgate e chamado mesmo assim (antes podia dar erro).
+
+2) POP-UP DA REVISTA NA AUTO ABORDAGEM ("Mandar aproximar")
+- Causa: com a Auto abordagem ligada, o parceiro revistava em modo "silencioso" (so marcava o individuo
+  como revistado e NAO mostrava nada).
+- Agora aparece o pop-up (painel "Individuo - itens encontrados") quando o parceiro revista, sem abrir
+  menu e sem travar o jogo; some sozinho como os outros pop-ups.
+- Respeita "Estilo consulta": 1 (painel) e 2 (ambos) mostram o pop-up; 0 (so menu classico) continua sem
+  nada, porque abrir o menu sozinho travaria o jogo.
+- O "Mandar revistar" normal nao mudou.
+
+ARQUIVOS ALTERADOS: src/BoardComputer.cpp, src/RadioWindow.cpp/.h, src/BackupUnits.cpp/.h,
+                    src/FriskWindow.cpp/.h, src/Pullover.cpp
+IMPORTANTE: recompilar (ndk-build) para gerar os novos .so.

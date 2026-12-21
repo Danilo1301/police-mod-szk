@@ -1,0 +1,7 @@
+V225 - NAO COMPILADO NEM TESTADO EM JOGO: rode ndk-build.
+Com Menu de testes > "Mensagens do helicoptero" = Desligado (padrao), o helicoptero vem normal, sem:
+ - "Apoio: <nome>" ao nascer (DualPatrol.cpp; inclui Auto Heli pos-ocorrencia). Viaturas continuam com a mensagem.
+ - "Helicopteros removidos" / "Nenhum helicoptero ativo" (DualPatrol.cpp)
+ - Respostas do Copom/AGUIA-01 no chat ao pedir o helicoptero (BoardComputer.cpp)
+Mensagens de ERRO continuam.
+Inclui tambem a correcao do INI da animacao (TwilightAnimMenu.cpp: Player anim nao e mais apagado ao salvar).

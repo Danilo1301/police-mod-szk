@@ -1,0 +1,30 @@
+CORRECOES - Mod Policia 64 v19 (peds mortos + idioma)
+=====================================================
+
+1) PEDS MORTOS QUE LEVANTAM  (src/Ped.cpp, src/Ped.h)
+   - Causa provavel: ao morrer, o ped e trocado por um clone inconsciente (igual ao 1.1.0).
+     O menu (onPedAdded) pode registrar o clone antes do mod; ai Peds::RegisterPed() devolvia NULL
+     e o codigo da v19 abortava com "return", deixando um clone VIVO em pe, sem animacao de caido.
+     Agora reaproveita o registro existente (GetPed / AddPed) e so aborta se nao houver jeito
+     (nesse caso destroi o clone, para nunca ficar ped em pe).
+   - Novo flag flags.keepDown: o clone inconsciente tem a animacao crckdeth2 reaplicada
+     (a cada 800 ms) se algum sistema/jogo cancelar. Nao age em: paciente de resgate, ped sendo
+     tratado pelo SAMU, ped carregado (Escort), ped em veiculo. Reanimate() desliga o flag.
+   - Reanimacao pelo SAMU / menu continua funcionando como no original.
+
+2) IDIOMA  (localizations/*.ini  e pasta policeModSZK/)
+   - pt-br.ini: traduzidos os textos que estavam em ingles (On/Off, Spawn dangerous ped,
+     Teleport to hospital/prison, Accept callout, Create chase car, vehicle ok, etc.)
+     e ON/OFF dos parceiros / reforco automatico -> LIGADO/DESLIGADO.
+   - Removido o comentario "; --- V96 fix additions ---" do meio dos .ini (pode atrapalhar o parser
+     do menu e fazer as chaves seguintes nao carregarem).
+   - Mensagem fixa em ingles da ocorrencia de perseguicao ("Suspect fleeing...") agora usa a chave
+     t_dispatch_suspect_fleeing (src/callouts/PursuitCallout.cpp) com pt-br / en / es.
+   - en.ini e es.ini: corrigidos os mesmos itens. OBS: grande parte dos textos de en.ini e es.ini
+     ja vinha em portugues no original e continua assim.
+
+3) OBS
+   - A pasta obj/ (binarios antigos .so/.o) foi removida do ZIP: eram da versao sem estas correcoes.
+     Recompile (build.ps1 / build.bat) para gerar a nova libPoliceModSZK_64.so.
+   - Instale os .ini em mods/data/localization/policeModSZK/ (pasta policeModSZK/ deste ZIP)
+     e apague arquivos de idioma antigos dessa pasta (ex.: portuguese-br.ini / english.ini do 1.1.0).

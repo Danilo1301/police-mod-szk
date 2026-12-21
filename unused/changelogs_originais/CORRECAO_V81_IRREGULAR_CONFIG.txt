@@ -1,0 +1,15 @@
+CORRECAO v81 - chance do veiculo ser irregular configuravel
+
+Problema: com chance_of_fleeing_when_irregular = 1.0 o suspeito so foge na ordem de parada
+SE o veiculo for irregular. A chance de o veiculo nascer irregular era FIXA no codigo
+(Vehicle.cpp): 20% roubado, 20% documento vencido, placa trocada 5% -> so ~39% dos carros
+eram irregulares. Nos outros ~61% o documento vinha normal e ninguem fugia.
+
+Agora no settings.ini [chances]:
+  chance_of_vehicle_stolen = 0.2            (1.0 = todo carro nasce roubado)
+  chance_of_vehicle_document_expired = 0.2  (1.0 = todo carro nasce com documento vencido)
+Para TODO carro vir irregular: coloque qualquer uma das duas em 1.0.
+Com chance_of_fleeing_when_irregular = 1.0 todos fogem na ordem de parada.
+
+Arquivos: pch.h, ModData.cpp, Vehicle.cpp, settings.ini
+Precisa recompilar o .so.

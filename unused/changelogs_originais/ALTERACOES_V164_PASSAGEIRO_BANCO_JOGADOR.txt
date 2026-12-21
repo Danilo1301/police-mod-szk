@@ -1,0 +1,40 @@
+V164 - ENTRAR COMO PASSAGEIRO SEM EXPULSAR O MOTORISTA (1a VEZ) + OPCAO "BANCO DO JOGADOR" + MOTOR
+====================================================================================================
+
+1) CORRECAO: A 1a VEZ EU EXPULSAVA O MOTORISTA (carro e helicoptero)
+   Causa: a protecao do botao padrao de entrar so valia para carro com o motorista JA SENTADO. Se eu tocasse no icone do carro
+   enquanto ele ainda estava embarcando (no helicoptero demora mais), o banco do motorista ainda estava vazio, eu pegava o volante e a
+   entrada dele era cancelada. Na 2a vez ele ja estava sentado e funcionava.
+   Agora: o carro do motorista que esta EMBARCANDO (ordem dada pelo widget volante, 2 cliques ou automatico) tambem e protegido, ate 15 m de
+   mim. Ao tocar no icone padrao do jogo eu sempre entro como PASSAGEIRO, nunca no volante. (src/Partners.cpp: UpdatePartnerDefaultEnter)
+   Sem banco livre: a minha entrada e cancelada (nunca jackeio o motorista).
+
+2) NOVA OPCAO: Parceiros > Extras > "Banco do jogador": Off / P2 / P3 / P4  (setinhas para trocar; padrao Off; settings.ini [partners] banco_jogador)
+   - P2 = banco da frente (passageiro), P3 = atras do motorista, P4 = atras do passageiro.
+   - Com P2/P3/P4 eu sempre entro como passageiro nesse banco do veiculo onde o meu motorista esta (botao padrao do jogo, widget volante e
+     entrada automatica).
+   - Off = como na V162: eu sento no banco da funcao do motorista (motorista P2 -> eu no banco do P2; P3 -> banco do P3...).
+   - Se outro PARCEIRO estiver sentado nesse banco, ele desce e vai para outro banco livre (BoardPartnersByRole) e eu entro no meu banco
+     (cerca de 2 s). Banco inexistente no veiculo (moto etc.) ou ocupado por quem nao e parceiro: primeiro banco livre.
+
+3) MOTORISTA NAO MEXER NO MOTOR (V163) REFORCADO
+   - Enquanto o motorista esta sentado esperando e eu ainda estou FORA da viatura, a guarda do motor continua ativa (antes expirava em
+     2,5 s e o jogo podia ligar o motor/helicoptero depois). Depois que eu entro ela expira em 2,5 s e o motor fica por minha conta.
+   - Todas as chamadas continuam protegidas (viatura existe / nao destruida); leitura do motor por sonda segura (nao crasha).
+
+4) CHECAGEM: 2 PARCEIROS (motorista P2 + outro P3)
+   Fluxo conferido no codigo (BoardPartnersByRole / RoleAutoBoardTick): com o motorista no volante e eu sentado, o P3 vai para o banco da
+   funcao dele (banco 1); se esse banco estiver ocupado (por mim), vai para o primeiro banco livre. Ele so fica de fora se a viatura
+   estiver lotada, ele estiver a mais de 40 m, "Desativar entrada automatica" estiver ligado ou "Atribuir funcao" desligado SEM motorista.
+   Motorista = P2 -> eu no banco 0 (P2), P3 no banco 1. Com "Banco do jogador" = P3 -> eu no banco 1 e o P3 vai para o banco 0.
+
+TEXTOS NOVOS (4 idiomas + builtin): t_banco_jogador
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h (PdPreferredPlayerSeat, PdPickPassengerSeat, PdOrderPlayerPassenger, UpdatePartnerDefaultEnter,
+  UpdateEngineGuard, menu Extras), src/ModData.cpp (salvar/carregar banco_jogador), src/LanguageBuiltinPtBr.inc,
+  localization/policeModSZK/{portuguese-br,english,spanish,indonesian}.ini (t_banco_jogador).
+
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO (sem NDK aqui; so checagem de sintaxe com clang: Partners, ModData e PartnersWidgetSystem sem erros).
+  Os .so deste zip sao os ANTIGOS: rode ndk-build / build.ps1 para gerar os novos.
+- A causa da 1a vez foi deduzida do codigo. Se ainda acontecer, mande o log (linhas "botao padrao de entrar" e "jogador entrando como passageiro").

@@ -1,0 +1,24 @@
+V126 - COMPUTADOR DE BORDO: POSICAO PELO MENU DO JOGO
+=====================================================
+Novo botao no menu principal do Mod Policia: "Computador de bordo".
+Segue o mesmo padrao do menu do Motor (X / Y / Tamanho + Mover arrastando + Passo).
+
+Opcoes do menu:
+- Computador de bordo: Ligado/Desligado
+- Widget tambem a pe: Ligado/Desligado
+- Widget X / Widget Y / Tamanho        (icone redondo)
+- Tela X / Tela Y / Tamanho da tela %  (painel do computador)
+- Mover arrastando: arrasta o widget com o dedo (compartilhado com os outros widgets)
+- Passo: 1 / 5 / 10 / 20 / 50 / 100 (quanto cada toque em + / - move)
+- Abrir/fechar computador (previa): abre o painel mesmo a pe para posicionar
+- Restaurar posicao padrao
+- Fechar: salva e volta ao menu principal
+
+Detalhes:
+- Com o menu aberto o widget aparece mesmo fora do veiculo (para voce poder posicionar).
+- Tudo e salvo em settingscomputer.ini ([computer]) a cada ajuste.
+- Os valores das barras partem da posicao REAL, entao funcionam certo depois de arrastar.
+
+ARQUIVOS ALTERADOS: src/BoardComputer.cpp/.h, src/TestWindow.cpp,
+localizations/*.ini e data/localization/policeModSZK/*.ini (chaves t_board_computer, t_bc_*)
+IMPORTANTE: recompilar (ndk-build) para gerar o novo .so.

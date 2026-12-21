@@ -1,0 +1,7 @@
+V78 - Viatura pra conduzir: nome do botao vem da chave "name" do .ini
+[conduzir]
+name = Viatura Tatica      <- este texto aparece no menu
+vehicle_model_id = 596
+...
+Sem a chave name (ou vazia) usa o nome do arquivo (como antes). Menu em ordem alfabetica pelo nome exibido.
+Os .ini padrao criados automaticamente e os de data_examples ja trazem name. Arquivo: src/PoliceVehicles.cpp. Precisa recompilar.

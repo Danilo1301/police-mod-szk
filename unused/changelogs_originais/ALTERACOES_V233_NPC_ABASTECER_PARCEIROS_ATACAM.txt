@@ -1,0 +1,20 @@
+V233 (codigo-fonte; biblioteca .so NAO recompilada aqui - compile com o NDK/build.bat como de costume)
+
+1) NPC abastecendo (src/FuelAttendant.cpp/.h, novo; adicionado ao Android.mk)
+ - Menu de testes > Abastecer agora abre um submenu: "Abastecer" (o que o botao fazia) e "Configurar NPC abastecer".
+ - Configurar NPC abastecer: ON/OFF (padrao OFF), Posicao X/Y/Z (cm, seta; segurar acelera), Rotacao (graus),
+   Mao esticada ON/OFF, Arma ON/OFF e ID da arma. Tudo salvo em settings.ini [settings_extras] (secao nova).
+ - O pedestre usa o dummy "petrolcap" do modelo (CVehicleStructure::m_positions[8]). Modelo sem o dummy: NAO gera o pedestre e nao da crash.
+   X e positivo PARA FORA do carro (funciona com o tanque na esquerda ou direita).
+ - So aparece enquanto abastece: no posto (circulo) e no "Abastecer" do menu de testes (preview para ajustar a posicao).
+   Nunca em helicoptero/aviao nem no abastecimento por caminhao-tanque.
+ - ID do skin: abastecer_npc_modelo. Pose da mao: abastecer_npc_pose_anim / abastecer_npc_pose_arquivo (padrao hndshkfa_swt / gangs).
+ - Som: ja existe o audio do mod assets/audios/gasoline/refueling.wav (tocado ao iniciar o abastecimento). Nao ha ID de som do jogo envolvido.
+ - NAO feito: rotacao do braco em 3 eixos (exige hook de bones do esqueleto; sem como compilar/testar aqui). A mao esticada usa uma animacao travada no ultimo quadro.
+
+2) Parceiros atacam quem ataca (src/Partners.cpp)
+ - Causa: o alvo so entrava na lista quando era criminoso marcado (willKillCops, ex.: favela) ou quando o proprio mod mandava atirar no jogador.
+   Pedestre comum do jogo nao era reconhecido, e o vigia de dano (antes so no modo "On task") ficava desligado por padrao.
+ - Agora o vigia de dano fica sempre ligado: quando o jogador ou um parceiro perde vida/colete, o causador (inclusive pedestre comum, via pool de peds)
+   vira alvo de todos os parceiros a pe, mesmo durante mira/revista. Dano sem causador (queda, fogo) nao vira alvo.
+ - Limite: pedestre que atira e erra (sem causar dano) ainda nao e detectado.

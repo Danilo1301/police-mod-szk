@@ -1,0 +1,49 @@
+V135 - MOTORISTA: MODO AUTOMATICO / MANUAL + DESTINO DO MAPA MAIS CERTINHO
+=========================================================================
+
+1) IR PARA O LOCAL MARCADO NO MAPA (ja existia na V134d, agora fechado)
+   Prioridade do motorista automatico (nao mudou): perseguicao > GPS da OCORRENCIA ativa > destino que EU marquei no mapa > patrulha.
+   Ou seja: com ocorrencia ativa ele sempre segue o GPS dela; o ponto do mapa so vale quando nao ha ocorrencia (ou depois dela).
+   Novo na V135:
+   - Chegada ao destino: a menos de 25 m (ou parado/preso a menos de 120 m por 8 s, ponto fora de rua) ele considera que chegou,
+     limpa o destino do mapa (GpsAutoRoute::ClearMapTarget) e volta a patrulhar. Antes dependia so do GPS/jogo limpar.
+   - Nao repete a chegada se o destino nao puder ser limpo (ignora esse ponto ate sumir ou eu marcar outro).
+   - Mensagem nova: t_patrulha_chegou.
+
+2) MODO DO MOTORISTA: AUTOMATICO / MANUAL  (menu Parceiros, logo abaixo de "Atribuir motorista")
+   - Automatico (padrao): igual a V134, a IA pilota.
+   - Manual: o parceiro continua sentado no volante e EU, sentado no banco de PASSAGEIRO, controlo a viatura
+     (acelerar / frear / direcao). Nenhuma ordem de direcao da IA (nada de patrulha, GPS, mapa ou perseguicao).
+   - Pode trocar no meio do trajeto: Manual -> Automatico a IA reassume na hora; Automatico -> Manual os controles passam pra mim.
+   - Descer da viatura, o parceiro morrer, a viatura ser destruida, ou "Atribuir motorista" = Off encerram o modo e
+     devolvem a viatura a IA (o motorista desce e volta ao grupo, como na V134).
+   - Salva em settings.ini [partners] motorista_modo (0 = automatico, 1 = manual).
+
+   COMO FUNCIONA POR DENTRO (src/Partners.cpp, bloco "V135 MODO MANUAL")
+   No jogo, o piloto automatico da IA so roda quando o status da viatura e STATUS_PHYSICS (3). Com STATUS_PLAYER (0) a viatura
+   le os controles do jogador (pad 0), mesmo com um ped da IA no volante. No modo manual o mod mantem a viatura em STATUS_PLAYER
+   (um byte, todo frame, so enquanto o modo esta ativo; fora dele o custo e zero) e devolve STATUS_PHYSICS ao sair.
+   O byte fica no fim de CEntity: offset 0x3A (32 bits) / 0x5A (64 bits) = sizeof(CEntity)-2 (aml-psdk Entity.h).
+   Trava de seguranca: so escreve se os 3 bits baixos do byte forem 2 (tipo VEHICLE). Se nao baterem, NAO escreve nada,
+   mostra "Modo manual indisponivel" e fica no automatico ate reiniciar o jogo.
+
+   COMO CONFERIR NO LOG (Logger)
+   "Partners: modo manual ATIVO ..."            -> entrou no manual
+   "Partners: modo manual encerrado (... reescritas=N)" -> saiu; N alto = o jogo esta desfazendo o status
+   "Partners: AVISO modo manual ... 60 reescritas"      -> o jogo briga com o status (me avise)
+   "Partners: modo manual INDISPONIVEL ..."     -> offset nao confere neste jogo
+
+   LIMITES / O QUE NAO FOI TESTADO
+   - NAO TESTADO EM JOGO (aqui so deu para checar a sintaxe). Precisa recompilar (ndk-build) para gerar os novos .so.
+   - Os controles de dirigir na tela (touch) podem nao aparecer para quem esta de passageiro; com controle fisico/Bluetooth
+     o acelerar/frear/direcao funcionam normal. Se o touch nao mostrar os botoes, me diga que eu vejo o widget.
+   - Sirene: no manual ela fica como estava; use o giroflex do mod normalmente.
+
+TEXTOS NOVOS (4 idiomas): t_motorista_modo, t_motorista_modo_auto, t_motorista_modo_manual, t_motorista_manual_ativo,
+t_motorista_manual_indisp, t_patrulha_chegou.
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h : g_partnerDriverMode, bloco do modo manual, UpdatePartnerManualDrive (todo frame), chegada ao mapa, menu.
+- src/GpsAutoRoute.cpp / .h : ClearMapTarget().
+- src/ModData.cpp : salvar/carregar motorista_modo.
+- src/LanguageBuiltinPtBr.inc, localizations/*.ini : textos.

@@ -1,0 +1,20 @@
+V235 (codigo-fonte; NAO compilado aqui - as .so dentro do zip sao as antigas, compile com o NDK/build.bat)
+
+1) NPC abastecer some ao parar (src/GasolineSystem.cpp)
+ - Causa: no posto, ao encher o tanque o codigo so fechava o menu e deixava o estado "abastecendo" ligado, entao o pedestre ficava la.
+ - Agora tanque cheio (posto, teste e forcado) e "Parar de abastecer" / "Fechar" desligam o abastecimento e removem o pedestre na hora.
+   Ele so existe enquanto esta abastecendo (ou com "Mostrar NPC" ligado no menu de configuracao).
+
+2) Leitura de solo (src/FuelAttendant.cpp/.h, CleoFunctions.h)
+ - Novo botao no menu "Configurar NPC abastecer": "Leitura de solo (altura do chao)" ON/OFF. Padrao OFF. INI: abastecer_npc_solo.
+ - ON: o pedestre usa a altura REAL do chao (opcode 02CE get_ground_z) no ponto onde ele fica, em vez do Z do petrolcap
+   (nao flutua nem afunda em viaturas altas/baixas). O ajuste "Posicao Z" continua somando por cima como ajuste fino.
+   Se a leitura do chao falhar, usa o Z normal (sem crash).
+ - Idiomas: t_fuelnpc_ground em english / spanish / portuguese-br / indonesian e LanguageBuiltinPtBr.inc.
+
+3) Parceiros atacam quem ataca o jogador (src/Partners.cpp)
+ - Agora so nos modos "Ligado" e "On task" do Parceiro agressivo (Off = nao reage, como antes da V233).
+ - Dano de vida OU colete no jogador (ou parceiro) faz TODOS os parceiros a pe irem matar quem causou (soco, tiro, pedestre comum).
+ - Deteccao reforcada: se o jogo nao informar o causador, vale (1) ped colado ate 2,5 m, ou (2) ped com arma de fogo na mao
+   mais perto (ate 60 m) que nao seja parceiro. Dano de queda/fogo sem ninguem perto continua sendo ignorado.
+ - Log: procure "Partners: ON TASK alvo=" no log do mod para conferir.

@@ -1,0 +1,31 @@
+V83
+
+1) Guincho com giroflex (Pullover.cpp, BackupUnits.cpp/.h)
+   Novo BackupUnits::AddGiroflexOnlyCar: giroflex ligado, SEM sirene, reaplicado todo frame enquanto o guincho existir
+   (so no spawn nao bastava, o bit de luzes era zerado e o guincho vinha apagado).
+
+2) Radio na mao nas solicitacoes (RadioWindow.cpp/.h, Pullover.cpp, Escort.cpp, DocsWindow.cpp)
+   RadioAnimBegin/RadioAnimEnd: animacao do radio so enquanto toca o audio de solicitacao de guincho,
+   viatura pra conduzir e consulta de placa. Nao vale para consulta de RG. Trava de seguranca de 15 s.
+
+3) Revista de NPC (FriskWindow.cpp, Ped.cpp/.h, CleoFunctions.h)
+   A arma da mao do NPC e guardada no inicio da revista e devolvida quando a revista fecha (continua no inventario).
+   Novo opcode GET_CURRENT_CHAR_WEAPON (0470).
+
+4) Segunda morte do criminoso (Ped.cpp, Ped::Reanimate)
+   O ped caido herdava wasAlive=false e na segunda morte nunca virava inconsciente. Reanimate agora devolve o ped
+   ao estado consciente/vivo para o detector de morte; ao morrer de novo ele fica inconsciente de novo.
+
+5) Viatura pra conduzir mais perto (Escort.cpp)
+   A chegada media a distancia ate o no de rua, nao ate o individuo. Agora mede ate o individuo: a menos de 40 m
+   segue direto pra ele, devagar, e para a 5-10 m (sucesso a <= 10 m).
+
+6) Menu de teste "Parceiros" (TestWindow.cpp, PartnersWidgetSystem.cpp/.h, Partners.cpp/.h, localizations)
+   Final do menu de testes: Parceiros -> Widget (menu que ja existia) e Extras.
+   Extras: "Parceiro sair da viatura" (Off/On), cliques 2 a 5, tempo 500/1000/1500/2000 ms,
+   "Chegar perto do individuo" (padrao Off). Salvo em settingsextra.ini [partners_widget].
+   N cliques no widget de parceiro dentro do tempo, com o jogador DENTRO da viatura: os parceiros que estao nela
+   descem (animacao); 2,5 s depois ficam esperando (g_partnersWaiting = true). Com "Chegar perto" ligado, vao ate ~1 m
+   do individuo abordado (ultimo que obedeceu a ordem de parada).
+
+O pacote nao inclui binarios novos: compile de novo (os .so da raiz sao da v82).

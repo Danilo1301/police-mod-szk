@@ -1,0 +1,11 @@
+V71 - OCORRENCIAS DISTANTES (resgate, bombeiros, policia cientifica)
+Causa: STORE_PED_PATH_COORDS_CLOSEST_TO / GET_CLOSEST_CAR_NODE so enxergam nos de rua carregados (perto do
+jogador). Longe, devolvem o no carregado mais proximo (podia estar a 20 km) e o fallback devolvia isso sem checar.
+Correcao:
+- src/callouts/FarCalloutPoint.h (novo): sorteia distancia ENTRE min e max (2D); so aceita no de rua se a distancia
+  real estiver na faixa; senao usa o ponto cru (sempre dentro da faixa) e encaixa na rua so ao chegar perto.
+- Resgate, Bombeiros e Cientifica usam esse helper (modo normal 400-2000 tambem). Chegada checada em 2D.
+- settings.ini / pch.h: padrao far_min_meters = 3000, far_max_meters = 10000 nas 3 secoes.
+- ModData.cpp: faixa normalizada igual nas 3 (min>=100, max>=min+100); nao troca mais o seu valor por +2000.
+ATENCAO: o settings.ini ja salvo no celular mantem o valor antigo (7000); edite far_max_meters ou apague o ini.
+Nao compilado aqui (sem NDK). Compile no Termux e teste.

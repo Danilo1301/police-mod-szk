@@ -1,0 +1,18 @@
+CORRECAO FPS (62 -> perto de 90) + DeepLog (40 fps)
+
+CAUSAS ENCONTRADAS (comparando com o 1.1.0):
+1) Logger::Write abria e fechava o arquivo (std::ofstream) a CADA linha. O DeepLog em OnGameUpdate
+   escreve 8 linhas por frame => 8 aberturas de arquivo por frame no /storage (FUSE) => 40 fps.
+   Alem disso DeepLog(std::string) alocava string (>15 chars) todo frame mesmo desligado.
+2) Sistemas novos (Seatbelt, Motor, LightsLockDoor, ExtraFunc1) rodavam por frame:
+   - varios std::filesystem::exists() (stat no Android = lento) em arquivos que NAO existem no pacote
+     (seatbeltlock/unlock.png, widget_seatbelt.png, widget_engine.png, engineon/engineoff.png...).
+   - Motor/LightsLock/ExtraFunc1 destruiam e recriavam os widgets TODO frame quando faltava algum PNG.
+
+CORRECOES (nenhuma funcionalidade removida):
+- src/FileCache.h (NOVO): SZKFileExists() com cache (positivo 60s, negativo 5s) + SZKThrottle().
+- Logger.h/.cpp: arquivo fica aberto, flush a cada 250ms no DeepLog (a cada linha no log normal);
+  DeepLog(const char*) sem alocar quando desligado.
+- Seatbelt/Motor/LightsLockDoor/ExtraFunc1/PanelBackground/Gasoline: exists() -> SZKFileExists();
+  tentativas de recriar widget limitadas a 1 vez a cada 3s (Seatbelt: 250ms).
+- LoadSettings/SaveSettings (ini) continuam com std::filesystem::exists original (sem risco de cache).

@@ -1,0 +1,42 @@
+V230 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.ps1 / ndk-build.
+Checagem de sintaxe feita so em Partners.cpp e DualPatrol.cpp (compilador do PC, ramo 64 bits).
+
+1) SELECAO POR LISTA (no lugar da setinha de lado)
+ - Parceiros > "Skin ID": agora e um botao ("Skin ID: nome (id)"). Clicou -> abre a lista com TODOS os parceiros do apoioP.ini.
+ - Comboio > "Viatura" (apoioV.ini) e "Farda" (apoioP.ini): botoes que abrem a lista.
+ - Helicoptero de apoio > "Helicoptero" (apoioH.ini): botao que abre a lista.
+ - A lista mostra os itens de cima para baixo, 6 por pagina, com "Pagina anterior" / "Proxima pagina" (so aparecem se precisar)
+   e "Voltar". O item atual fica em VERDE. Clicar no item seleciona, SALVA (igual antes: settings.ini) e volta para o menu de origem.
+ - Textos novos nos 4 idiomas (localization/policeModSZK/*.ini + LanguageBuiltinPtBr.inc):
+   t_lista_pagina_anterior, t_lista_proxima_pagina, t_on_task.
+ - Codigo: OpenListPicker() em Partners.cpp (declarada em Partners.h); usada por Partners.cpp e DualPatrol.cpp.
+
+2) REMAP NO SPAWN
+ - Parceiros > Remap: NAO existe mais "Padrao". Primeira opcao = "Aleatorio" (valor inicial). Depois vem os remaps da skin escolhida.
+   Trocar a skin volta o remap para Aleatorio. Skin sem remap = nao aplica nada e nao da erro.
+ - Comboio / helicoptero: todos os policiais da viatura (motorista + passageiros) recebem remap ALEATORIO (cada um sorteia o seu)
+   quando a farda tem remaps; se nao tiver, nao faz nada e nao da erro. (Antes usava o primeiro remap / o indice da viatura.)
+ - O remap da VIATURA do comboio continua com Padrao / Aleatorio / nomes como antes.
+
+3) ARMA SALVA
+ - A ultima arma escolhida em Parceiros > Arma e salva (settings.ini [partners] arma_parceiro_id, id da arma; 22 = 9mm padrao)
+   e o menu abre nela; o spawn tambem usa a salva mesmo sem abrir o menu.
+
+4) PARCEIRO AGRESSIVO > "On task" (3a opcao: Desligado / Ligado / On task)
+ - Salvo em settings.ini [partners] parceiro_agressivo_modo (0/1/2). O "Ligado" continua igual ao da V220.
+ - On task: a cada 500 ms o mod le vida e colete do JOGADOR e de cada PARCEIRO. Se a vida OU o colete cair pelo menos 1.1%
+   (1.1% da vida maxima; 1.1 de 100 de colete) desde a leitura anterior, descobre quem causou (CPed::m_pLastEntityDamage):
+     * ped = tiro / soco -> esse ped;  * veiculo = atropelamento/batida -> o motorista dele.
+   Esse individuo vira ALVO: todos os parceiros a pe recebem KILL_ACTOR nele (reenviado a cada 2 s) e trocam do alvo antigo
+   para ele. So param quando ele morrer / ficar inconsciente / se render / ser algemado (ou 90 s sem novo dano / mais de 225 m).
+ - Dano so no CARRO do jogador e ignorado (nao muda vida/colete). Tambem ignora: dano sem responsavel (queda, fogo), dano de parceiro,
+   do proprio jogador, ou da propria viatura.
+ - Checks de seguranca: leitura de memoria protegida (SafeRead) e valores absurdos descartados; alvo precisa existir, estar vivo,
+   nao ser jogador/parceiro e estar a ate 150 m do jogador. Se o jogo nao informar o responsavel, usa quem recebeu ordem de atirar
+   no jogador/parceiro (mesma lista da V195).
+ - Diferente do "Ligado": no On task o parceiro reage mesmo parado/esperando, e mira/revista nao bloqueiam a reacao.
+ - Log: "Partners: ON TASK alvo=... vitima=..." em policeModSZK.log a cada novo alvo.
+ - Quando desligar o On task a lista de alvos e zerada.
+
+ARQUIVOS: src/Partners.cpp/.h, src/DualPatrol.cpp, src/ModData.cpp, src/LanguageBuiltinPtBr.inc, localization/policeModSZK/*.ini
+Se algo falhar, mande o policeModSZK.log (procure "ON TASK" e "Partners: spawn").

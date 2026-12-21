@@ -1,0 +1,7 @@
+V196 - crash ao chamar o IML (clicar na viatura do IML no menu)
+Log: SIGSEGV em CPed::GiveWeapon (fault 0x850 = this NULL), weapon 43 (camera) ammo 100.
+Causa: GIVE_ACTOR_WEAPON era chamado com handle de ped invalido (ped nao criado/removido) em BackupUnits::SpawnIMLUnit.
+Correcao:
+- CleoFunctions.h: GIVE_ACTOR_WEAPON e SET_CURRENT_ACTOR_WEAPON ignoram handle <= 0 ou ped inexistente (protege todos os chamadores).
+- BackupUnits.cpp (SpawnIMLUnit): so entrega a camera se o modelo 367 carregou e o ped existe; ignora ocupantes invalidos / nao registrados antes de criar a AIMedic.
+Compile de novo (build.ps1); as .so antigas foram removidas do pacote.

@@ -1,0 +1,15 @@
+V77 - Parceiros voltam a seguir (a cada 1 s) e saem da postura direito
+
+Problema: depois do V73 os parceiros paravam de seguir; ao mandar seguir de novo saiam da animacao armada e ficavam parados.
+Causas (src/Partners.cpp):
+ - UpdatePartnerFollow so mandava seguir se IS_CHAR_IN_PLAYERS_GROUP desse true. Esse opcode pode devolver false e o parceiro
+   nunca recebia a ordem. Agora nao depende mais dele.
+ - MakePartnersFollow nao soltava a animacao IDLE_armed antes: a postura depois chamava ClearAnim(), que limpa a task do ped
+   e cancelava o seguir -> parado. Agora solta em silencio (SetAnim("","")), zera suspensoes, limpa a task, poe no grupo e
+   ja manda TASK_FOLLOW_FOOTSTEPS.
+ - Ao sair da postura (ClearAnim) o cooldown do seguir e zerado para ele voltar a seguir na hora.
+Seguir: a cada 1 segundo por parceiro (cooldown 1000 ms), parceiro a pe e a mais de 3 m do jogador; reforca PUT_ACTOR_IN_GROUP.
+Nao age em: esperar, dirigindo, no carro, morto/inconsciente, mirando/revistando, com animacao de outra acao.
+Revista/RCP/vistoria de veiculo (Ped.cpp, Pullover.cpp) chamam Partners::SuspendAutoFollow(ref, 12000) ao tirar o parceiro do
+grupo de proposito, para o seguir automatico nao atrapalhar.
+Precisa recompilar.

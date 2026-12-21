@@ -1,0 +1,45 @@
+CORRECOES V39 - CRASH DEPOIS DE ~8 MIN (so 64 bits na pratica, codigo compartilhado)
+====================================================================================
+Base: logs do fechamento de 22/10/2026 07:08:34 (policeModSZK.log, crash_menuSZK, aml_crashlog).
+
+1) Ped criado com modelo descarregado (crash em CCivilianPed -> RpClumpForAllAtomics, ponteiro NULL)
+   - src/ModelLoader.cpp/.h: guarda todos os modelos pedidos (requiredModels) e, antes de chamar o
+     callback do LoadAll, reconfere HAS_MODEL_LOADED de TODOS. Se algum foi expulso do streaming,
+     recarrega (ate 8 tentativas) antes de criar carro/ped.
+   - src/CleoFunctions.h: SZK_EnsureModelReady() + guarda em CREATE_CAR_AT, CREATE_ACTOR_PEDTYPE,
+     CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT / _PASSENGER_SEAT. Se o modelo (ou o carro) nao estiver
+     valido, a funcao devolve -1 e registra erro no log em vez de derrubar o jogo.
+
+2) Ped apagado ainda na lista de criminosos / IA (use-after-free, crash em CheckIfCriminalsAreValid)
+   - src/Ped.cpp: ~Ped() chama Criminals::OnPedDestroyed(this) e AIController::DetachPed(this).
+   - src/Criminals.cpp/.h: OnPedDestroyed(); CheckIfCriminalsAreValid() usa Peds::IsValid().
+   - src/AIController.cpp/.h: DetachPed() tira a IA do mapa; a IA so e apagada no inicio do proximo
+     AIController::Update (nunca no meio de ai->Update()).
+
+3) Vehicle::MakeOwnersEnter chamado todo frame (~90x/s)
+   - src/Vehicle.cpp/.h: no maximo 1 chamada por segundo por veiculo.
+
+4) Spam do DeepLog (330 mil linhas / 17 MB em 8 min)
+   - src/ModData.cpp: enable_deeplog do settings.ini deixa de ligar o DeepLog (so o Menu de testes liga).
+
+NAO foi possivel compilar aqui (sem NDK). Compile no Termux como de costume e teste.
+Se fechar de novo, mande policeModSZK.log + aml_crashlog.txt + o crash_menuSZK_*.log.
+
+V40 - TEXTURA PIORANDO COM O TEMPO
+5) src/ModelLoader.cpp: depois do callback do LoadAll, chama RELEASE_MODEL nos modelos do lote (exceto
+   modelos "special"). Antes o mod pedia modelos com REQUEST_MODEL e nunca liberava (a referencia 32 bits
+   tambem nao), acumulando modelos na memoria de streaming. Os caminhos que chamam REQUEST_MODEL direto
+   (BackupUnits, Escort, DualPatrol, FireCarCallout) ainda NAO liberam.
+
+V41 - CRASH APOS ~24 MIN (NearbyStolenSystem::Update -> Vehicles::GetAllCarsInSphere)
+6) src/Vehicles.cpp: GetAllCarsInSphere pula carros cujo handle nao e mais valido (CAR_DEFINED).
+7) src/CleoFunctions.h: GetCarPositionWithOffset / GetPedPositionWithOffset devolvem (0,0,0) se o handle
+   for invalido, em vez de chamar o opcode (que desreferenciava NULL, fault address 0x18).
+V41 inclui tudo da V40 (RELEASE_MODEL no ModelLoader).
+
+V42 - OCORRENCIAS: INVASAO DOMICILIAR (criminoso nao aparece) E VEICULO ABANDONADO (carro nao aparece)
+8) HomeInvasionCallout / AbandonedCarCallout: o criminoso/carro nascia a 80 m / 150 m e era liberado pro
+   jogo na hora (REMOVE_REFERENCES), entao o jogo podia apagar antes do jogador chegar. Agora nascem a
+   50 m / 70 m (carro roubado ja usa 60 m). HIPOTESE, ainda nao confirmada em jogo.
+9) As duas agora gravam no policeModSZK.log "HomeInvasion: criou ped ref=..." / "AbandonedCar: criou carro
+   ref=..." e dao erro explicito se a criacao falhar; e nao quebram se RegisterPed/RegisterVehicle devolver NULL.

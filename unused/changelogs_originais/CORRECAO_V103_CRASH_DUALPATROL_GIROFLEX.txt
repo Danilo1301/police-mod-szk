@@ -1,0 +1,13 @@
+V103 - Crash no GetDualPatrolVehicles chamado pelo GiroflexVSL (src/ModPolicia.cpp)
+
+Log: SIGSEGV em libGTASA ProcessCommands1300To1399 (opcode 0x56E = CAR_DEFINED), chamado de
+ModPolicia::GetDualPatrolVehicles <- GiroflexVSL WindowSoundPanel::Update.
+
+Causa: GetDualPatrolVehicles percorria DualPatrol::escortVehicles e lia vehicle->ref sem validar o ponteiro.
+Quando uma viatura do comboio e destruida/reciclada, o ponteiro Vehicle* continua na lista ate o
+DualPatrol::CheckIfVehiclesAreValid rodar. Como o painel do Giroflex chama a funcao todo frame (inclusive ao ligar
+o giroflex chegando na ocorrencia com comboio grande), ele lia memoria liberada, pegava um handle lixo e o
+CAR_DEFINED derrubava o jogo.
+
+Correcao: antes de ler o ref, valida o ponteiro com Vehicles::IsValid (confere no mapa de veiculos vivos).
+Nenhuma mudanca de comportamento: viaturas validas continuam sendo retornadas igual.

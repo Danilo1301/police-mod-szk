@@ -1,0 +1,26 @@
+V96 - Crash em CleoFunctions::Update + fuga de carro (src/CleoFunctions.cpp, AICriminal.cpp/.h, pch.h, ModData.cpp)
+
+1) CRASH (SIGSEGV, endereco 0x20, libPoliceModSZK_64.so CleoFunctions::Update, chamado de PoliceMod::OnGameUpdate)
+   Causa: o loop que roda os WAIT() chamava os callbacks DENTRO do for sobre a lista waitFunctions. Os callbacks
+   criam novos WAIT() (ExitWaitStep, embarque por funcao, RolePollSeated, PartnerRemapCheck...), o push_back realocava
+   o vector e o for continuava na memoria liberada. Mandar os parceiros sairem cria uma cadeia de WAIT, por isso
+   crashou nessa hora.
+   Correcao: o loop trabalha numa copia, confere se cada item ainda existe, remove o item da lista ANTES de chamar o
+   callback e chama uma copia do callback (try/catch).
+   Obs.: nao tenho simbolos do .so para provar a linha exata; e a causa que bate com o trace e com o momento.
+
+2) FUGA
+   Log: StartChase 01:08:52 -> MakeOccupantsLeave 01:08:57. O codigo descia o criminoso 1,2 s depois de o carro parar
+   em fuga (needMs = 1200), por isso "bateu e ja saiu atirando".
+   Agora, carro de fuga parado (speed < 2.5):
+   - fica parado flee_stopped_surrender_seconds (padrao 10 s);
+   - a cada intervalo parado rola o dado para descer; a chance sobe chase_stopped_exit_chance_step por intervalo
+     (0.25 = 25%, 50%, 75%, 100%);
+   - so pode descer depois de fugir chase_min_flee_distance metros do ponto inicial (ou apos 3 intervalos parado,
+     para o carro destruido nao travar para sempre);
+   - se o carro volta a andar, zera o tempo e a chance;
+   - cada rolagem fica no log: "AICriminal: fuga parada Nx, dist=..., chance=..., desce=...".
+   Chaves novas/agora lidas do settings.ini [settings]: chase_min_flee_distance (300), chase_max_flee_distance (5000),
+   flee_stopped_surrender_seconds (10), chase_stopped_exit_chance_step (0.25).
+   Antes essas chaves NAO eram lidas do ini (valia o padrao do codigo, e a distancia minima era 1000 m).
+   Carro que nao e fuga continua com vehicle_stopped_exit_seconds.

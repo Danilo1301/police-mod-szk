@@ -1,0 +1,35 @@
+V222 - Radio em 1a pessoa, Big Circle do procurado pela justica, mensagens de helicoptero. NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+A pasta libs/ e o .so da raiz foram removidos de proposito: os .so antigos nao tem as correcoes.
+
+1) REDUZIR RADIO EM PRIMEIRA PESSOA (menu Radio > Configuracoes do Radio, no fim da lista)
+ - "Reduzir volume em primeira pessoa" (Nao/Sim, padrao NAO): em 1a pessoa DENTRO do veiculo usa os volumes de 1a pessoa abaixo.
+ - "Reduzir tambem fora do veiculo" (Nao/Sim, padrao NAO): tambem reduz em 1a pessoa a pe. So vale com a opcao acima ligada.
+ - "Volume do radio (1a pessoa)" e "Volume de chamados (1a pessoa)": 10..200, passo 10, padrao 100.
+   100 = METADE do volume de 3a pessoa, 200 = igual a 3a pessoa, 10 = 5% do volume de 3a pessoa.
+   Radio = radio padrao (faixas da pasta radio). Chamados = radio de ocorrencia (voz do COPOM, som ao aceitar, vozes de nome/abordagem).
+ - O fator e aplicado em cima do volume ja configurado (volume do radio / chamados): volume final = volume * (valor / 200).
+   Em 3a pessoa nada muda. Com a opcao OFF nada muda (o codigo novo so age com a opcao ligada).
+ - Como detecta 1a pessoa (so 64 bits): le TheCamera do libGTASA (camera ativa, CCam::Mode +0xE). Modos 16/34/41/42/45 = 1a pessoa.
+   Alem disso, camera a menos de 0,9 m do jogador conta como 1a pessoa (mods de 1a pessoa a pe). Leitura a cada ~100 ms.
+ - Salvo em settings.ini [radio]: fp_reduce_enabled, fp_reduce_outside, fp_volume_radio, fp_volume_callout.
+ - Idiomas: portugues, ingles, espanhol e indonesio (4 chaves novas + LanguageBuiltinPtBr.inc).
+ - Log: toda vez que a camera entra/sai de 1a pessoa grava "[RadioSounds] camera 1a pessoa: SIM/NAO (modo=N, no veiculo=...)".
+   Se nao reduzir, mande o policeModSZK.log: o modo N mostra qual camera o jogo/mod esta usando. Se TheCamera nao for achado grava erro no log.
+ - LIMITE: no 32 bits (armeabi-v7a) os offsets do CCamera nao estao mapeados: a opcao aparece mas nao reduz.
+ ARQUIVOS: src/pch.h, src/ModData.cpp, src/hooks.h, src/hooks.cpp, src/RadioSounds.cpp, src/RadioSounds.h, src/RadioConfigWindow.cpp,
+           src/Callouts.cpp, localization/policeModSZK/*.ini, src/LanguageBuiltinPtBr.inc
+
+2) BIG CIRCLE DO SUSPEITO PROCURADO PELA JUSTICA (callout Busca e apreensao)
+ - Bug: o monitor so atualizava o circulo enquanto o suspeito estava vivo e nunca desligava ao render/abordar/prender/conduzir; o circulo
+   ficava na ultima posicao (e voltava a cada 10 s).
+ - Agora o circulo some quando o suspeito: se rende, e abordado/revistado, e algemado/preso, e conduzido, fica inconsciente, morre ou deixa de existir.
+   Depois disso nao volta mais. Enquanto ele esta livre e fugindo o circulo continua (atualiza a cada 10 s).
+ ARQUIVO: src/callouts/WantedSearchCallout.cpp
+
+3) MENSAGENS DE HELICOPTERO REMOVIDAS (nao sao mais exibidas)
+ - "Aguia sobrevoando o local" (apoio apos ocorrencia/Auto Heli e heli orbita fixo do assalto a banco): DualPatrol.cpp (2 pontos)
+ - "O aguia esta saindo" e "O aguia sumiu": AIHelicopterCop.cpp
+ - Tiroteio na favela: sempre "Tiroteio na favela - cuidado!" (sem "Aguia em orbita"): callouts/FavelaShootoutCallout.cpp
+ - Assalto a banco: "Detenha os suspeitos" (sem "Aguia em orbita"): callouts/BankRobberyCallout.h
+ - Mantidas de proposito: confirmacoes de acao do menu ("Chamando apoio do aguia...", "Helicopteros removidos", "Nenhum helicoptero ativo")
+   e mensagens de ERRO (modelo nao carregou / falha ao spawnar). Os dialogos do chat do computador de bordo nao foram alterados.

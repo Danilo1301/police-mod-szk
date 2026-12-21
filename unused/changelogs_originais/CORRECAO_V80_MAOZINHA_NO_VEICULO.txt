@@ -1,0 +1,9 @@
+V80 - Maozinha (esperar/seguir) dentro do veiculo
+
+Com o jogador DENTRO de um veiculo:
+ - Parceiros que estao dentro da viatura NAO fazem nada ao clicar (nao mudam de posicao nem de postura).
+ - DualPatrol: continua valendo (a viatura de apoio para / volta a seguir).
+ - Parceiros a pe continuam parando / seguindo.
+ - Se nao houver parceiro a pe nem unidade de DualPatrol, o clique nao faz nada (nao troca a mensagem esperar/seguir).
+A pe: comportamento igual ao anterior.
+Arquivos: src/Partners.cpp (MakePartnersWait/MakePartnersFollow), src/PartnersWidgetSystem.cpp. Precisa recompilar.

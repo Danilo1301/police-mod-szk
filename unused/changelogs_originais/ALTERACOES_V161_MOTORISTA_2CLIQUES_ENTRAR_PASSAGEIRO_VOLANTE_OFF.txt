@@ -1,0 +1,35 @@
+V161 - 2 CLIQUES (MOTORISTA SO SAI) + BOTAO PADRAO DE ENTRAR = PASSAGEIRO + WIDGET VOLANTE DESATIVAVEL
+=====================================================================================================
+
+1) 2 CLIQUES NO SEGUIR (opcao "2 cliques no seguir: motorista entra na viatura")
+   - Eu a pe, 2 cliques rapidos: motorista a pe vai para a viatura (igual V159).
+   - Mais 2 cliques (motorista ja indo/na viatura): agora SO O MOTORISTA SAI (desce e volta ao grupo). Eu NAO entro mais.
+     Os outros parceiros ficam como estavam antes dos cliques.
+   - (src/PartnersWidgetSystem.cpp: HandleDriverEnterDoubleClick; Partners::SendPlayerToDriverCar removida)
+
+2) BOTAO PADRAO DE ENTRAR NO CARRO = ENTRO COMO PASSAGEIRO (sempre ativo, sem opcao no menu)
+   Antes (V159) era uma opcao OFF por padrao e dependia so do opcode 09DE. Agora:
+   - Sempre ligado. A opcao "Usar widget do carro padrao do jogo" saiu do menu Extras (settings.ini widget_padrao_passageiro nao e mais lido).
+   - Se o carro que eu tento entrar tem um PARCEIRO NO VOLANTE, a minha ordem de entrar como motorista e trocada por
+     "entrar como passageiro" no primeiro banco livre (igual ao widget volante). Nunca tira o motorista.
+   - Deteccao mais confiavel (src/PassengerTouch.cpp: GetEnterAsDriverTarget, so 64 bits): le a tarefa nativa do jogador
+     CTaskComplexEnterCarAsDriver (tipo 701) e confere se o alvo e o carro do parceiro. Mantem tambem o opcode 09DE como segundo metodo.
+   - Rede de seguranca: com o parceiro no volante e eu a pe a menos de 12 m, ele fica com "nao sair se for roubado" ligado; mesmo se a
+     deteccao falhar o jogo nao arranca ele do volante.
+   - Sem banco livre: cancela a minha entrada (nao jackeio o motorista). Cooldown 1 s.
+   Log: "Partners: botao padrao de entrar - entrando como passageiro (carro N)"
+
+3) WIDGET VOLANTE: NOVA OPCAO PARA DESATIVAR (Parceiros > Extras > "Widget volante (motorista)": Off / On, padrao On)
+   - Off: o widget volante some (e deixa de ser criado), clicar nao faz nada e o motorista nunca e mandado pelo volante.
+   - Salvo em settings.ini [partners] widget_volante_ativo (1 = ativo, 0 = desativado).
+   - Textos novos (4 idiomas + builtin): t_widget_volante_ativo; texto de t_duplo_clique_motorista_entra atualizado.
+
+ARQUIVOS ALTERADOS
+- src/PartnersWidgetSystem.cpp, src/Partners.cpp / Partners.h, src/PassengerTouch.cpp / .h, src/ModData.cpp,
+  src/LanguageBuiltinPtBr.inc, localizations/*.ini.
+
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO (sem NDK aqui; so checagem de sintaxe isolada do trecho novo do PassengerTouch).
+  Os .so deste zip sao os antigos: rode ndk-build.
+- A leitura da tarefa do jogador usa offsets do libGTASA_64_imodisa.h (CPed +0x538, task manager +0x8, vtable GetTaskType idx 5). Se o seu
+  jogo nao bater, a leitura devolve "nada" e o mod cai no opcode 09DE + rede de seguranca (nao crasha: sonda segura).

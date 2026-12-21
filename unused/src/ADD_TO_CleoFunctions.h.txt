@@ -1,0 +1,8 @@
+// Cole perto de SET_CAR_TO_PSYCHO_DRIVER em CleoFunctions.h se ainda nao tiver:
+
+//00A9: set_car to_normal_driver
+static DEFOPCODE(00A9, SET_CAR_TO_NORMAL_DRIVER, i);
+inline void SET_CAR_TO_NORMAL_DRIVER(int car)
+{
+    CallScriptCommand(&scm_SET_CAR_TO_NORMAL_DRIVER, car);
+}

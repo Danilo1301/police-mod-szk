@@ -1,0 +1,18 @@
+V117.3 - GASOLINA PARA O VITALSSURVIVALTW (interface "ModPoliciaFuel")
+
+O QUE MUDOU
+ - Nova interface opcional registrada em OnModPreLoad: "ModPoliciaFuel" (src/IModPoliciaFuel.h), junto das outras
+   (ModPolicia, ModPoliciaPullover, ModPoliciaDualPatrol). Interface separada = sem crash se faltar um dos mods.
+     * GetFuelInterfaceVersion()       -> 1
+     * GetFuelHudInfo(float* pct)      -> true se o medidor de gasolina esta sendo mostrado (jogador num veiculo); pct = 0..1
+     * SetExternalFuelHud(bool)        -> outro mod desenha a gasolina: esconde barra, fundo, icone e icone de reserva
+ - GasolineSystem::UpdateBarUI guarda o ultimo nivel/estado (so atribuicoes) e, se a gasolina externa estiver ativa,
+   deixa invisiveis: gasoline_bar_bg, gasoline_bar_fill, gasoline_icon e gasoline_reserve_icon.
+   * A logica de combustivel NAO muda (consumo, abastecimento, motor desligado sem gasolina, aviso/som de reserva).
+   * Menu de teste do icone de reserva (s_reserveIconTestMode) continua mostrando o icone mesmo com o Vital ligado.
+   * Creditos nao sao afetados.
+ - Batimento de seguranca: o Vital chama SetExternalFuelHud(true) todo quadro; vale por 2 s. Se ele parar (mod removido,
+   gasolina desligada, "Mod ativo" desligado), a barra do mod Policia volta sozinha. Sem o Vital nada muda.
+ - GetFuelHudInfo devolve false se o GasolineSystem nao atualizou a barra ha mais de 600 ms (dado velho).
+ - Arquivos: src/IModPoliciaFuel.h (novo), src/ModPolicia.h/.cpp, src/main.cpp, src/GasolineSystem.h/.cpp. Android.mk nao mudou.
+ - Compile de novo (32 e 64 bits). Os .so que vieram no zip sao os ANTIGOS (sem a interface).

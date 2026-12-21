@@ -1,0 +1,47 @@
+// Em TestWindow.cpp (menu de testes principal), adicione botao:
+// #include "VoiceSettings.h"
+
+{
+    auto button = window->AddButton("Vozes");
+    button->onClick->Add([window]() {
+        window->Close();
+        // Abre submenu vozes
+        auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, "Vozes");
+        {
+            auto opt = w->AddOptions("Voz pedindo");
+            opt->AddOption("OFF", 0);
+            opt->AddOption("ON", 1);
+            opt->SetOptionIndex(VoiceSettings::voicePedindo ? 1 : 0);
+            opt->onOptionChange->Add([opt]() {
+                VoiceSettings::voicePedindo = opt->GetCurrentOptionValue() ? 1 : 0;
+                VoiceSettings::Save();
+            });
+        }
+        {
+            auto opt = w->AddOptions("Voz de RG");
+            opt->AddOption("OFF", 0);
+            opt->AddOption("ON", 1);
+            opt->SetOptionIndex(VoiceSettings::voiceRG ? 1 : 0);
+            opt->onOptionChange->Add([opt]() {
+                VoiceSettings::voiceRG = opt->GetCurrentOptionValue() ? 1 : 0;
+                VoiceSettings::Save();
+            });
+        }
+        {
+            auto opt = w->AddOptions("Voz de abordagem");
+            opt->AddOption("OFF", 0);
+            opt->AddOption("ON", 1);
+            opt->SetOptionIndex(VoiceSettings::voiceAbordagem ? 1 : 0);
+            opt->onOptionChange->Add([opt]() {
+                VoiceSettings::voiceAbordagem = opt->GetCurrentOptionValue() ? 1 : 0;
+                VoiceSettings::Save();
+            });
+        }
+        {
+            auto back = w->AddButton("~y~Fechar");
+            back->onClick->Add([w]() { w->Close(); });
+        }
+    });
+}
+
+// Em OnModLoad / init: VoiceSettings::Load();

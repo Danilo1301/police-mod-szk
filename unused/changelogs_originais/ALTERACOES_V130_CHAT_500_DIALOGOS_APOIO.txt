@@ -1,0 +1,44 @@
+V130 - CHAT DO COMPUTADOR: +500 DIALOGOS, +20 UNIDADES E RESPOSTA AO PEDIDO DE APOIO
+===================================================================================
+(acumula V128: M-09001 comandante + Corregedoria | V129: Copom + 200 dialogos)
+
+1) +20 UNIDADES ATIVAS
+- Novas unidades: M-09113, M-09156, M-09204, M-09267, M-09319, M-09342, M-09388, M-09405, M-09431, M-09497,
+  M-09526, M-09563, M-09617, M-09644, M-09689, M-09733, M-09765, M-09802, M-09846, M-09873.
+- Conversam aleatoriamente no chat (pool comum agora tem 28 unidades) e tambem aparecem como "ATENDIDO"
+  no historico de ocorrencias (kUnits = 29, com o comandante).
+- Barra de status da aba CHAT: UNIDADES NO AR = 31 (29 + Corregedoria + Copom).
+- CORRIGIDO: o sorteio de unidades tinha um array fixo de 16 posicoes (estouraria com mais de 16 unidades).
+  Agora comporta 64.
+
+2) +500 CONVERSAS (total 763)
+- Assuntos: blitz, cerco, patrulhamento, cafe/pausa/marmita/padaria, pedidos de apoio, perseguicoes (moto,
+  a pe, carro), acidentes de transito, roubos e furtos, comandante, Corregedoria, Copom.
+- 78 escritas a mao + 422 montadas por modulos (todas combinacoes diferentes):
+    * 65 blitz: pedido -> Copom aciona apoio -> montagem -> achados (CNH vencida, bafometro, arma, placa clonada,
+      veiculo roubado...) -> balanco final
+    * 55 cerco: ordem -> posicoes por lado (norte/sul/leste/oeste) -> confirmacao -> imprevistos -> final
+    * 70 patrulhamento: Copom pede status ou unidade avisa a ronda -> alertas de area -> cobertura de outra unidade
+    * 60 cafe/pausa: convite -> resposta -> papo -> gracejos -> Copom/comandante chama de volta
+    * 60 apoio, 35 perseguicoes, 30 acidentes, 47 roubos/furtos
+- Novos tokens: {D} e {E} = dois pontos cardeais diferentes (norte, sul, leste, oeste).
+
+3) PEDIDO DE APOIO DO JOGADOR -> UNIDADES RESPONDEM NO CHAT
+Sempre que voce pede apoio pelo radio, o chat mostra o dialogo (o papo normal e interrompido):
+  - Apoio de viatura (menu Pedir apoio):  VOCE -> Copom aciona -> 2 unidades dizem "deslocando, ETA..." ->
+    Copom confirma quais unidades estao a caminho. Quando a viatura REALMENTE aparece no mapa, a unidade
+    avisa no chat "no local, cobrindo a sua posicao".
+  - Enviar QTH: mesmo fluxo (inclusive os reforcos automaticos que chegam depois do QTH).
+  - Helicoptero (menu de apoio ou botao do Aguia): Copom aciona o AGUIA-01, ele decola e, quando chega,
+    avisa "com visual da sua posicao, orbitando a area".
+  - SAMU, IML e Bombeiros: Copom aciona, a equipe (SAMU-xx, IML-xx, BOMBEIROS-xx) diz que saiu e, uns
+    20 segundos depois, avisa que chegou.
+- Anti-spam: 6 s entre pedidos e 4 s entre avisos de chegada.
+- Nada acontece se o computador de bordo estiver desativado no menu do mod.
+
+ARQUIVOS ALTERADOS (copiar para src/):
+  BoardComputer.cpp  - unidades, 500 conversas, respostas ao pedido de apoio
+  BoardComputer.h    - OnPlayerBackupRequested(kind) e OnBackupUnitArrived(kind)
+  BackupUnits.cpp    - ganchos: QTH, menu de apoio (viatura/helicoptero), chegada do reforco, SAMU, IML, bombeiros
+  RadioWindow.cpp    - gancho do botao do Aguia
+IMPORTANTE: recompilar (ndk-build) para gerar os novos .so.

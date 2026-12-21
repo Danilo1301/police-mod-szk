@@ -1,0 +1,14 @@
+CORRECAO - DisputeCallout
+
+Alteracoes feitas nesta versao:
+1. Removido REMOVE_REFERENCES_TO_ACTOR dos peds criados pela ocorrencia. Os handles continuavam sendo usados por FLEE_FROM_ACTOR/KILL_ACTOR.
+2. Removido Criminals::AddCriminal do agressor, evitando que a IA criminal assumisse o mesmo ped durante a ocorrencia.
+3. Removido CLEAR_ACTOR_TASK imediatamente antes de KILL_ACTOR.
+4. Adicionadas validacoes de handle/estado antes de comandos de ataque/fuga.
+5. Adicionada verificacao para nao criar a cena se a ocorrencia tiver sido cancelada durante o carregamento dos modelos.
+6. Adicionada limpeza do agressor e das vitimas quando a ocorrencia termina.
+
+IMPORTANTE:
+O projeto incluido possui a fonte corrigida, mas a ferramenta deste ambiente nao possui o Android NDK/arm-linux-androideabi usado para recompilar o libPoliceModSZK.so. Portanto, o .so presente no ZIP continua sendo o binario original e NAO incorpora estas alteracoes.
+
+Para aplicar a correcao no jogo, e necessario recompilar o projeto com o NDK r27d (o binario original informa NDK r27d) e substituir libs/armeabi-v7a/libPoliceModSZK.so.

@@ -1,0 +1,77 @@
+V120 - COMPUTADOR DE BORDO
+==========================
+
+NOVO: src/BoardComputer.cpp / .h
+
+- Widget preto redondo (assets/widgets/widget_computer.png). Aparece quando voce esta dentro de
+  um veiculo. Toque nele para ABRIR o computador; toque de novo para FECHAR (tambem tem botao FECHAR).
+- Visual estilo MDT da foto: moldura preta, tela azul marinho, linhas douradas, botoes laranja
+  arredondados, selecionado em azul. Textos sem acento (a fonte do jogo nao tem).
+- Abas: TODAS | ATIVAS | HISTORICO. Lista de 5 por pagina (ANTERIOR / PROXIMA).
+- Toque numa ocorrencia para ver os detalhes (horario, servico, situacao, chamado, local, ordem).
+- Ocorrencia nova: aparece no topo da lista com a situacao NOVA e uma bolinha vermelha piscando
+  (com a quantidade) no widget enquanto o computador estiver fechado.
+- Situacoes: NOVA -> EM ANDAMENTO (ao aceitar) -> CONCLUIDA | CANCELADA | EXPIRADA.
+- Historico salvo em computador_ocorrencias.txt (ultimas 60) e mantido entre sessoes.
+- Registra ocorrencias normais e a denuncia de "veiculo roubado na regiao".
+
+CONFIG: settingscomputer.ini  (secao [computer])
+   enabled        = 1
+   always_visible = 0     (1 = widget tambem a pe)
+   widget_x/y/size, panel_x/y, panel_size (% 30..150)
+   O modo "arrastar" dos widgets (WidgetUIGlobals::dragMode) tambem move o widget e o painel.
+
+ARQUIVOS ALTERADOS: Android.mk, src/PoliceMod.cpp, src/Callouts.cpp, src/NearbyStolenSystem.cpp
+ARQUIVOS NOVOS: src/BoardComputer.*, assets/computer/*.png, assets/widgets/widget_computer.png
+
+IMPORTANTE: e preciso RECOMPILAR (ndk-build) para gerar os novos .so. O .so antigo da pasta libs
+NAO contem o computador de bordo.
+
+
+V120b - PMESP + ACEITAR + ARRASTAR
+==================================
+- Visual preto e vermelho (padrao PMESP), todos os textos brancos. Cabecalho "POLICIA MILITAR".
+- Widget usa o icone do computador enviado (assets/widgets/widget_computer.png).
+- ACEITAR ocorrencia pelo computador: botao na lista (quando ha chamado pendente) e no detalhe.
+  Ao aceitar o computador fecha para voce dirigir. CANCELAR disponivel no detalhe.
+- ARRASTAR: segure e arraste o TOPO do painel (area do brasao/titulo). A posicao e salva.
+- Botoes - e + no rodape mudam o tamanho do painel.
+- Widget: continua usando o modo "arrastar widgets" ja existente do mod.
+Texturas novas: assets/computer/btn_red, btn_sel, btn_dark, btn_close, badge.
+
+
+V121 - PERSONALIZACAO (brasao, icone, fundo preto, .ini)
+========================================================
+- Brasao (quadrado branco do topo): agora vem de PNG em assets/computer/badge/ (padrao brasao.png).
+  Escolha pelo ini: badge_png = arquivo.png | show_badge = 0 esconde. Sem PNG nao aparece quadrado branco.
+- Icone do widget: assets/computer/widget/ (padrao widget_computer.png). Ini: widget_icon = arquivo.png.
+  Fallback no antigo assets/widgets/widget_computer.png.
+- Fundo preto em todos os textos/botoes/linhas, letras brancas. PNG ausente => fundo PRETO (antes ficava branco).
+  Botoes redesenhados: preto com borda vermelha (btn_red, btn_dark, btn_sel, btn_close).
+- settingscomputer.ini [computer]: widget_x, widget_y, widget_size, panel_x, panel_y, panel_size,
+  show_badge, badge_png, widget_icon. O jogo recarrega o .ini sozinho (~1,5 s) com o jogo aberto.
+- Detalhes dos PNGs: assets/computer/LEIA-ME.txt
+ARQUIVOS ALTERADOS: src/BoardComputer.cpp | NOVOS: assets/computer/badge/brasao.png, assets/computer/widget/widget_computer.png,
+assets/computer/LEIA-ME.txt | REMOVIDO: assets/computer/badge.png (era o quadrado branco)
+IMPORTANTE: recompilar (ndk-build) para gerar o novo .so.
+
+
+V121b - OCORRENCIAS EXPIRAM EM 3 MINUTOS
+========================================
+- A ocorrencia que voce NAO aceitou continua ATIVA/NOVA na lista (mesmo depois do chamado do radio sumir)
+  e, ao completar 3 minutos, vira: 60% "EXPIRADA" ou 40% "ATENDIDO M-xxxxx".
+- Viaturas sorteadas: M-09241, M-09472, M-09728, M-09718, M-09281, M-09918, M-09001, M-09072, M-09087.
+- Ocorrencia que voce aceitou segue o fluxo normal (EM ANDAMENTO -> CONCLUIDA / CANCELADA).
+- "ATENDIDO" fica no HISTORICO e e salvo em computador_ocorrencias.txt junto com o codigo da viatura.
+ARQUIVO ALTERADO: src/BoardComputer.cpp
+
+
+V121c - CANCELAR E ACEITAR DE NOVO
+==================================
+- Ao CANCELAR uma ocorrencia (pelo computador ou pelo radio), ela volta a ficar "ATIVA" na lista.
+  Abra o computador e toque em ACEITAR (lista ou detalhe) para aceitar de novo.
+- O tempo recomeca no cancelamento: depois de 3 minutos vira EXPIRADA (60%) ou ATENDIDO M-xxxxx (40%).
+- Vale para ocorrencia pendente e para a que estava em andamento (ao aceitar de novo ela recomeca do inicio).
+- Nao vale para "veiculo roubado na regiao": cancelar continua definitivo (CANCELADA).
+- Nao da para reaceitar enquanto outra ocorrencia nova estiver aguardando aceite ou voce estiver em uma ocorrencia.
+ARQUIVOS ALTERADOS: src/BoardComputer.cpp/.h, src/Callouts.cpp/.h

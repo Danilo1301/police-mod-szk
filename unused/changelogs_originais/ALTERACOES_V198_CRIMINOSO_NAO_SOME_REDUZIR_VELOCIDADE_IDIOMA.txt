@@ -1,0 +1,30 @@
+V198 - Criminoso nunca some por distancia + "Reduzir velocidade" no menu de opcoes + idioma em tempo real
+
+1) CRIMINOSO NAO SOME, INDEPENDENTE DA DISTANCIA (nao depende mais do helicoptero)
+   - src/Chase.cpp: carro em fuga nao e mais removido por chase_max_flee_distance.
+   - src/Ped.cpp: criminoso fugindo/inconsciente nao e mais removido a mais de 350 m.
+   - src/RandomEventsSystem.cpp: eventos aleatorios (moto / suspeito) nao encerram por distancia
+     (continuam encerrando por tempo - EVENT_MAX_AGE_MS - e quando o suspeito e preso).
+
+2) "REDUZIR VELOCIDADE" (Menu de opcoes extras, logo abaixo de "Parar/Liberar transito")
+   - src/RadioExtrasWindow.cpp: novo botao (liga/desliga). Sessao apenas, comeca desligado.
+   - src/TrafficControl.cpp/.h: SetSlowEnabled / IsSlowEnabled.
+     * a cada 100 ms, carros comuns em ate 250 m ficam limitados a 5 km/h (1,39 m/s):
+       SET_CAR_MAX_SPEED + SET_CAR_TO_NORMAL_DRIVER (tira o modo "motorista louco") +
+       trava da velocidade real (04BA SET_CAR_FORWARD_SPEED), entao tiros / panico / colisao nao aceleram o carro.
+     * acima de 4 m/s a freada e suave (x0,8 por passo); abaixo disso vai direto a 5 km/h.
+     * NAO afeta: carro do player, parceiros, viaturas do mod, emergencia, criminoso em fuga / carros de ocorrencia.
+     * ao desligar, o limite volta ao normal nos carros afetados.
+   - src/CleoFunctions.h: novo opcode SET_CAR_FORWARD_SPEED (04BA).
+   - Textos novos: t_reduzir_velocidade, t_velocidade_reduzida, t_velocidade_normal
+     (4 .ini + src/LanguageBuiltinPtBr.inc).
+
+3) IDIOMA EM TEMPO REAL (Menu de teste > Idioma)
+   - src/LanguageSystem.cpp: SetLanguage() agora so recarrega os textos do idioma escolhido (ReloadStrings),
+     sem reler o Language= do police_mod_settings.ini (antes o Load() podia reler o .ini e desfazer a troca).
+   - src/TestWindow.cpp: ao escolher, aplica na hora, mostra o aviso e reconstroi o menu ja traduzido (adiado 1 frame).
+   Obs.: o Menu de teste ainda tem alguns rotulos escritos direto em portugues no codigo ("Servico", "Estilo", ...);
+   esses nao traduzem ate ganharem chaves no .ini.
+
+Precisa recompilar (ndk-build) - os .so do ZIP sao os antigos. Nao compilado aqui (sem NDK).
+Copie a pasta localization/policeModSZK/ atualizada para mods/data/localization/policeModSZK/ (tem as chaves novas).

@@ -1,0 +1,15 @@
+V227 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK): rode ndk-build.
+
+PROBLEMA: ao chamar IML, resgate, viatura para conduzir ou reforco, o passageiro (P2) da viatura NPC nao descia; so o motorista descia.
+
+CAUSA (achada no codigo + log): CleoFunctions.h, GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT (64 bits) tinha uma checagem de seguranca que exigia
+o ponteiro do passageiro ser multiplo de 0x988 (sizeof(CPed)) em relacao ao ped do jogador. Mas o pool de peds do jogo e CPool<CPed,CCopPed>:
+cada slot tem sizeof(CCopPed) = 0x9C8. Com 0x988 quase TODO passageiro era rejeitado e lido como "banco vazio".
+Resultado: GetCurrentPassengers() so devolvia o motorista -> SetOwners() sem passageiro, so 1 AIMedic criado (o log mostra um unico "AIMedic: Start"),
+DispatchOnArrival mandava descer so o motorista, e o passageiro nunca recebia ordem de sair/ficar/entrar.
+Isso afetava qualquer viatura com 2+ ocupantes (IML, resgate, conduzir, reforco). Nao e opcao de parceiro: parceiros recrutados nao entram nesse fluxo.
+
+CORRECAO: kPedSize = 0x9C8 (mantem 0x988 so como compatibilidade) e o limite de distancia continua. Sem custo de FPS.
+Sem mudanca na logica do IML (V219): 1 corpo = so o passageiro desce, tira a foto e some; 2+ corpos = passageiro e motorista.
+
+Se ainda falhar, mande o policeModSZK.log: com a correcao deve aparecer um "AIMedic: Start" POR OCUPANTE ao chamar o IML.

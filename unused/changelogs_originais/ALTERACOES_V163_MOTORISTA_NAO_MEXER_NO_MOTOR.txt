@@ -1,0 +1,25 @@
+V163 - OPCAO "MOTORISTA NAO MEXER NO MOTOR"
+==========================================
+
+Parceiros > Extras > "Motorista nao mexer no motor"  (Off / On, padrao OFF; settings.ini [partners] motorista_nao_mexer_motor)
+
+COM A OPCAO LIGADA o parceiro-motorista nunca liga nem desliga o motor da viatura:
+- Carro DESLIGADO: ele entra e o carro continua desligado.
+- Carro LIGADO: continua ligado, mesmo depois de ele sair.
+- O mod deixa de mandar "motor ligado" ao dirigir (patrulha, GPS da ocorrencia, destino do mapa, perseguicao).
+- O jogo liga o motor sozinho quando um ped senta no volante e pode desliga-lo quando ele desce. Por isso o mod guarda o estado do motor
+  quando o embarque comeca e o restaura (a cada 100 ms) enquanto ele embarca, ate 2,5 s depois de sentado, e por 4 s depois de a patrulha
+  terminar (ele descendo, 2 cliques, eu descendo, desligar o motorista no menu). Fora dessas janelas o mod nao mexe no motor
+  (botoes de motor de outros sistemas do mod continuam funcionando normal).
+- So 64 bits consegue LER o estado do motor para restaurar (CVehicle::m_nVehicleFlags +0x568, bit 4 = bEngineOn, do libGTASA_64_imodisa.h).
+  Em 32 bits so deixa de forcar o motor ligado.
+- Atencao: com o carro desligado a IA nao consegue andar com ele (modo IA/Ambos). Isso e o esperado desta opcao.
+- Nao mexe no recurso "parceiro dirige veiculo e segue ate a delegacia" (esse precisa do motor ligado).
+
+Log: "Partners: motorista nao mexe no motor - motor da viatura N LIGADO/DESLIGADO sera mantido"
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h (EngGuardStart, UpdateEngineGuard, PdDriveTo, perseguicao, PdEnd, menu), src/PassengerTouch.cpp / .h
+  (ReadVehicleEngineOn), src/ModData.cpp, src/LanguageBuiltinPtBr.inc, localizations/*.ini (t_motorista_nao_mexer_motor).
+
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK). Os .so do zip sao os antigos: rode ndk-build.

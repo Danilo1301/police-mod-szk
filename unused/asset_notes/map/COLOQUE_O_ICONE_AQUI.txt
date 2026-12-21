@@ -1,0 +1,12 @@
+Coloque aqui os icones .png do mapa.
+
+Padrao:
+- police_dep.png   (delegacia)
+- hospital_dep.png (hospital)
+- gas_station.png  (posto)
+
+Caminho final no jogo:
+mods/data/policeModSZK/assets/map/
+
+Qualquer .png colocado aqui aparece na lista de icones em:
+Opcoes de testes > Definir delegacia / Definir hospital / Definir posto de gasolina > (local) > Icone no mapa

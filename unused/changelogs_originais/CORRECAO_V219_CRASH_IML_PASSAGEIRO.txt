@@ -1,0 +1,18 @@
+V219 - crash ao chamar IML/resgate + passageiro que nao descia
+
+LOG (aml_crashlog1.txt): SIGSEGV em CRunningScript::ProcessCommands500To599, opcode 0x226 (GET_CHAR_HEALTH) com handle de ped invalido.
+CAUSA: BackupUnits::SpawnIMLUnit (e Escort/Dual/etc.) criava ate 4 ocupantes; o carro do IML tem menos bancos e
+CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT devolvia -1. Peds::RegisterPed(-1) -> construtor do Ped -> ACTOR_HEALTH(-1) -> crash.
+(A V196 so tinha protegido o GIVE_ACTOR_WEAPON.)
+
+CORRECOES (checagens baratas, sem custo de FPS):
+- CleoFunctions.h: ACTOR_HEALTH e ACTOR_DEAD ignoram handle <= 0 / inexistente (protege TODOS os chamadores).
+- Peds.cpp: RegisterPed ignora handle invalido.
+- BackupUnits.cpp (IML) e Escort.cpp (viatura pra conduzir/ambulancia): passageiros limitados ao numero de bancos (CAR_MAX_PASSENGERS), handle invalido pulado, RegisterVehicle nulo checado.
+- Vehicle.cpp: saida dos ocupantes nao depende mais do ped estar registrado (passageiro nao registrado era ignorado e ficava no carro);
+  remocao forcada do carro a partir da 4a tentativa (antes so na 5a).
+- AIMedic.cpp (DispatchOnArrival): chamada do IML/resgate = pelo menos 1 corpo. 1 corpo -> so o passageiro desce (motorista fica);
+  2+ corpos -> passageiro e motorista descem, cada um cuida de um corpo diferente. Sem duplicados / sem ocupante invalido.
+- Viatura pra conduzir: motorista E passageiro descem juntos (MakeAllOccupantsLeaveReliable cobre todos).
+
+Compile de novo (build.ps1). Nao foi possivel compilar/testar aqui (sem NDK): se algo ainda falhar, mande o policeModSZK.log.

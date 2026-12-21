@@ -1,0 +1,34 @@
+// ============================================================
+// PATCH AudioCollection.cpp — dentro de AudioCollection::Initialize()
+// Adicione DEPOIS do carregamento de numbers/letters:
+// ============================================================
+
+    // --- Nomes (RG por voz): assets/audios/nomes/N00.wav ... ---
+    // Codigos gerados por Names::Initialize (N00 = 1o masculino, etc.)
+    {
+        // Garante que Names ja rodou Initialize antes (PoliceMod init order)
+        int count = Names::GetNameAudioCount();
+        for (int i = 0; i < count; ++i)
+        {
+            std::string code = Names::GetAudioCodeByIndex(i);
+            if (code.empty()) continue;
+            auto g = CreateGroup(code);
+            g->FindAndLoadAudioVariants(
+                modData->GetFileFromAssets("audios/nomes/" + code + ".wav"));
+        }
+        // Mandado
+        {
+            auto g = CreateGroup("mandado_sim");
+            g->FindAndLoadAudioVariants(
+                modData->GetFileFromAssets("audios/nomes/mandado_sim.wav"));
+        }
+        {
+            auto g = CreateGroup("mandado_nao");
+            g->FindAndLoadAudioVariants(
+                modData->GetFileFromAssets("audios/nomes/mandado_nao.wav"));
+        }
+    }
+
+// Tambem adicione no topo: #include "Names.h"
+// E no ShowRGResults, REMOVA ou comente o bloco que toca audioRGWanted/audioRGClear
+// para nao repetir o mandado (ja falou no ShowRG).

@@ -1,0 +1,12 @@
+V138
+1) Menu Parceiros: "Desativar entrada automatica" (padrao OFF, settings.ini [partners] desativar_entrada_auto). ON: parceiros nao entram
+   sozinhos (nem grupo, nem por funcao, nem o motorista ao chegar perto). So o widget volante manda o motorista entrar.
+2) Jogador nunca mais e forcado a entrar: com o motorista chamado pelo volante ou parado ("ficar na viatura") o mod nao manda mais
+   o jogador entrar de passageiro. Chegou perto e quer entrar: clique no widget volante (motorista ja no volante = so EU entro de passageiro).
+3) Motorista nao entra mais em OUTRO veiculo: a ultima viatura do jogador tem prioridade; se ela esta longe/ocupada nao pega outra;
+   se o jogador entra em outro carro durante o embarque, o motorista cancela.
+4) Ao descer: parceiros dentro da viatura que nao sao o motorista descem junto e voltam ao grupo.
+5) Widget volante: opcao invisivel + X/Y/tamanho (Menu de testes > Widgets > Parceiros, final da tela). Salvo em settingsextra.ini.
+6) 2 cliques no widget de mao (fora da viatura): motorista parado/chamado desce e segue (V137, mantido).
+NAO RESOLVIDO: botoes de dirigir na tela para quem esta de passageiro (precisa hook do CTouchInterface; sem simbolo/offset nao ha como fazer com seguranca).
+NAO TESTADO EM JOGO; recompilar (ndk-build).

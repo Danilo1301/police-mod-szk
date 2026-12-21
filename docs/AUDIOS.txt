@@ -1,0 +1,32 @@
+AUDIOS NOVOS / USADOS NESTA ATUALIZACAO
+(todos opcionais — se o arquivo nao existir, o mod NAO crasha)
+
+Pasta: assets/audios/officer/
+
+1) request_firefighters.wav
+   - Ao chamar bombeiros no radio
+
+2) request_transport.wav
+   - Ao escolher/chamar viatura pra conduzir
+
+3) transport_take_suspect.wav
+   - Ao clicar em "Levar individuo" na viatura de conducao
+
+Ja existentes (referencia):
+- request_backup.wav
+- request_ambulance.wav
+- request_iml.wav
+- request_tow_truck.wav
+
+Variantes: request_firefighters2.wav, request_transport2.wav, etc. (mesmo padrao do mod)
+
+GASOLINE
+Pasta: assets/audios/gasoline/
+- refueling.wav — mesmo som ao iniciar abastecimento de veículos e aeronaves.
+- heli_reserve.wav — aviso de combustível na reserva, somente aeronaves; configurável em [gasoline heli].
+Ambos são opcionais: se não existirem, o mod segue sem som e sem crash.
+
+
+Policia Cientifica: assets/audios/callouts/police_scientific.wav (variantes police_scientific2.wav, etc.)
+
+Emboscada a viatura: assets/audios/callouts/ambush_police_car.wav (variantes ambush_police_car2.wav, etc.) — opcional

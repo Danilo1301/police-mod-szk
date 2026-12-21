@@ -1,0 +1,26 @@
+V172 - MODO MANUAL (EU DIRIJO DO BANCO DE PASSAGEIRO): SOM DO MOTOR BUGADO E FREIO DEMORANDO
+===========================================================================================
+SINTOMAS: o ronco do motor aparece ~5 s depois de acelerar; ao soltar/frear o motor continua no maximo e o freio parece demorar.
+
+CAUSAS (deduzidas do codigo; nao testadas em jogo):
+1) PEDAL PRESO EM 1.0 (src/PassengerTouch.cpp, DriveVehicle). Com um ped da IA no volante a rotina de controles do jogo nao zera os
+   pedais (ela le o pad do jogador). Quando ela nao aplicava, a mod escrevia gas=1.0 direto na viatura, mas NUNCA escrevia o 0 ao soltar
+   o botao. O pedal ficava em 1.0: o som do motor (que le o pedal) ficava no maximo, o carro seguia acelerando e o freio tinha que
+   "vencer" o pedal, parecendo atrasado. O mesmo para a direcao (+-0.35 ficava presa).
+2) MOTOR FORCADO PELA GUARDA (src/Partners.cpp, UpdateEngineGuard). "Motorista nao mexer no motor" forca o estado guardado do motor
+   (ex.: desligado) por ate ~3 s apos o embarque; como no modo manual o motor e meu, o ronco so aparecia depois que essa trava
+   soltava e o bit de motor ficava dessincronizado do pedal.
+
+CORRECAO:
+- DriveVehicle: ao soltar acelerar/frear, zera gas/freio SO se o valor ainda for o que a mod escreveu (nao atrapalha o volante da tela
+  nem a rotina do jogo quando ela funciona). Idem para a direcao dos botoes esquerda/direita.
+- DriveVehicle: enquanto acelero/freio o bit de motor ligado (bEngineOn, 0x10 no mesmo byte do freio de mao) e mantido ligado.
+- UpdateEngineGuard: com o modo manual ativo e eu dentro da viatura, a guarda nao forca mais o motor (acompanha o estado atual).
+
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO. Os .so do zip sao os ANTIGOS: rode ndk-build / build.ps1 e troque o .so na pasta mods.
+- A relacao exata com o som foi deduzida (o audio do jogo le o pedal e o bit do motor). Se ainda ficar estranho, mande o log:
+  linhas "PassengerTouch: DriveVehicle botoes ..." (gas/freio/vel) mostram se o pedal volta a 0 ao soltar.
+- O "delay" do freio pode ter outra parte: a rotina do jogo e chamada 1x por frame pela mod. Se persistir, me diga se acontece
+  freando parado, em movimento ou na re.
+Backups: src/PassengerTouch.cpp.bak_antes_V172, src/Partners.cpp.bak_antes_V172

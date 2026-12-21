@@ -1,0 +1,28 @@
+V162 - SELECIONAR MOTORISTA (P2 / P3 / P4) + EU SENTO NO BANCO DA FUNCAO DO MOTORISTA
+====================================================================================
+
+PROBLEMA: com 2 parceiros, um era o motorista e o outro ficava fora do carro porque eu sentava no banco do P2 (primeiro banco livre).
+
+1) NOVA OPCAO: Parceiros > Extras > "Selecionar motorista": P2 / P3 / P4 (padrao P2), logo abaixo de "Atribuir motorista".
+   - Define QUAL parceiro dirige (funcao dada na ordem de criacao dos parceiros). Se esse parceiro ainda nao existe, ninguem dirige.
+   - Com "Atribuir motorista" ligado, trocar aqui vale na hora: o motorista atual desce e volta ao grupo, o escolhido assume.
+   - Salvo em settings.ini [partners] motorista_selecao (motorista_funcao continua 0 = desligado ou a funcao escolhida).
+     Saves antigos (motorista_funcao = 2) viram P2.
+
+2) EU SENTO NO BANCO DA FUNCAO DO MOTORISTA (src/Partners.cpp: PdPickPassengerSeat)
+   Ex.: motorista = P2 -> ele vai para o volante, eu entro no lugar do P2 (banco da frente) e o outro parceiro (P3) vai para o banco
+   atras do motorista. Motorista = P3 -> eu sento atras do motorista, P2 fica no banco da frente. Motorista = P4 -> eu sento no banco do P4.
+   Se esse banco nao existe no veiculo ou esta ocupado, uso o primeiro banco livre.
+   Vale para: entrada automatica de passageiro, widget volante e botao padrao de entrar no carro (V161).
+   Os outros parceiros continuam indo para o banco da funcao deles (embarque por funcao, sem mudanca).
+   Log do botao padrao: "... entrando como passageiro (carro N, banco S)"; embarque dos outros: "embarque por funcao PX ref=.. banco=..".
+
+ARQUIVOS ALTERADOS
+- src/Partners.cpp / Partners.h (g_partnerDriverPick, PdFindDriverPartner, PdPickPassengerSeat, menu), src/ModData.cpp,
+  src/LanguageBuiltinPtBr.inc, localizations/*.ini (t_selecionar_motorista).
+
+LIMITES (LEIA)
+- NAO COMPILADO e NAO TESTADO EM JOGO (sem NDK aqui). Os .so do zip sao os antigos: rode ndk-build.
+- Nao consegui reproduzir aqui o parceiro que ficou de fora. Se com P2 motorista o outro AINDA ficar fora, me mande o log
+  (linhas "embarque por funcao" e "botao padrao de entrar"): outras causas possiveis sao "Desativar entrada automatica" ligado
+  (nesse caso so o volante manda embarcar) ou o parceiro estar a mais de 40 m do carro.

@@ -1,0 +1,51 @@
+// ============================================================
+// PATCH DocsWindow.cpp — substitua o bloco de LEITURA DO CPF
+// (dentro de ShowRG) por este codigo. Inclua #include "Names.h"
+// ============================================================
+
+// No topo do arquivo, adicione se nao tiver:
+// #include "Names.h"
+
+// --- SUBSTITUA o bloco "// -- LEITURA DOS NÚMEROS DO CPF ..." inteiro por: ---
+
+    // -- VOZ DO NOME + MANDADO (nao fala mais CPF) --
+    // Audio: assets/audios/nomes/N00.wav ... + mandado_sim.wav / mandado_nao.wav
+    {
+        const std::string nameCode = Names::GetAudioCode(ped->name);
+        const bool wanted = ped->flags.wantedByJustice;
+        int pedRefLocal = pedRef;
+
+        auto playWarrant = [wanted]() {
+            const char* key = wanted ? "mandado_sim" : "mandado_nao";
+            AudioVariationGroup* wg = AudioCollection::GetGroup(key);
+            if (!wg) return;
+            auto wa = wg->GetRandomAudio();
+            if (wa)
+                RadioSounds::PlayAudioNowDontAttach(wa);
+        };
+
+        if (!nameCode.empty())
+        {
+            AudioVariationGroup* ng = AudioCollection::GetGroup(nameCode);
+            if (ng)
+            {
+                auto na = ng->GetRandomAudio();
+                if (na)
+                {
+                    RadioSounds::PlayAudioNowDontAttach(na);
+                    WaitForAudioFinish(na, [playWarrant]() {
+                        playWarrant();
+                    });
+                }
+                else
+                    playWarrant();
+            }
+            else
+                playWarrant();
+        }
+        else
+        {
+            // Nome sem audio mapeado: so fala mandado
+            playWarrant();
+        }
+    }

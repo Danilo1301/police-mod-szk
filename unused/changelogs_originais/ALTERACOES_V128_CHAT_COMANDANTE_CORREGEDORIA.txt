@@ -1,0 +1,33 @@
+V128 - CHAT DO COMPUTADOR DE BORDO: MAIS DIALOGOS, COMANDANTE E CORREGEDORIA
+============================================================================
+
+1) M-09001 = COMANDANTE DO BATALHAO
+- No cabecalho das mensagens aparece "M-09001 - CMT BATALHAO".
+- Ele deixou de ser sorteado como unidade comum: so fala nas conversas em que o comandante
+  participa (ordens, cobranca de relatorio, autorizacao de perseguicao, elogios, troca de turno...).
+- Tambem comenta chamados novos no chat (1 em cada 4 comentarios, ex.: "Chamado #07 em aberto.
+  Unidade mais proxima, assuma e confirme no radio.").
+- No historico de ocorrencias ele continua podendo aparecer como "ATENDIDO M-09001".
+
+2) CORREGEDORIA NO CHAT
+- Aparece como "CORREGEDORIA" no cabecalho.
+- Fiscaliza abordagens e viaturas, pede relatorios e gravacoes de camera corporal, apura denuncias,
+  cobra uso de radio/camera e tambem registra elogios. Algumas conversas tem comandante + corregedoria.
+- A barra de status da aba CHAT agora conta "UNIDADES NO AR: 10" (9 unidades + Corregedoria).
+
+3) MAIS DIALOGOS
+- Antes: 19 conversas. Agora: 63 (44 novas):
+    * 16 com o comandante
+    * 18 com a corregedoria (2 delas com o comandante junto)
+    * 10 extras entre unidades (farol quebrado, briga de bar, carro forte, sequestro, etc.)
+- Conversas agora podem ter ate 8 mensagens (antes 6).
+
+COMO PERSONALIZAR (src/BoardComputer.cpp, inicio do arquivo)
+- kChatThreads[]: cada linha usa  who = 0/1/2 (unidade sorteada) | 3 (comandante M-09001) | 4 (corregedoria)
+  "units" = quantas unidades comuns a conversa usa (comandante e corregedoria nao contam).
+- Tokens no texto: {0} {1} {2} = codigo das unidades | {C} = M-09001 | {R} = Corregedoria
+- kCmtLabel / kCorLabel: nome que aparece no cabecalho.
+- Sem acentos e sem til; maximo ~100 caracteres por mensagem (2 linhas).
+
+ARQUIVOS ALTERADOS: src/BoardComputer.cpp
+IMPORTANTE: recompilar (ndk-build) para gerar os novos .so.

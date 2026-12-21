@@ -1,0 +1,6 @@
+V213 - NUNCA ROUBAR O VOLANTE DO MOTORISTA + TEMPO DO DUPLO CLIQUE CONFIGURAVEL
+1) Parceiros > Extras > "Tempo do duplo clique (ms)": 250/500/750/1000/1200/1500/2000. Padrao 500. settings.ini [partners] duplo_clique_ms.
+   Vale para os 2 cliques no widget de seguir (motorista entra / sai). Contado ENTRE os 2 cliques.
+2) Botao padrao de entrar no carro: sempre passageiro com motorista sentado (ate 30 m) ou embarcando (ate 40 m).
+   Deteccao a cada frame, pausa 250 ms (antes 1000), deteccao reserva 3,5 s (antes 12 s). (O flag bDontDragMeOutCar foi REMOVIDO: escondia o icone de entrar no carro do jogo.)
+LIMITES: NAO COMPILADO e NAO TESTADO EM JOGO. Os .so do zip sao os antigos: rode ndk-build.

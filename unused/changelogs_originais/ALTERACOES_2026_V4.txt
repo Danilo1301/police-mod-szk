@@ -1,0 +1,15 @@
+CORRECAO V4 - POLICIA CIENTIFICA
+
+A configuracao de veiculo/ped/quantidade da secao [policia_cientifica] agora e EXCLUSIVAMENTE da VIATURA POLICIAL.
+
+- vehicle_model_id = ID do VEICULO POLICIAL escolhido pelo usuario.
+- ped_model_id = ID do PED DA POLICIA CIENTIFICA escolhido pelo usuario.
+- vehicle_occupants = quantidade de policiais na viatura, limitada de 1 a 4.
+
+A ambulancia da Policia Cientifica NAO e configuravel no settings.ini.
+Ela permanece padrao:
+- Veiculo: 416 (ambulancia)
+- Ped: 274
+- Quantidade: 1 ped
+
+Foram removidas as opcoes ambulance_model_id e ambulance_ped_model_id da configuracao.

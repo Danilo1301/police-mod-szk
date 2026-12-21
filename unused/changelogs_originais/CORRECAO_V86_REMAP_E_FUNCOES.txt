@@ -1,0 +1,16 @@
+V86 - Parceiros: remap escolhido nao era mantido + funcao P2/P3/P4 perdida depois de sair/voltar (src/Partners.cpp)
+
+1) Remap
+   O MultiRemap pode sortear o remap do ped por conta propria DEPOIS do spawn e sobrescrever o que voce escolheu.
+   Agora o remap escolhido e aplicado no spawn e conferido com GetPedRemap em 150/350/700/1200/2000/3000 ms;
+   se foi trocado, aplica de novo (fica no log "reaplicando"). Padrao/Aleatorio nao brigam com o MultiRemap.
+   O spawn grava no log: skin, indice e nome do remap escolhido (procure "Partners: spawn skin=").
+   Continua valendo: settings.ini [partners] remap_ped_api = 1 (so se o seu MultiRemap tem SetPedRemap/GetPedRemap).
+
+2) Funcao mantida
+   Causas: (a) mandar descer e chamar de volta com o jogador no carro devolvia ao grupo e o jogo escolhia o banco;
+   (b) ped->IsInAnyCar() ficava velho depois de descer e o parceiro era pulado no embarque;
+   (c) nada reembarcava por funcao fora da hora em que o jogador entra no carro.
+   Agora: MakePartnersFollow com o jogador dirigindo embarca por funcao; a cada 0,5 s com o jogador dirigindo, parceiro a pe
+   (nao em modo esperar, ate 40 m) vai para o banco da funcao dele; o embarque confere so o opcode (nao o flag velho).
+   Quem ja esta indo para o banco nao e reiniciado (16 s). A funcao nunca e trocada: so e liberada se o parceiro morre/e removido.

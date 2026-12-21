@@ -1,0 +1,56 @@
+V131 - CHAT DO COMPUTADOR: DIGITAR COM O TECLADO + MENSAGENS RAPIDAS + UNIDADES RESPONDEM
+=========================================================================================
+(acumula V130. Base: BoardComputer.cpp / BoardComputer.h / BackupUnits.cpp / RadioWindow.cpp da V130)
+
+NA ABA CHAT, NOVA BARRA EMBAIXO DA LISTA:
+  [ TOQUE AQUI PARA DIGITAR... ]  [ RAPIDAS ]  [ ENVIAR ]
+
+1) DIGITAR COM O TECLADO
+- Toque no campo: abre o teclado da tela (MenuSZK 2.x, ToggleKeyboard). Ao confirmar, o texto
+  aparece no campo (mostra o FIM do texto se for longo). Toque de novo para editar.
+- ENVIAR manda a mensagem como "VOCE". Ela aparece na hora e o chat pula para o fim.
+- O texto e limpo para a fonte do jogo: acentos viram letras simples, o til (~) e removido,
+  emoji e simbolos fora do ASCII sao descartados. Maximo 100 caracteres (2 linhas).
+- So no 64 bits (o teclado vem do MenuSZK 2.x). No 32 bits o campo avisa "Teclado so no 64 bits"
+  e as mensagens rapidas continuam funcionando.
+
+2) BOTAO RAPIDAS (mensagens pre-definidas)
+- Abre 12 botoes por cima do chat (2 colunas). Tocou = envia na hora. "VOLTAR" fecha o painel.
+  SOLICITAR APOIO | ENVIAR MEU QTH | ABORDAGEM | SUSPEITO EM FUGA | CONSULTAR PLACA | PEDIR AMBULANCIA
+  PEDIR AGUIA | DISPAROS NO LOCAL | SUSPEITO PRESO | SITUACAO CONTROLADA | SOLICITAR GUINCHO | TESTE DE RADIO
+
+3) AS OUTRAS UNIDADES RESPONDEM
+- A mensagem tem o assunto detectado por palavras-chave (sem acento, maiuscula/minuscula tanto faz).
+  Cada assunto gera respostas do Copom e/ou de 1-2 unidades sorteadas, com atraso de alguns segundos:
+    apoio/reforco/socorro  -> mesmo fluxo do pedido de apoio da V130 (Copom aciona, 2 unidades com ETA, Copom confirma)
+    tiro/disparo/baleado   -> igual ao apoio + alerta do Copom para todas as unidades
+    ambulancia/samu/ferido -> SAMU-xx (diz que saiu e depois que chegou)
+    bombeiro/fogo          -> BOMBEIROS-xx | iml/pericia/corpo -> IML-xx | aguia/helicoptero -> AGUIA-01
+    fuga/perseguicao       -> Copom avisa todas as unidades; 2 unidades oferecem cortar caminho
+    placa/consulta         -> Copom consulta: 55% regular, 30% restricao de roubo/furto, 15% licenciamento vencido
+    guincho/reboque        -> GUINCHO-xx com ETA
+    abordagem/suspeito/blitz | conduzindo/preso/delegacia | qth/posicao | controle/encerrada/codigo 4
+    teste de radio | comandante/cmt (M-09001 responde) | corregedoria | posto/gasolina | cafe/pausa
+    valeu/obrigado | bom dia/boa tarde/boa noite/oi
+    qualquer outra coisa   -> Copom "mensagem recebida" e as vezes uma unidade "na escuta"
+- Sua mensagem tem prioridade: limpa a conversa que estava rolando e segura o papo normal por 25-45 s.
+- Anti-spam: 1,2 s entre mensagens; apoio/SAMU/IML/bombeiros/Aguia seguem com 6 s entre pedidos (como na V130).
+- E so conversa no chat: NAO chama viatura/helicoptero de verdade (isso continua no menu de apoio do radio).
+
+LAYOUT
+- O painel ficou 50 unidades mais alto (620 -> 670) para caber a barra. A paginacao (< ANTIGAS / NOVAS >)
+  e o rodape desceram 50 em todas as abas.
+
+PARA PERSONALIZAR (src/BoardComputer.cpp)
+- kQuick[]        botoes rapidos: { texto do botao, mensagem enviada, categoria CC_xxx }. kQuickCount = 12
+                  (se mudar a quantidade, ajuste o layout: 2 colunas x 6 linhas ocupam 196..480).
+- ChatClassify()  palavras-chave de cada assunto (a ordem e a prioridade).
+- ChatReply()     as respostas de cada assunto (sem acento, sem til, ate ~100 caracteres).
+- kMaxTypedChars  limite de caracteres digitados.
+
+ARQUIVOS (copiar para src/, mantendo a pasta menucompat):
+  BoardComputer.cpp, BoardComputer.h, BackupUnits.cpp, RadioWindow.cpp   (V130 + V131)
+  menucompat/MenuCompat.cpp, menucompat/MenuCompat.h                     (nova funcao MenuCompat_OpenKeyboard)
+Sem mudanca em Android.mk, settings ou localizacoes.
+IMPORTANTE: recompilar (ndk-build) para gerar os novos .so. A logica de texto/palavras-chave foi testada
+em separado, mas o codigo NAO foi compilado com o NDK nem rodado no jogo.

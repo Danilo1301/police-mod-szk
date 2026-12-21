@@ -1,0 +1,28 @@
+V173 - OPCOES EXPERIMENTAIS "SOM XP1 / XP2 / XP3" (menu Parceiros > Extras)
+============================================================================
+PROBLEMA: dirigindo do banco de passageiro (modo manual / parceiro motorista) o som do motor fica mudo a partir de ~60 km/h,
+depois "salta" para o maximo; so volta ao normal com toquinhos no acelerador; ao soltar ha atraso.
+O log enviado nao mostra o caminho de escrita direta dos pedais ("pedais escritos direto"), entao a rotina do jogo aplica os
+controles e o defeito esta no AUDIO do jogo, nao nos pedais.
+
+HIPOTESE: com a viatura em STATUS_PLAYER e um ped da IA no volante, o audio do jogo (CAEVehicleAudioEntity) alterna entre o som de
+"jogador dirigindo" (banco de motor do jogador, com travas de aceleracao) e o som padrao (dummy). A troca causa o mudo, o salto
+para o maximo e o atraso. Nao ha como confirmar sem testar em jogo, por isso sao 3 opcoes EXPERIMENTAIS (padrao OFF, salvas em
+settings.ini [partners] som_xp1 / som_xp2 / som_xp3). Valem quando eu estou numa viatura dirigida por parceiro (ou modo manual).
+
+- SOM XP1 (som padrao do carro): ignora o som de "eu dirigindo" e deixa so o som padrao do carro (m_bPlayerDriven = 0 todo frame).
+- SOM XP2 (som do jogador): o oposto: deixa so o som de quando eu dirijo, como se o som do carro do NPC nao contasse
+  (m_bPlayerDriven = 1 todo frame). XP1 e XP2 sao exclusivos: ligar um desliga o outro.
+- SOM XP3 (sem atraso do acelerador): zera as travas/temporizadores do audio (m_TimeBeforeAllowAccelerate, m_TimeBeforeAllowCruise,
+  estol silencioso, contador de estol) todo frame. Pode ser usada junto com XP1 ou XP2.
+Sugestao de teste: 1) so XP1; 2) so XP2; 3) XP1+XP3; 4) XP2+XP3. Diga qual ficou melhor.
+
+SOBRE "A OPCAO DO MOTOR DESLIGADA": "Motorista nao mexer no motor" OFF = comportamento padrao do mod (liga o motor quando o parceiro
+senta no volante). Ela nao e a causa do som; o que mexe no motor em modo manual e a V172 (liga o bit de motor enquanto acelero).
+
+ARQUIVOS: src/Partners.h (globais), src/ModData.cpp (salvar/carregar), src/PassengerTouch.cpp/.h (ApplyVehicleAudio),
+src/Partners.cpp (UpdateVehicleSoundXP + menu Extras), src/LanguageBuiltinPtBr.inc e localization/*.ini (t_som_xp1/2/3).
+LIMITES (LEIA)
+- NAO COMPILADO COM NDK e NAO TESTADO EM JOGO. Os .so do zip sao os ANTIGOS: rode ndk-build / build.ps1 e troque o .so na pasta mods.
+- So 64 bits (offsets do libGTASA_64_imodisa.h: CVehicle +0x198 = m_VehicleAudioEntity). Em 32 bits as opcoes existem mas nao fazem nada.
+- Se o jogo recalcula m_bPlayerDriven depois do nosso write no mesmo frame, o efeito pode ser parcial; me diga o que ouviu em cada opcao.

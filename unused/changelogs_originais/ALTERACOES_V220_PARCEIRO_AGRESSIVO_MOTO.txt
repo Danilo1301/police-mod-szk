@@ -1,0 +1,21 @@
+V220 - Parceiro agressivo + correcoes do evento da moto
+
+1) NOVO: Parceiros > Extras > "Parceiro agressivo" (Off / On, padrao OFF). Salvo em settings.ini [partners] parceiro_agressivo.
+   - ON: parceiro a pe e PARA SEGUIR atira para matar em quem atirar no jogador (ou em outro parceiro), em QUALQUER ocorrencia
+     (parada de transito, abordagem, fuga...), nao so na favela. Na troca de tiro da favela continua atirando nos hostis.
+   - So atira em quem atirou primeiro: nao corre atras de outros. Mirar suspeito parado / revistar NAO bloqueia mais a reacao
+     (esse era o motivo de ele ficar parado quando o suspeito parado comecava a atirar). Quem esta mirando/revistando so reage
+     a quem esta ATIRANDO (nunca a quem so esta armado e parado).
+   - Mandou esperar (parou de seguir) = para de atirar. Mandou seguir de novo = volta a atirar.
+   - OFF: comportamento antigo, nada muda.
+   - Partners.cpp: UpdatePartnerCombat / AimFootPartnersAt / OpenExtrasMenu; Partners.h; ModData.cpp. Texto: t_parceiro_agressivo (ja existia nos 4 idiomas).
+
+2) Evento aleatorio "2 caras numa moto" (RandomEventsSystem.cpp):
+   - Velocidade: motor ligado, AvoidCars, psycho e SET_CAR_MAX_SPEED = maximo do mod (CHASE_VEHICLE_MAX_SPEED, minimo 100), reaplicado a cada 4 s.
+   - Fuga minima de 1000 m: destino inicial a 1200 m, cada renovacao a 800 m+; a moto so pode parar/descer sozinha depois de 1000 m
+     (Vehicle::flags.fleeMinDistOverride, lido no AICriminal; escape de seguranca: apos 3 paradas seguidas pode descer, para nao travar).
+   - Passageiro (garupa): quando o piloto desce / e rendido / cai, o garupa tambem desce (para a moto, manda sair, confere e remove se precisar).
+     A moto vazia nao e mais empurrada com CAR_DRIVE_TO.
+   - "Mandar sair do veiculo" (Pullover) e saidas do AICriminal agora usam MakeAllOccupantsLeaveReliable: motorista E passageiro descem.
+
+Nao foi possivel compilar com o NDK aqui: compile com build.ps1. Checagem de sintaxe feita so nos arquivos editados. Se algo falhar, mande o policeModSZK.log.

@@ -1,0 +1,4 @@
+Coloque nesta pasta (no celular):
+
+mods/data/policeModSZK/assets/Gasoline/gasoline1.png
+mods/data/policeModSZK/assets/Gasoline/Icongasoline.png
