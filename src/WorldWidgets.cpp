@@ -6,9 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-#ifdef AML64
 #include "menucompat/MenuCompat.h"
-#endif
 
 static void PlaceWidget(IWidget* widget, const CVector& worldPos)
 {

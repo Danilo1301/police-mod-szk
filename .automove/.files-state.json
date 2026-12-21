@@ -644,8 +644,8 @@
                                                                             "Length":  151
                                                                         },
     "libs/armeabi-v7a/libPoliceModSZK.so":  {
-                                                "LastWriteTime":  639334890061093905,
-                                                "Length":  3281116
+                                                "LastWriteTime":  639334935572419632,
+                                                "Length":  3784892
                                             },
     "GAME_FOLDER/mods//data/policeModSZK/assets/audios/nomes/N06.wav":  {
                                                                             "LastWriteTime":  639263194900000000,
@@ -835,10 +835,6 @@
                                                                                  "LastWriteTime":  639246074681850000,
                                                                                  "Length":  212046
                                                                              },
-    "GAME_FOLDER/mods//data/policeModSZK/assets.zip":  {
-                                                           "LastWriteTime":  639334839444896692,
-                                                           "Length":  2590836
-                                                       },
     "GAME_FOLDER/mods//data/policeModSZK/data/police_vehicles/trunks/19160.ini":  {
                                                                                       "LastWriteTime":  639334810911826270,
                                                                                       "Length":  190
@@ -984,8 +980,8 @@
                                                                                "Length":  35218
                                                                            },
     "libs/arm64-v8a/libPoliceModSZK_64.so":  {
-                                                 "LastWriteTime":  639334890061764028,
-                                                 "Length":  5680640
+                                                 "LastWriteTime":  639334935607700888,
+                                                 "Length":  5681672
                                              },
     "GAME_FOLDER/mods//data/policeModSZK/assets/audios/officer/letters/STP_C.wav":  {
                                                                                         "LastWriteTime":  638068931800000000,

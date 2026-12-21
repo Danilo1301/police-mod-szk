@@ -1,0 +1,7 @@
+CompileFlags:
+  Add:
+    - --target=armv7a-linux-androideabi21
+    - -U_WIN32
+    - -U_WIN64
+    - -U__aarch64__
+    - -D__arm__

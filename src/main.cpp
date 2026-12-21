@@ -2,7 +2,7 @@
 #include <mod/config.h>
 #include <mod/logger.h>
 
-MYMODCFG(com.daniloszk.policemod, PoliceMod, 1.0.1, DaniloSZK)
+MYMODCFG(com.daniloszk.policemod, PoliceMod, MOD_VERSION, DaniloSZK / Twilight / SAPMMODS / Magalhaes)
 
 #include "pch.h"
 
@@ -14,15 +14,9 @@ MYMODCFG(com.daniloszk.policemod, PoliceMod, 1.0.1, DaniloSZK)
 #include "IMultiRemap.h"
 #include <mod/interface.h>
 
-#ifdef AML64
 #include "menucompat/MenuCompat.h"
-#endif
 
-#ifdef AML32
-cleo_ifs_t* cleo = NULL;
-#endif
-ISAUtils* sautils = NULL;
-IMenuSZK* menuSZK = NULL;
+IMenuSZK_v1* menuSZK = NULL;
 IMultiRemap* multiRemap = NULL;
 
 ModData* modData = new ModData("policeModSZK");
@@ -46,6 +40,7 @@ extern "C" void OnModPreLoad()
     RegisterInterface("ModPoliciaDualPatrol", static_cast<IModPoliciaDualPatrol*>(static_cast<ModPolicia*>(modPolicia)));
     // Gasolina para o VitalsSurvivalTW (nivel do tanque + esconder a barra do mod Policia). Interface separada = sem crash se faltar um dos mods
     RegisterInterface("ModPoliciaFuel", static_cast<IModPoliciaFuel*>(static_cast<ModPolicia*>(modPolicia)));
+
     fileLog->Log("Registered interface ModPolicia (DualPatrol giroflex sync)");
     fileLog->Log("Registered interface ModPoliciaDualPatrol (LightsFuncs)");
     fileLog->Log("Registered interface ModPoliciaFuel (VitalsSurvivalTW)");
@@ -59,18 +54,7 @@ extern "C" void OnModLoad()
 {
     fileLog->Log("OnModLoad");
 
-#ifdef AML32
-    loadInterface(&cleo, "CLEO", true);
-    if (!cleo) return;
-
-    loadInterface(&menuSZK, "MenuSZK");
-    if (!menuSZK) return;
-
-    loadInterface(&sautils, "SAUtils");
-    if (!sautils) return;
-#else
-    // 64 bits: sem CLEO/SAUtils. O MenuSZK 2.x e acessado por uma camada de
-    // compatibilidade que expoe a mesma API usada pelo codigo do 32 bits.
+    // 32 e 64 bits: o menuSZK_v2 e acessado pela camada de compatibilidade (src/menucompat/)
     fileLog->Log("MenuCompat_Init: begin");
     if (!MenuCompat_Init())
     {
@@ -78,7 +62,6 @@ extern "C" void OnModLoad()
         return;
     }
     fileLog->Log("MenuCompat_Init: ok");
-#endif
 
     // MultiRemap opcional — se nao estiver instalado, remap e ignorado
     loadInterface(&multiRemap, "MultiRemap");
@@ -92,6 +75,11 @@ extern "C" void OnModLoad()
     DoHooks();
 
     fileLog->Log("Initializing policeMod...");
+
+    if (menuSZK)
+    {
+        menuSZK->LogOnScreen(std::string("PoliceMod version: ") + modinfo->VersionString(), ScreenLogType::Special, VERY_LONG_TIME_MS);
+    }
 
     policeMod->OnModLoad();
 

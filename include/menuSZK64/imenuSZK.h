@@ -18,13 +18,7 @@ struct GameEntity
     int ref;
 };
 
-enum ScreenLogType
-{
-    Info,
-    Warning,
-    Error,
-    Special
-};
+#include "menuSZK/ScreenLogType.h"
 
 enum class KeyboardFlags : uint32_t
 {

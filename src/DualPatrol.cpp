@@ -357,23 +357,12 @@ static void SetHeliWorldTransform(Vehicle* vehicle, float x, float y, float z,
         ux = nux; uy = nuy; uz = nuz;
     }
 
-#ifdef AML64
     mat->right.x = rx;  mat->right.y = ry;  mat->right.z = rz;
     mat->up.x = fx;     mat->up.y = fy;     mat->up.z = fz;   // nariz
     mat->at.x = ux;     mat->at.y = uy;     mat->at.z = uz;   // cima
 
     // Atualiza posicao na matriz tambem (sem mexer em heading via opcode)
     mat->pos.x = x; mat->pos.y = y; mat->pos.z = z;
-#else
-    mat->m_right.x = rx;    mat->m_right.y = ry;    mat->m_right.z = rz;
-    mat->m_forward.x = fx;  mat->m_forward.y = fy;  mat->m_forward.z = fz;
-    mat->m_up.x = ux;       mat->m_up.y = uy;       mat->m_up.z = uz;
-
-    // Atualiza posicao na matriz tambem (sem mexer em heading via opcode)
-    mat->m_pos.x = x; mat->m_pos.y = y; mat->m_pos.z = z;
-    mat->pos.x = x;   mat->pos.y = y;   mat->pos.z = z;
-    mat->px = x;      mat->py = y;      mat->pz = z;
-#endif
 
     CSimpleTransform* place = SZK_GetPlacement(pVeh);
     if (place)

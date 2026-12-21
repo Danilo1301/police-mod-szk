@@ -11,7 +11,7 @@
 #include <dlfcn.h>
 #include <aml/mod/amlmod.h>
 
-extern IMenuSZK* menuSZK;
+extern IMenuSZK_v1* menuSZK;
 
 static int s_ped = 0;
 static void* s_pedPtr = nullptr; // CPed* do frentista (comparado no hook de render)

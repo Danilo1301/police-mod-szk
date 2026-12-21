@@ -5,36 +5,8 @@
 
 #include "pch.h"
 
-// ---------------------------------------------------------------------------
-// Execucao de opcodes: 32 bits usa o SAUtils (CLEO); 64 bits usa o chamador
-// nativo (mesmo do PoliceMod 64), pois nao existe CLEO/SAUtils.ScriptCommand.
-// As funcoes deste arquivo (LOAD_MODEL, etc.) continuam iguais nas duas builds.
-// ---------------------------------------------------------------------------
-#ifdef AML64
+// Opcodes pelo chamador nativo (32 e 64 bits), sem CLEO/SAUtils
 #include "OpcodeCaller_fixed.h"
-
-inline bool SZK_CommandByID0(uint16_t opcode)
-{
-    OpcodeCaller::Reset();
-    memcpy(OpcodeCaller::g_ScriptBuffer, &opcode, sizeof(opcode));
-    OpcodeCaller::g_nBufferPos = 2;
-    OpcodeCaller::ExecuteScriptBuf();
-    return OpcodeCaller::g_Script.m_bCondResult;
-}
-
-template <typename... Args>
-inline int SZK_ScriptCommand(const SCRIPT_COMMAND* cmd, Args... args)
-{
-    if constexpr (sizeof...(Args) == 0) { return SZK_CommandByID0(cmd->opCode) ? 1 : 0; }
-    else { return CommandByID(cmd->opCode, args...) ? 1 : 0; }
-}
-#else
-template <typename... Args>
-inline int SZK_ScriptCommand(const SCRIPT_COMMAND* cmd, Args... args)
-{
-    return sautils->ScriptCommand(cmd, args...);
-}
-#endif
 
 enum WAIT_FN_STATE {
     WAIT_FN_NONE,
@@ -106,103 +78,93 @@ public:
 
 // --------------------------------------------
 
-template <typename... Args>
-inline int CallScriptCommand(const SCRIPT_COMMAND* cmd, Args... args)
-{
-    return SZK_ScriptCommand(cmd, args...);
-}
-
-template <typename... Args>
-inline int CallScriptCommand_NoLog(const SCRIPT_COMMAND* cmd, Args... args)
-{
-    return SZK_ScriptCommand(cmd, args...);
-}
+#define DEFOPCODE_CF(opcode, name) static constexpr uint16_t name##_OPCODE = 0x##opcode
 
 //0247: load_model 110
-static DEFOPCODE(0247, LOAD_MODEL, i);
+DEFOPCODE_CF(0247, LOAD_MODEL);
 inline void LOAD_MODEL(int modelId)
 {
-    CallScriptCommand(&scm_LOAD_MODEL, modelId);
+    Command<LOAD_MODEL_OPCODE>(modelId);
 }
 
 //01F5: $PLAYER_ACTOR = get_player_actor $PLAYER_CHAR 
-static DEFOPCODE(01F5, GET_PLAYER_ACTOR, iv);
+DEFOPCODE_CF(01F5, GET_PLAYER_ACTOR);
 inline int GET_PLAYER_ACTOR(int player)
 {
     int playerActor = 0;
-    CallScriptCommand_NoLog(&scm_GET_PLAYER_ACTOR, 0, &playerActor);
+    Command<GET_PLAYER_ACTOR_OPCODE>(0, &playerActor);
     return playerActor;
 }
 
 //07AF: 6@ = player $PLAYER_CHAR group
-static DEFOPCODE(07AF, GET_PLAYER_GROUP, iv);
+DEFOPCODE_CF(07AF, GET_PLAYER_GROUP);
 inline int GET_PLAYER_GROUP(int player)
 {
     int group = 0;
-    SZK_ScriptCommand(&scm_GET_PLAYER_GROUP, player, &group);
+    Command<GET_PLAYER_GROUP_OPCODE>(player, &group);
     return group;
 }
 
 //0630: put_actor $PLAYER_ACTOR in_group 4@ as_leader
 // 092B: get_group_member
-static DEFOPCODE(092B, GET_GROUP_MEMBER, iiv);
+DEFOPCODE_CF(092B, GET_GROUP_MEMBER);
 inline int GET_GROUP_MEMBER(int group, int slot)
 {
     int member = -1;
-    SZK_ScriptCommand(&scm_GET_GROUP_MEMBER, group, slot, &member);
+    Command<GET_GROUP_MEMBER_OPCODE>(group, slot, &member);
     return member;
 }
 
-static DEFOPCODE(0630, PUT_ACTOR_IN_GROUP_AS_LEADER, ii);
+DEFOPCODE_CF(0630, PUT_ACTOR_IN_GROUP_AS_LEADER);
 inline void PUT_ACTOR_IN_GROUP_AS_LEADER(int group, int _char)
 {
-    SZK_ScriptCommand(&scm_PUT_ACTOR_IN_GROUP_AS_LEADER, group, _char);
+    Command<PUT_ACTOR_IN_GROUP_AS_LEADER_OPCODE>(group, _char);
 }
 
 //0631: put_actor 4@ in_group 6@
-static DEFOPCODE(0631, PUT_ACTOR_IN_GROUP, ii);
+DEFOPCODE_CF(0631, PUT_ACTOR_IN_GROUP);
 inline void PUT_ACTOR_IN_GROUP(int group, int _char)
 {
-    SZK_ScriptCommand(&scm_PUT_ACTOR_IN_GROUP, group, _char);
+    Command<PUT_ACTOR_IN_GROUP_OPCODE>(group, _char);
 }
 
 //06C9: remove_actor 3@ from_group
-static DEFOPCODE(06C9, REMOVE_ACTOR_FROM_GROUP, i);
+DEFOPCODE_CF(06C9, REMOVE_ACTOR_FROM_GROUP);
 inline void REMOVE_ACTOR_FROM_GROUP(int _char)
 {
-    SZK_ScriptCommand(&scm_REMOVE_ACTOR_FROM_GROUP, _char);
+    Command<REMOVE_ACTOR_FROM_GROUP_OPCODE>(_char);
 }
 
 //051A: is_actor_in_players_group
-static DEFOPCODE(051A, IS_CHAR_IN_PLAYERS_GROUP, i);
+DEFOPCODE_CF(051A, IS_CHAR_IN_PLAYERS_GROUP);
 inline bool IS_CHAR_IN_PLAYERS_GROUP(int _char)
 {
-    return CallScriptCommand(&scm_IS_CHAR_IN_PLAYERS_GROUP, _char);
+    return Command<IS_CHAR_IN_PLAYERS_GROUP_OPCODE>(_char);
 }
 
 
 //0457: player $PLAYER_CHAR aiming_at_actor 0@
-static DEFOPCODE(0457, PLAYER_AIMING_AT_ACTOR, ii);
+DEFOPCODE_CF(0457, PLAYER_AIMING_AT_ACTOR);
 inline bool PLAYER_AIMING_AT_ACTOR(int player, int _char)
 {
-    bool result = CallScriptCommand_NoLog(&scm_PLAYER_AIMING_AT_ACTOR, player, _char);
+    bool result = Command<PLAYER_AIMING_AT_ACTOR_OPCODE>(player, _char);
     return result;
 }
 
 //02C1: store_to 127@ 128@ 129@ car_path_coords_closest_to 124@ 125@ 126@
-static DEFOPCODE(02C1, GET_CLOSEST_CAR_NODE, fffvvv);
+DEFOPCODE_CF(02C1, GET_CLOSEST_CAR_NODE);
 inline CVector GET_CLOSEST_CAR_NODE(float x, float y, float z)
 {
     CVector result;
-    CallScriptCommand_NoLog(&scm_GET_CLOSEST_CAR_NODE, x, y, z, &result.x, &result.y, &result.z);
+    Command<GET_CLOSEST_CAR_NODE_OPCODE>(x, y, z, &result.x, &result.y, &result.z);
     return result;
 }
 
 // 0683: attach_car 216@ to_car 196@ with_offset 0.0 -4.6 0.65 rotation 15.0 0.0 0.0 
-static DEFOPCODE(0683, ATTACH_CAR_TO_CAR, iiffffff);
+DEFOPCODE_CF(0683, ATTACH_CAR_TO_CAR);
 inline void ATTACH_CAR_TO_CAR(int car, int toCar, float offsetX, float offsetY, float offsetZ, float rotX, float rotY, float rotZ)
 {
-    CallScriptCommand(&scm_ATTACH_CAR_TO_CAR, car, toCar, offsetX, offsetY, offsetZ, rotX, rotY, rotZ);
+    Command<ATTACH_CAR_TO_CAR_OPCODE>(car, toCar, offsetX, offsetY, offsetZ, rotX, rotY, rotZ);
 }
 
 // Garante que o modelo esta mesmo na memoria antes de criar ped/carro (clump NULL = crash no CCivilianPed)
@@ -210,299 +172,299 @@ inline bool SZK_EnsureModelReady(int modelId);
 inline bool CAR_DEFINED(int car);
 
 //00A5: 6@ = create_car #COPCARLA at 3@ 4@ 5@
-static DEFOPCODE(00A5, CREATE_CAR_AT, ifffv);
+DEFOPCODE_CF(00A5, CREATE_CAR_AT);
 inline int CREATE_CAR_AT(int modelId, float x, float y, float z)
 {
     if (!SZK_EnsureModelReady(modelId)) return -1;
     int car = 0;
-    CallScriptCommand(&scm_CREATE_CAR_AT, modelId, x, y, z, &car);
+    Command<CREATE_CAR_AT_OPCODE>(modelId, x, y, z, &car);
     return car;
 }
 
 //01C8: $P2 = create_actor_pedtype 23 model 280 in_car $POLICE_CAR passenger_seat 0 
-static DEFOPCODE(01C8, CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT, iiiiv);
+DEFOPCODE_CF(01C8, CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT);
 inline int CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT(int vehicle, PedType pedType, int modelId, int seatId)
 {
     if (!CAR_DEFINED(vehicle) || !SZK_EnsureModelReady(modelId)) return -1;
     int ped = 0;
-    CallScriptCommand(&scm_CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT, vehicle, (int)pedType, modelId, seatId, &ped);
+    Command<CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT_OPCODE>(vehicle, (int)pedType, modelId, seatId, &ped);
     return ped;
 }
 
 //02D4: car 3@ turn_off_engine 
-static DEFOPCODE(02D4, CAR_TURN_OFF_ENGINE, i);
+DEFOPCODE_CF(02D4, CAR_TURN_OFF_ENGINE);
 inline void CAR_TURN_OFF_ENGINE(int car)
 {
-    CallScriptCommand(&scm_CAR_TURN_OFF_ENGINE, car);
+    Command<CAR_TURN_OFF_ENGINE_OPCODE>(car);
 }
 
 //02C0: store_to 3@ 4@ 5@ ped_path_coords_closest_to 0@ 1@ 2@
-static DEFOPCODE(02C0, STORE_PED_PATH_COORDS_CLOSEST_TO, fffvvv);
+DEFOPCODE_CF(02C0, STORE_PED_PATH_COORDS_CLOSEST_TO);
 inline CVector STORE_PED_PATH_COORDS_CLOSEST_TO(float x, float y, float z)
 {
     CVector result = CVector(0, 0, 0);
-    CallScriptCommand(&scm_STORE_PED_PATH_COORDS_CLOSEST_TO, x, y, z, &result.x, &result.y, &result.z);
+    Command<STORE_PED_PATH_COORDS_CLOSEST_TO_OPCODE>(x, y, z, &result.x, &result.y, &result.z);
     return result;
 }
 
-static DEFOPCODE(0129, CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT, iiiv); //0129: 10@ = create_actor_pedtype 23 model #LAPD1 in_car 6@ driverseat
+DEFOPCODE_CF(0129, CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT); //0129: 10@ = create_actor_pedtype 23 model #LAPD1 in_car 6@ driverseat
 inline int CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT(int car, PedType pedType, int modelId)
 {
     if (!CAR_DEFINED(car) || !SZK_EnsureModelReady(modelId)) return -1;
     int _char = 0;
-    CallScriptCommand(&scm_CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT, car, (int)pedType, modelId, &_char);
+    Command<CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT_OPCODE>(car, (int)pedType, modelId, &_char);
     return _char;
 }
 
 //009B: destroy_actor 4@ 
-static DEFOPCODE(009B, DESTROY_ACTOR, i);
+DEFOPCODE_CF(009B, DESTROY_ACTOR);
 inline void DESTROY_ACTOR(int actor)
 {
-    CallScriptCommand(&scm_DESTROY_ACTOR, actor);
+    Command<DESTROY_ACTOR_OPCODE>(actor);
 }
 
 //00A6: destroy_car 7@
-static DEFOPCODE(00A6, DESTROY_CAR, i);
+DEFOPCODE_CF(00A6, DESTROY_CAR);
 inline void DESTROY_CAR(int car)
 {
-    SZK_ScriptCommand(&scm_DESTROY_CAR, car);
+    Command<DESTROY_CAR_OPCODE>(car);
 }
 
 //0186: $60 = create_marker_above_car $59 
-static DEFOPCODE(0186, ADD_BLIP_FOR_CAR, iv);
+DEFOPCODE_CF(0186, ADD_BLIP_FOR_CAR);
 inline int ADD_BLIP_FOR_CAR(int car)
 {
     int blip = 0;
-    CallScriptCommand(&scm_ADD_BLIP_FOR_CAR, car, &blip);
+    Command<ADD_BLIP_FOR_CAR_OPCODE>(car, &blip);
     return blip;
 }
 
 //0165: set_marker 9@ color_to 2
-static DEFOPCODE(0165, SET_MARKER_COLOR_TO, ii);
+DEFOPCODE_CF(0165, SET_MARKER_COLOR_TO);
 inline void SET_MARKER_COLOR_TO(int blip, int color)
 {
-    SZK_ScriptCommand(&scm_SET_MARKER_COLOR_TO, blip, color);
+    Command<SET_MARKER_COLOR_TO_OPCODE>(blip, color);
 }
 
 // 044B: actor %1d male
-static DEFOPCODE(044B, ACTOR_MALE, i);
+DEFOPCODE_CF(044B, ACTOR_MALE);
 inline bool ACTOR_MALE(int actor)
 {
-    return CallScriptCommand_NoLog(&scm_ACTOR_MALE, actor);
+    return Command<ACTOR_MALE_OPCODE>(actor);
 }
 
 // 044C: actor %1d driving
-static DEFOPCODE(044C, ACTOR_DRIVING, i);
+DEFOPCODE_CF(044C, ACTOR_DRIVING);
 inline bool ACTOR_DRIVING(int actor)
 {
-    return CallScriptCommand_NoLog(&scm_ACTOR_DRIVING, actor);
+    return Command<ACTOR_DRIVING_OPCODE>(actor);
 }
 
 //01B2: give_actor 3@ weapon 22 ammo 10000
-static DEFOPCODE(01B2, GIVE_ACTOR_WEAPON, iii);
+DEFOPCODE_CF(01B2, GIVE_ACTOR_WEAPON);
 inline bool ACTOR_DEFINED(int actor);
 inline void GIVE_ACTOR_WEAPON(int _char, int weaponType, int ammo)
 {
     // V196: ped invalido (-1 / removido) chegava aqui e o CPed::GiveWeapon quebrava com this = NULL (crash ao chamar o IML)
     if (_char <= 0 || !ACTOR_DEFINED(_char)) return;
-    CallScriptCommand(&scm_GIVE_ACTOR_WEAPON, _char, weaponType, ammo);
+    Command<GIVE_ACTOR_WEAPON_OPCODE>(_char, weaponType, ammo);
 }
 
 // 01B9: set_actor armed_weapon_to
-static DEFOPCODE(01B9, SET_CURRENT_ACTOR_WEAPON, ii);
+DEFOPCODE_CF(01B9, SET_CURRENT_ACTOR_WEAPON);
 inline void SET_CURRENT_ACTOR_WEAPON(int _char, int weaponType)
 {
     if (_char <= 0 || !ACTOR_DEFINED(_char)) return;   // V196
-    CallScriptCommand(&scm_SET_CURRENT_ACTOR_WEAPON, _char, weaponType);
+    Command<SET_CURRENT_ACTOR_WEAPON_OPCODE>(_char, weaponType);
 }
 
 // 02E3: car %1d speed
-static DEFOPCODE(02E3, CAR_SPEED, iv);
+DEFOPCODE_CF(02E3, CAR_SPEED);
 inline float CAR_SPEED(int vehicle)
 {
     float speed = 0.0f;
-    CallScriptCommand_NoLog(&scm_CAR_SPEED, vehicle, &speed);
+    Command<CAR_SPEED_OPCODE>(vehicle, &speed);
     return speed;
 }
 
 // 0227: 5@ = car 23@ health 
-static DEFOPCODE(0227, GET_CAR_HEALTH, iv);
+DEFOPCODE_CF(0227, GET_CAR_HEALTH);
 inline int GET_CAR_HEALTH(int vehicle)
 {
     int result = 0;
-    CallScriptCommand_NoLog(&scm_GET_CAR_HEALTH, vehicle, &result);
+    Command<GET_CAR_HEALTH_OPCODE>(vehicle, &result);
     return result;
 }
 
 // 0224: set_car $2868 health_to 1000 
-static DEFOPCODE(0224, SET_CAR_HEALTH, ii);
+DEFOPCODE_CF(0224, SET_CAR_HEALTH);
 inline void SET_CAR_HEALTH(int vehicle, int health)
 {
-    CallScriptCommand(&scm_SET_CAR_HEALTH, vehicle, health);
+    Command<SET_CAR_HEALTH_OPCODE>(vehicle, health);
 }
 
 // 020B: explode_car
-static DEFOPCODE(020B, EXPLODE_CAR, i);
+DEFOPCODE_CF(020B, EXPLODE_CAR);
 inline void EXPLODE_CAR(int vehicle)
 {
-    CallScriptCommand(&scm_EXPLODE_CAR, vehicle);
+    Command<EXPLODE_CAR_OPCODE>(vehicle);
 }
 
 
 // 01BD: put_car_at %1d x %2f y %3f z %4f
-static DEFOPCODE(01BD, PUT_CAR_AT, ifff);
+DEFOPCODE_CF(01BD, PUT_CAR_AT);
 inline void PUT_CAR_AT(int vehicle, float x, float y, float z)
 {
-    CallScriptCommand(&scm_PUT_CAR_AT, vehicle, x, y, z);
+    Command<PUT_CAR_AT_OPCODE>(vehicle, x, y, z);
 }
 
 // 0174: get_car_z_angle
-static DEFOPCODE(0174, GET_CAR_Z_ANGLE, iv);
+DEFOPCODE_CF(0174, GET_CAR_Z_ANGLE);
 inline float GET_CAR_Z_ANGLE(int vehicle)
 {
     float result;
-    CallScriptCommand(&scm_GET_CAR_Z_ANGLE, vehicle, &result);
+    Command<GET_CAR_Z_ANGLE_OPCODE>(vehicle, &result);
     return result;
 }
 
 // 0175: set_car_z_angle %1d to %2f
-static DEFOPCODE(0175, SET_CAR_Z_ANGLE, if);
+DEFOPCODE_CF(0175, SET_CAR_Z_ANGLE);
 inline void SET_CAR_Z_ANGLE(int vehicle, float heading)
 {
-    CallScriptCommand(&scm_SET_CAR_Z_ANGLE, vehicle, heading);
+    Command<SET_CAR_Z_ANGLE_OPCODE>(vehicle, heading);
 }
 
 // 0173
-static DEFOPCODE(0173, SET_CHAR_HEADING, if);
+DEFOPCODE_CF(0173, SET_CHAR_HEADING);
 inline void SET_CHAR_HEADING(int handle, float heading)
 {
-    CallScriptCommand(&scm_SET_CHAR_HEADING, handle, heading);
+    Command<SET_CHAR_HEADING_OPCODE>(handle, heading);
 }
 
 // 0172
-static DEFOPCODE(0172, GET_CHAR_HEADING, iv);
+DEFOPCODE_CF(0172, GET_CHAR_HEADING);
 inline float GET_CHAR_HEADING(int handle)
 {
     float result;
-    CallScriptCommand(&scm_GET_CHAR_HEADING, handle, &result);
+    Command<GET_CHAR_HEADING_OPCODE>(handle, &result);
     return result;
 }
 
 // 017A: set_car_immunities %1d BP %2d FP %3d EP %4d CP %5d MP %6d
-static DEFOPCODE(017A, SET_CAR_IMMUNITIES, iiiiii);
+DEFOPCODE_CF(017A, SET_CAR_IMMUNITIES);
 inline void SET_CAR_IMMUNITIES(int vehicle, bool BP, bool FP, bool EP, bool CP, bool MP)
 {
-    CallScriptCommand(&scm_SET_CAR_IMMUNITIES, vehicle, BP ? 1 : 0, FP ? 1 : 0, EP ? 1 : 0, CP ? 1 : 0, MP ? 1 : 0);
+    Command<SET_CAR_IMMUNITIES_OPCODE>(vehicle, BP ? 1 : 0, FP ? 1 : 0, EP ? 1 : 0, CP ? 1 : 0, MP ? 1 : 0);
 }
 
 // 03AC: load_requested_models
-static DEFOPCODE(03AC, LOAD_REQUESTED_MODELS, );
+DEFOPCODE_CF(03AC, LOAD_REQUESTED_MODELS);
 inline void LOAD_REQUESTED_MODELS()
 {
-    CallScriptCommand(&scm_LOAD_REQUESTED_MODELS);
+    Command<LOAD_REQUESTED_MODELS_OPCODE>();
 }
 
 // 038B: load_requested_anims
-static DEFOPCODE(038B, LOAD_REQUESTED_ANIMS, );
+DEFOPCODE_CF(038B, LOAD_REQUESTED_ANIMS);
 inline void LOAD_REQUESTED_ANIMS()
 {
-    CallScriptCommand(&scm_LOAD_REQUESTED_ANIMS);
+    Command<LOAD_REQUESTED_ANIMS_OPCODE>();
 }
 
 // 0247: request_model %1d
-static DEFOPCODE(0247, REQUEST_MODEL, i);
+DEFOPCODE_CF(0247, REQUEST_MODEL);
 inline void REQUEST_MODEL(int modelId)
 {
-    CallScriptCommand(&scm_REQUEST_MODEL, modelId);
+    Command<REQUEST_MODEL_OPCODE>(modelId);
 }
 
 // 0249: release_model %1d
-static DEFOPCODE(0249, RELEASE_MODEL, i);
+DEFOPCODE_CF(0249, RELEASE_MODEL);
 inline void RELEASE_MODEL(int modelId)
 {
-    CallScriptCommand(&scm_RELEASE_MODEL, modelId);
+    Command<RELEASE_MODEL_OPCODE>(modelId);
 }
 
 //09C7: change_player 0 model_to 280
-static DEFOPCODE(09C7, CHANGE_PLAYER_MODEL_TO, ii);
+DEFOPCODE_CF(09C7, CHANGE_PLAYER_MODEL_TO);
 inline void CHANGE_PLAYER_MODEL_TO(int player, int modelId)
 {
-    CallScriptCommand(&scm_CHANGE_PLAYER_MODEL_TO, player, modelId);
+    Command<CHANGE_PLAYER_MODEL_TO_OPCODE>(player, modelId);
 }
 
 //04EE: animation "GANGS" loaded 
-static DEFOPCODE(04EE, HAS_ANIMATION_LOADED, s);
+DEFOPCODE_CF(04EE, HAS_ANIMATION_LOADED);
 inline bool HAS_ANIMATION_LOADED(const char* animationFile)
 {
-    bool result = CallScriptCommand_NoLog(&scm_HAS_ANIMATION_LOADED, animationFile);
+    bool result = Command<HAS_ANIMATION_LOADED_OPCODE>(animationFile);
     return result;
 }
 
 //03A3
-static DEFOPCODE(03A3, IS_CHAR_MALE, i);
+DEFOPCODE_CF(03A3, IS_CHAR_MALE);
 inline bool IS_CHAR_MALE(int handle)
 {
-    bool result = CallScriptCommand_NoLog(&scm_IS_CHAR_MALE, handle);
+    bool result = Command<IS_CHAR_MALE_OPCODE>(handle);
     return result;
 }
 
 //04D7
-static DEFOPCODE(04D7, FREEZE_CHAR_POSITION, ib);
+DEFOPCODE_CF(04D7, FREEZE_CHAR_POSITION);
 inline void FREEZE_CHAR_POSITION(int handle, bool state)
 {
-    CallScriptCommand(&scm_FREEZE_CHAR_POSITION, handle, state);
+    Command<FREEZE_CHAR_POSITION_OPCODE>(handle, state);
 }
 
 // 02AC: set_car_proofs %1d BP %2d FP %3d EP %4d CP %5d MP %6d
 // (opcode correto do GTA SA — o 017A de SET_CAR_IMMUNITIES acima NAO existe no SA e nao faz nada)
-static DEFOPCODE(02AC, SET_CAR_PROOFS, iiiiii);
+DEFOPCODE_CF(02AC, SET_CAR_PROOFS);
 inline void SET_CAR_PROOFS(int vehicle, bool BP, bool FP, bool EP, bool CP, bool MP)
 {
-    CallScriptCommand(&scm_SET_CAR_PROOFS, vehicle, BP ? 1 : 0, FP ? 1 : 0, EP ? 1 : 0, CP ? 1 : 0, MP ? 1 : 0);
+    Command<SET_CAR_PROOFS_OPCODE>(vehicle, BP ? 1 : 0, FP ? 1 : 0, EP ? 1 : 0, CP ? 1 : 0, MP ? 1 : 0);
 }
 
 // 02AB: set_char_proofs (antes estava 02A9, que nao e o opcode de proofs)
-static DEFOPCODE(02AB, SET_CHAR_PROOFS, iiiiii);
+DEFOPCODE_CF(02AB, SET_CHAR_PROOFS);
 inline void SET_CHAR_PROOFS(int _char, bool bullet, bool fire, bool explosion, bool collision, bool melee)
 {
-    CallScriptCommand(&scm_SET_CHAR_PROOFS, _char, bullet ? 1 : 0, fire ? 1 : 0, explosion ? 1 : 0, collision ? 1 : 0, melee ? 1 : 0);
+    Command<SET_CHAR_PROOFS_OPCODE>(_char, bullet ? 1 : 0, fire ? 1 : 0, explosion ? 1 : 0, collision ? 1 : 0, melee ? 1 : 0);
 }
 
 //0519: set_car %1d% frozen %2b%
-static DEFOPCODE(0519, FREEZE_CAR_POSITION, ib);
+DEFOPCODE_CF(0519, FREEZE_CAR_POSITION);
 inline void FREEZE_CAR_POSITION(int car, bool state)
 {
-    CallScriptCommand(&scm_FREEZE_CAR_POSITION, car, state);
+    Command<FREEZE_CAR_POSITION_OPCODE>(car, state);
 }
 
 //00A1
-static DEFOPCODE(00A1, SET_CHAR_COORDINATES, ifff);
+DEFOPCODE_CF(00A1, SET_CHAR_COORDINATES);
 inline void SET_CHAR_COORDINATES(int handle, float x, float y, float z)
 {
-    CallScriptCommand(&scm_SET_CHAR_COORDINATES, handle, x, y, z);
+    Command<SET_CHAR_COORDINATES_OPCODE>(handle, x, y, z);
 }
 
 //02CE: get_ground_z_for_3d_coord %1d% %2d% %3d% store_to %4d%
-static DEFOPCODE(02CE, GET_GROUND_Z_FOR_3D_COORD, fffv);
+DEFOPCODE_CF(02CE, GET_GROUND_Z_FOR_3D_COORD);
 inline float GET_GROUND_Z_FOR_3D_COORD(float x, float y, float z)
 {
     float result = 0.0f;
-    CallScriptCommand(&scm_GET_GROUND_Z_FOR_3D_COORD, x, y, z, &result);
+    Command<GET_GROUND_Z_FOR_3D_COORD_OPCODE>(x, y, z, &result);
     return result;
 }
 
 //04ED: load_animation "GANGS"
-static DEFOPCODE(04ED, LOAD_ANIMATION, s);
+DEFOPCODE_CF(04ED, LOAD_ANIMATION);
 inline void LOAD_ANIMATION(const char* animationFile)
 {
-    CallScriptCommand(&scm_LOAD_ANIMATION, animationFile);
+    Command<LOAD_ANIMATION_OPCODE>(animationFile);
 }
 
 //0256: player $PLAYER_CHAR defined 
-static DEFOPCODE(0256, PLAYER_DEFINED, i);
+DEFOPCODE_CF(0256, PLAYER_DEFINED);
 inline bool PLAYER_DEFINED(int player)
 {
-    bool result = CallScriptCommand_NoLog(&scm_PLAYER_DEFINED, 0);
+    bool result = Command<PLAYER_DEFINED_OPCODE>(0);
     return result;
 }
 
@@ -524,28 +486,28 @@ inline bool SZK_HandleInPool(int handle, void** ppPool)
     return index >= 0 && index < size;
 }
 
-static DEFOPCODE(056E, CAR_DEFINED, i); //056E: car 3@ defined
+DEFOPCODE_CF(056E, CAR_DEFINED); //056E: car 3@ defined
 inline bool CAR_DEFINED(int car)
 {
     if (!SZK_HandleInPool(car, g_ppVehiclePool)) return false;
-    bool result = SZK_ScriptCommand(&scm_CAR_DEFINED, car);
+    bool result = Command<CAR_DEFINED_OPCODE>(car);
     return result;
 }
 
-static DEFOPCODE(056D, ACTOR_DEFINED, i); //056D:   actor 0@ defined 
+DEFOPCODE_CF(056D, ACTOR_DEFINED); //056D:   actor 0@ defined 
 inline bool ACTOR_DEFINED(int actor)
 {
     bool result = false;
     if (!SZK_HandleInPool(actor, g_ppPedPool)) return false;   // V224
-    result = SZK_ScriptCommand(&scm_ACTOR_DEFINED, actor);
+    result = Command<ACTOR_DEFINED_OPCODE>(actor);
     return result;
 }
 
 // 0248: model %1d available
-static DEFOPCODE(0248, HAS_MODEL_LOADED, i);
+DEFOPCODE_CF(0248, HAS_MODEL_LOADED);
 inline bool HAS_MODEL_LOADED(int modelId)
 {
-    return CallScriptCommand_NoLog(&scm_HAS_MODEL_LOADED, modelId);
+    return Command<HAS_MODEL_LOADED_OPCODE>(modelId);
 }
 
 inline bool SZK_EnsureModelReady(int modelId)
@@ -560,60 +522,60 @@ inline bool SZK_EnsureModelReady(int modelId)
 }
 
 // 02F6: actor %1d in_zone %2s
-static DEFOPCODE(02F6, ACTOR_IN_ZONE, is);
+DEFOPCODE_CF(02F6, ACTOR_IN_ZONE);
 inline bool ACTOR_IN_ZONE(int actor, const char* zoneName)
 {
-    return CallScriptCommand_NoLog(&scm_ACTOR_IN_ZONE, actor, zoneName);
+    return Command<ACTOR_IN_ZONE_OPCODE>(actor, zoneName);
 }
 
 // 0107: player %1d money += %2d
-static DEFOPCODE(0107, ADD_PLAYER_MONEY, ii);
+DEFOPCODE_CF(0107, ADD_PLAYER_MONEY);
 inline void ADD_PLAYER_MONEY(int player, int amount)
 {
-    CallScriptCommand(&scm_ADD_PLAYER_MONEY, player, amount);
+    Command<ADD_PLAYER_MONEY_OPCODE>(player, amount);
 }
 
 // 0109: player %1d money = %2d
-static DEFOPCODE(0109, SET_PLAYER_MONEY, ii);
+DEFOPCODE_CF(0109, SET_PLAYER_MONEY);
 inline void SET_PLAYER_MONEY(int player, int amount)
 {
-    CallScriptCommand(&scm_SET_PLAYER_MONEY, player, amount);
+    Command<SET_PLAYER_MONEY_OPCODE>(player, amount);
 }
 
 // 0108: player %1d money
-static DEFOPCODE(0108, GET_PLAYER_MONEY, iI);
+DEFOPCODE_CF(0108, GET_PLAYER_MONEY);
 inline int GET_PLAYER_MONEY(int player)
 {
     int money = 0;
-    CallScriptCommand(&scm_GET_PLAYER_MONEY, player, &money);
+    Command<GET_PLAYER_MONEY_OPCODE>(player, &money);
     return money;
 }
 
 // 01C2: remove_references_to_actor %1d
-static DEFOPCODE(01C2, REMOVE_REFERENCES_TO_ACTOR, i);
+DEFOPCODE_CF(01C2, REMOVE_REFERENCES_TO_ACTOR);
 inline void REMOVE_REFERENCES_TO_ACTOR(int actor)
 {
-    CallScriptCommand(&scm_REMOVE_REFERENCES_TO_ACTOR, actor);
+    Command<REMOVE_REFERENCES_TO_ACTOR_OPCODE>(actor);
 }
 
 // 01C3: remove_references_to_car %1d
-static DEFOPCODE(01C3, REMOVE_REFERENCES_TO_CAR, i);
+DEFOPCODE_CF(01C3, REMOVE_REFERENCES_TO_CAR);
 inline void REMOVE_REFERENCES_TO_CAR(int vehicle)
 {
-    CallScriptCommand(&scm_REMOVE_REFERENCES_TO_CAR, vehicle);
+    Command<REMOVE_REFERENCES_TO_CAR_OPCODE>(vehicle);
 }
 
-static DEFOPCODE(01EA, CAR_MAX_PASSENGERS, iv); //01EA: 68@ = car 67@ max_passengers 
+DEFOPCODE_CF(01EA, CAR_MAX_PASSENGERS); //01EA: 68@ = car 67@ max_passengers 
 inline int CAR_MAX_PASSENGERS(int car)
 {
     int maxPassengers = 0;
     if (car <= 0 || !CAR_DEFINED(car)) return 0;   // handle morto/invalido: nao chama o opcode
-    CallScriptCommand_NoLog(&scm_CAR_MAX_PASSENGERS, car, &maxPassengers);
+    Command<CAR_MAX_PASSENGERS_OPCODE>(car, &maxPassengers);
     return maxPassengers;
 }
 
 //0432: 19@ = get_actor_handle_from_car $47 passenger_seat 0 
-static DEFOPCODE(0432, GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT, iiv);
+DEFOPCODE_CF(0432, GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT);
 // ---------------------------------------------------------------------------------------------------------------------
 // VERIFICACAO DO 0432 (crash ProcessCommands1000To1099 / opcode 0x432 ao parceiro entrar/fechar a porta).
 // O jogo le m_apPassengers[banco] da viatura e converte o ponteiro em handle (CPools::GetPedRef). Se o ponteiro daquele banco
@@ -672,222 +634,222 @@ inline int GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT(int car, int seatId)
     }
 #endif
 
-    CallScriptCommand_NoLog(&scm_GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT, car, seatId, &_char);
+    Command<GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT_OPCODE>(car, seatId, &_char);
     return _char;
 }
 
 //0665: get_actor 0@ model_to 7@
-static DEFOPCODE(0665, GET_ACTOR_MODEL, iv);
+DEFOPCODE_CF(0665, GET_ACTOR_MODEL);
 inline int GET_ACTOR_MODEL(int _char)
 {
     int modelId = 0;
-    CallScriptCommand_NoLog(&scm_GET_ACTOR_MODEL, _char, &modelId);
+    Command<GET_ACTOR_MODEL_OPCODE>(_char, &modelId);
     return modelId;
 }
 
 //0441: 7@ = car $47 model 
-static DEFOPCODE(0441, GET_CAR_MODEL, iv);
+DEFOPCODE_CF(0441, GET_CAR_MODEL);
 inline int GET_CAR_MODEL(int car)
 {
     int modelId = 0;
-    SZK_ScriptCommand(&scm_GET_CAR_MODEL, car, &modelId);
+    Command<GET_CAR_MODEL_OPCODE>(car, &modelId);
     return modelId;
 }
 
 //09C9: disembark_actor $132 from_car 44@ and_freeze_actor_position 
-static DEFOPCODE(09C9, REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION, ii);
+DEFOPCODE_CF(09C9, REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION);
 inline void REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION(int actor, int car)
 {
-    CallScriptCommand(&scm_REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION, actor, car);
+    Command<REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION_OPCODE>(actor, car);
 }
 
 //0431: car $47 passenger_seat_free 0
-static DEFOPCODE(0431, CAR_PASSENGER_SEAT_FREE, ii);
+DEFOPCODE_CF(0431, CAR_PASSENGER_SEAT_FREE);
 inline bool CAR_PASSENGER_SEAT_FREE(int car, int seatId)
 {
     bool result = false;
     // Verificacao: carro precisa existir e o banco estar na faixa 0..7 (o array de passageiros do jogo tem 8 posicoes).
     // Invalido => devolve false ("nao esta livre"), que e o lado seguro para quem usa (ninguem tenta sentar).
     if (car <= 0 || seatId < 0 || seatId >= 8 || !CAR_DEFINED(car)) return false;
-    result = CallScriptCommand_NoLog(&scm_CAR_PASSENGER_SEAT_FREE, car, seatId);
+    result = Command<CAR_PASSENGER_SEAT_FREE_OPCODE>(car, seatId);
     return result;
 }
 
-static DEFOPCODE(00A7, CAR_DRIVE_TO, ifff); //00A7: car 7@ drive_to 0@ 1@ 2@
+DEFOPCODE_CF(00A7, CAR_DRIVE_TO); //00A7: car 7@ drive_to 0@ 1@ 2@
 inline void CAR_DRIVE_TO(int car, float x, float y, float z)
 {
-    CallScriptCommand(&scm_CAR_DRIVE_TO, car, x, y, z);
+    Command<CAR_DRIVE_TO_OPCODE>(car, x, y, z);
 }
 
 // 01C4: remove_references_to_object %1d
-static DEFOPCODE(01C4, REMOVE_REFERENCES_TO_OBJECT, i);
+DEFOPCODE_CF(01C4, REMOVE_REFERENCES_TO_OBJECT);
 inline void REMOVE_REFERENCES_TO_OBJECT(int obj)
 {
-    CallScriptCommand(&scm_REMOVE_REFERENCES_TO_OBJECT, obj);
+    Command<REMOVE_REFERENCES_TO_OBJECT_OPCODE>(obj);
 }
 
 // 01C7: remove_references_to_car %1d
-static DEFOPCODE(01C7, REMOVE_REFERENCES_TO_HELI, i);
+DEFOPCODE_CF(01C7, REMOVE_REFERENCES_TO_HELI);
 inline void REMOVE_REFERENCES_TO_HELI(int heli)
 {
-    CallScriptCommand(&scm_REMOVE_REFERENCES_TO_HELI, heli);
+    Command<REMOVE_REFERENCES_TO_HELI_OPCODE>(heli);
 }
 
 // 01C8: remove_references_to_pickup %1d
-static DEFOPCODE(01C8, REMOVE_REFERENCES_TO_PICKUP, i);
+DEFOPCODE_CF(01C8, REMOVE_REFERENCES_TO_PICKUP);
 inline void REMOVE_REFERENCES_TO_PICKUP(int pickup)
 {
-    CallScriptCommand(&scm_REMOVE_REFERENCES_TO_PICKUP, pickup);
+    Command<REMOVE_REFERENCES_TO_PICKUP_OPCODE>(pickup);
 }
 
 //04C4: store_coords_to 4@ 5@ 6@ from_actor $PLAYER_ACTOR with_offset 1.0 2.0 0.0 
-static DEFOPCODE(04C4, STORE_COORDS_FROM_ACTOR_WITH_OFFSET, ifffvvv);
+DEFOPCODE_CF(04C4, STORE_COORDS_FROM_ACTOR_WITH_OFFSET);
 inline void STORE_COORDS_FROM_ACTOR_WITH_OFFSET(int _char, float offsetX, float offsetY, float offsetZ, float* x, float* y, float* z)
 {
-    CallScriptCommand(&scm_STORE_COORDS_FROM_ACTOR_WITH_OFFSET, _char, offsetX, offsetY, offsetZ, x, y, z);
+    Command<STORE_COORDS_FROM_ACTOR_WITH_OFFSET_OPCODE>(_char, offsetX, offsetY, offsetZ, x, y, z);
 }
 
 //00DF: actor $PLAYER_ACTOR driving 
-static DEFOPCODE(00DF, IS_CHAR_IN_ANY_CAR, i);
+DEFOPCODE_CF(00DF, IS_CHAR_IN_ANY_CAR);
 inline bool IS_CHAR_IN_ANY_CAR(int _char)
 {
-    bool result = CallScriptCommand_NoLog(&scm_IS_CHAR_IN_ANY_CAR, _char);
+    bool result = Command<IS_CHAR_IN_ANY_CAR_OPCODE>(_char);
     return result;
 }
 
 // V159: 09DE: is_char_getting_in_to_a_car (personagem esta abrindo a porta / entrando em um veiculo)
-static DEFOPCODE(09DE, IS_CHAR_GETTING_IN_TO_A_CAR, i);
+DEFOPCODE_CF(09DE, IS_CHAR_GETTING_IN_TO_A_CAR);
 inline bool IS_CHAR_GETTING_IN_TO_A_CAR(int _char)
 {
-    bool result = CallScriptCommand_NoLog(&scm_IS_CHAR_GETTING_IN_TO_A_CAR, _char);
+    bool result = Command<IS_CHAR_GETTING_IN_TO_A_CAR_OPCODE>(_char);
     return result;
 }
 
 //0811: $47 = actor $PLAYER_ACTOR used_car 
-static DEFOPCODE(0811, ACTOR_USED_CAR, iv);
+DEFOPCODE_CF(0811, ACTOR_USED_CAR);
 inline int ACTOR_USED_CAR(int _char)
 {
     int car = 0;
-    CallScriptCommand_NoLog(&scm_ACTOR_USED_CAR, _char, &car);
+    Command<ACTOR_USED_CAR_OPCODE>(_char, &car);
     return car;
 }
 
 //0407: store_coords_to 128@ 138@ 148@ from_car 551@ with_offset -0.337 1.566 0.657 
-static DEFOPCODE(0407, STORE_COORDS_FROM_CAR_WITH_OFFSET, ifffvvv);
+DEFOPCODE_CF(0407, STORE_COORDS_FROM_CAR_WITH_OFFSET);
 inline void STORE_COORDS_FROM_CAR_WITH_OFFSET(int car, float offsetX, float offsetY, float offsetZ, float* x, float* y, float* z)
 {
-    CallScriptCommand(&scm_STORE_COORDS_FROM_CAR_WITH_OFFSET, car, offsetX, offsetY, offsetZ, x, y, z);
+    Command<STORE_COORDS_FROM_CAR_WITH_OFFSET_OPCODE>(car, offsetX, offsetY, offsetZ, x, y, z);
 }
 
 //0812: AS_actor 0@ perform_animation "handsup" IFP "PED" framedelta 4.0 loopA 0 lockX 0 lockY 0 lockF 1 time -1
-static DEFOPCODE(0812, PERFORM_ANIMATION_AS_ACTOR, issfbbbbi);
+DEFOPCODE_CF(0812, PERFORM_ANIMATION_AS_ACTOR);
 inline void PERFORM_ANIMATION_AS_ACTOR(int _char, const char* animationName, const char* animationFile, float frameDelta, bool loop, bool lockX, bool lockY, bool lockF, int time)
 {
-    CallScriptCommand(&scm_PERFORM_ANIMATION_AS_ACTOR, _char, animationName, animationFile, frameDelta, loop, lockX, lockY, lockF, time);
+    Command<PERFORM_ANIMATION_AS_ACTOR_OPCODE>(_char, animationName, animationFile, frameDelta, loop, lockX, lockY, lockF, time);
 }
 
 //0464: put_actor $PED into_turret_on_car $CAR at_car_offset 0.0 0.0 0.0 position 0 shooting_angle_limit 0.0 with_weapon 0
-static DEFOPCODE(0464, PUT_ACTOR_INTO_TURRET_ON_CAR, iifffifi);
+DEFOPCODE_CF(0464, PUT_ACTOR_INTO_TURRET_ON_CAR);
 inline void PUT_ACTOR_INTO_TURRET_ON_CAR(int _char, int vehicle, float offsetX, float offsetY, float offsetZ, int position, float angleLimit, int weaponType)
 {
-    SZK_ScriptCommand(&scm_PUT_ACTOR_INTO_TURRET_ON_CAR, _char, vehicle, offsetX, offsetY, offsetZ, position, angleLimit, weaponType);
+    Command<PUT_ACTOR_INTO_TURRET_ON_CAR_OPCODE>(_char, vehicle, offsetX, offsetY, offsetZ, position, angleLimit, weaponType);
 }
 
 //0465: remove_actor $PED from_turret_mode
-static DEFOPCODE(0465, REMOVE_ACTOR_FROM_TURRET_MODE, i);
+DEFOPCODE_CF(0465, REMOVE_ACTOR_FROM_TURRET_MODE);
 inline void REMOVE_ACTOR_FROM_TURRET_MODE(int _char)
 {
-    SZK_ScriptCommand(&scm_REMOVE_ACTOR_FROM_TURRET_MODE, _char);
+    Command<REMOVE_ACTOR_FROM_TURRET_MODE_OPCODE>(_char);
 }
 
 
 //0850: AS_actor 105@ follow_actor $PLAYER_ACTOR 
-static DEFOPCODE(0850, TASK_FOLLOW_FOOTSTEPS, ii);
+DEFOPCODE_CF(0850, TASK_FOLLOW_FOOTSTEPS);
 inline void TASK_FOLLOW_FOOTSTEPS(int handle, int target)
 {
-    SZK_ScriptCommand(&scm_TASK_FOLLOW_FOOTSTEPS, handle, target);
+    Command<TASK_FOLLOW_FOOTSTEPS_OPCODE>(handle, target);
 }
 
 //009A: 6@ = create_actor_pedtype 20 model #DNFYLC at 3@ 4@ 5@
-static DEFOPCODE(009A, CREATE_ACTOR_PEDTYPE, iifffv);
+DEFOPCODE_CF(009A, CREATE_ACTOR_PEDTYPE);
 inline int CREATE_ACTOR_PEDTYPE(PedType pedType, int modelId, float x, float y, float z)
 {
     if (!SZK_EnsureModelReady(modelId)) return -1;
     int _char = 0;
-    CallScriptCommand(&scm_CREATE_ACTOR_PEDTYPE, (int)pedType, modelId, x, y, z, &_char);
+    Command<CREATE_ACTOR_PEDTYPE_OPCODE>((int)pedType, modelId, x, y, z, &_char);
     return _char;
 }
 
 //0726: heli 3@ follow_actor -1 follow_car 5@ radius 15.0
-static DEFOPCODE(0726, HELI_FOLLOW, iiif);
+DEFOPCODE_CF(0726, HELI_FOLLOW);
 inline void HELI_FOLLOW(int heli, int _char, int vehicle, float radius)
 {
-    SZK_ScriptCommand(&scm_HELI_FOLLOW, heli, _char, vehicle, radius);
+    Command<HELI_FOLLOW_OPCODE>(heli, _char, vehicle, radius);
 }
 
 //0743: heli 45@ fly_to -2244.48 129.14 34.56 altitude 0.0 0.0 
-static DEFOPCODE(0743, HELI_FLY_TO, ifffff);
+DEFOPCODE_CF(0743, HELI_FLY_TO);
 inline void HELI_FLY_TO(int heli, float x, float y, float z, float minAltitude, float maxAltitude)
 {
-    SZK_ScriptCommand(&scm_HELI_FLY_TO, heli, x, y, z, minAltitude, maxAltitude);
+    Command<HELI_FLY_TO_OPCODE>(heli, x, y, z, minAltitude, maxAltitude);
 }
 
 //0687: clear_actor $PLAYER_ACTOR task
-static DEFOPCODE(0687, CLEAR_ACTOR_TASK, i);
+DEFOPCODE_CF(0687, CLEAR_ACTOR_TASK);
 inline void CLEAR_ACTOR_TASK(int _char)
 {
-    CallScriptCommand(&scm_CLEAR_ACTOR_TASK, _char);
+    Command<CLEAR_ACTOR_TASK_OPCODE>(_char);
 }
 
 //0611: actor 2@ performing_animation "LRGIRL_IDLE_TO_L0"
-static DEFOPCODE(0611, ACTOR_PERFORMING_ANIMATION, is);
+DEFOPCODE_CF(0611, ACTOR_PERFORMING_ANIMATION);
 inline bool ACTOR_PERFORMING_ANIMATION(int _char, const char* animationName)
 {
-    bool result = CallScriptCommand(&scm_ACTOR_PERFORMING_ANIMATION, _char, animationName);
+    bool result = Command<ACTOR_PERFORMING_ANIMATION_OPCODE>(_char, animationName);
     return result;
 }
 
 //0603: AS_actor @3 goto_point_any_means 2493.82 -1669.91 12.8 mode 7 use_car -1 
-static DEFOPCODE(0603, TASK_GO_TO_COORD_ANY_MEANS, ifffib);
+DEFOPCODE_CF(0603, TASK_GO_TO_COORD_ANY_MEANS);
 inline void TASK_GO_TO_COORD_ANY_MEANS(int actor, float x, float y, float z, int mode, bool useCar)
 {
-    CallScriptCommand(&scm_TASK_GO_TO_COORD_ANY_MEANS, actor, x, y, z, mode, useCar ? 1 : 0);
+    Command<TASK_GO_TO_COORD_ANY_MEANS_OPCODE>(actor, x, y, z, mode, useCar ? 1 : 0);
 }
 
 //0918: set_car 3@ engine_operation 1 
-static DEFOPCODE(0918, SET_CAR_ENGINE_OPERATION, ib);
+DEFOPCODE_CF(0918, SET_CAR_ENGINE_OPERATION);
 inline void SET_CAR_ENGINE_OPERATION(int car, bool state)
 {
-    CallScriptCommand(&scm_SET_CAR_ENGINE_OPERATION, car, state);
+    Command<SET_CAR_ENGINE_OPERATION_OPCODE>(car, state);
 }
 
 // 067F: force_car_lights %1d% to %2d%
 // Modes: 0 = normal/default, 1 = force off, 2 = force on.
-static DEFOPCODE(067F, FORCE_CAR_LIGHTS, ii);
+DEFOPCODE_CF(067F, FORCE_CAR_LIGHTS);
 inline void FORCE_CAR_LIGHTS(int car, int mode)
 {
-    CallScriptCommand(&scm_FORCE_CAR_LIGHTS, car, mode);
+    Command<FORCE_CAR_LIGHTS_OPCODE>(car, mode);
 }
 
 // 0919: set_car_lights_on %1d% to %2h%
-static DEFOPCODE(0919, SET_CAR_LIGHTS_ON, ib);
+DEFOPCODE_CF(0919, SET_CAR_LIGHTS_ON);
 inline void SET_CAR_LIGHTS_ON(int car, bool state)
 {
-    CallScriptCommand(&scm_SET_CAR_LIGHTS_ON, car, state);
+    Command<SET_CAR_LIGHTS_ON_OPCODE>(car, state);
 }
 
 // 020A: lock_car_doors %1d% mode %2d%
-static DEFOPCODE(020A, LOCK_CAR_DOORS, ii);
+DEFOPCODE_CF(020A, LOCK_CAR_DOORS);
 inline void LOCK_CAR_DOORS(int car, int mode)
 {
-    CallScriptCommand(&scm_LOCK_CAR_DOORS, car, mode);
+    Command<LOCK_CAR_DOORS_OPCODE>(car, mode);
 }
 
 //0825: set_helicopter 3@ instant_rotor_start
-static DEFOPCODE(0825, SET_HELICOPTER_INSTANT_ROTOR_START, i);
+DEFOPCODE_CF(0825, SET_HELICOPTER_INSTANT_ROTOR_START);
 inline void SET_HELICOPTER_INSTANT_ROTOR_START(int heli)
 {
-    SZK_ScriptCommand(&scm_SET_HELICOPTER_INSTANT_ROTOR_START, heli);
+    Command<SET_HELICOPTER_INSTANT_ROTOR_START_OPCODE>(heli);
 }
 
 enum DrivingMode
@@ -902,186 +864,186 @@ enum DrivingMode
 };
 
 //00AE: set_car 3@ traffic_behaviour_to 2
-static DEFOPCODE(00AE, SET_CAR_TRAFFIC_BEHAVIOUR, ii);
+DEFOPCODE_CF(00AE, SET_CAR_TRAFFIC_BEHAVIOUR);
 inline void SET_CAR_TRAFFIC_BEHAVIOUR(int car, DrivingMode drivingStyle)
 {
-    CallScriptCommand(&scm_SET_CAR_TRAFFIC_BEHAVIOUR, car, (int)drivingStyle);
+    Command<SET_CAR_TRAFFIC_BEHAVIOUR_OPCODE>(car, (int)drivingStyle);
 }
 
 //0397: enable_car 6@ siren 1
-static DEFOPCODE(0397, ENABLE_CAR_SIREN, ib);
+DEFOPCODE_CF(0397, ENABLE_CAR_SIREN);
 inline void ENABLE_CAR_SIREN(int car, bool state)
 {
-    SZK_ScriptCommand(&scm_ENABLE_CAR_SIREN, car, state);
+    Command<ENABLE_CAR_SIREN_OPCODE>(car, state);
 }
 
 //0635: AS_actor -1 aim_at_actor $PLAYER_ACTOR 2000 ms 
-static DEFOPCODE(0635, AIM_AT_ACTOR, iii);
+DEFOPCODE_CF(0635, AIM_AT_ACTOR);
 inline void AIM_AT_ACTOR(int _char, int target, int time)
 {
-    SZK_ScriptCommand(&scm_AIM_AT_ACTOR, _char, target, time);
+    Command<AIM_AT_ACTOR_OPCODE>(_char, target, time);
 }
 
 //05DD: AS_actor 7@ flee_from_actor 6@ from_origin_radius 1000.0 timelimit -1
-static DEFOPCODE(05DD, FLEE_FROM_ACTOR, iifi);
+DEFOPCODE_CF(05DD, FLEE_FROM_ACTOR);
 inline void FLEE_FROM_ACTOR(int _char, int threat, float radius, int time)
 {
-    SZK_ScriptCommand(&scm_FLEE_FROM_ACTOR, _char, threat, radius, time);
+    Command<FLEE_FROM_ACTOR_OPCODE>(_char, threat, radius, time);
 }
 
 //00A8: set_car 52@ to_psycho_driver 
-static DEFOPCODE(00A8, SET_CAR_TO_PSYCHO_DRIVER, i);
+DEFOPCODE_CF(00A8, SET_CAR_TO_PSYCHO_DRIVER);
 inline void SET_CAR_TO_PSYCHO_DRIVER(int car)
 {
-    CallScriptCommand(&scm_SET_CAR_TO_PSYCHO_DRIVER, car);
+    Command<SET_CAR_TO_PSYCHO_DRIVER_OPCODE>(car);
 }
 
 //00A9: set_car to_normal_driver
-static DEFOPCODE(00A9, SET_CAR_TO_NORMAL_DRIVER, i);
+DEFOPCODE_CF(00A9, SET_CAR_TO_NORMAL_DRIVER);
 inline void SET_CAR_TO_NORMAL_DRIVER(int car)
 {
-    CallScriptCommand(&scm_SET_CAR_TO_NORMAL_DRIVER, car);
+    Command<SET_CAR_TO_NORMAL_DRIVER_OPCODE>(car);
 }
 
 //00AD: set_car 3@ max_speed_to 50.0
-static DEFOPCODE(00AD, SET_CAR_MAX_SPEED, if);
+DEFOPCODE_CF(00AD, SET_CAR_MAX_SPEED);
 inline void SET_CAR_MAX_SPEED(int car, float maxSpeed)
 {
-    CallScriptCommand(&scm_SET_CAR_MAX_SPEED, car, maxSpeed);
+    Command<SET_CAR_MAX_SPEED_OPCODE>(car, maxSpeed);
 }
 
 //04BA: set_car 3@ speed_instantly 1.39   (m/s, V198 - Reduzir velocidade do transito)
-static DEFOPCODE(04BA, SET_CAR_FORWARD_SPEED, if);
+DEFOPCODE_CF(04BA, SET_CAR_FORWARD_SPEED);
 inline void SET_CAR_FORWARD_SPEED(int car, float speed)
 {
-    CallScriptCommand(&scm_SET_CAR_FORWARD_SPEED, car, speed);
+    Command<SET_CAR_FORWARD_SPEED_OPCODE>(car, speed);
 }
 
 //073B: set_car 3@ can_go_against_traffic 0   (false = o carro NAO pode ir na contramao)
-static DEFOPCODE(073B, SET_CAR_CAN_GO_AGAINST_TRAFFIC, ib);
+DEFOPCODE_CF(073B, SET_CAR_CAN_GO_AGAINST_TRAFFIC);
 inline void SET_CAR_CAN_GO_AGAINST_TRAFFIC(int car, bool canGo)
 {
-    CallScriptCommand(&scm_SET_CAR_CAN_GO_AGAINST_TRAFFIC, car, canGo);
+    Command<SET_CAR_CAN_GO_AGAINST_TRAFFIC_OPCODE>(car, canGo);
 }
 
 //0714: set_car 3@ stay_in_slow_lane 1   (true = fica na faixa lenta, sem trocar de faixa para ultrapassar)
-static DEFOPCODE(0714, SET_CAR_STAY_IN_SLOW_LANE, ib);
+DEFOPCODE_CF(0714, SET_CAR_STAY_IN_SLOW_LANE);
 inline void SET_CAR_STAY_IN_SLOW_LANE(int car, bool stay)
 {
-    CallScriptCommand(&scm_SET_CAR_STAY_IN_SLOW_LANE, car, stay);
+    Command<SET_CAR_STAY_IN_SLOW_LANE_OPCODE>(car, stay);
 }
 
 //07F8: car 6@ follow_car 8@ radius 8.0
-static DEFOPCODE(07F8, CAR_FOLLOW_CAR, iif);
+DEFOPCODE_CF(07F8, CAR_FOLLOW_CAR);
 inline void CAR_FOLLOW_CAR(int car, int followCar, float radius)
 {
-    SZK_ScriptCommand(&scm_CAR_FOLLOW_CAR, car, followCar, radius);
+    Command<CAR_FOLLOW_CAR_OPCODE>(car, followCar, radius);
 }
 
 //046C: 133@ = car 50@ driver 
-static DEFOPCODE(046C, GET_DRIVER_OF_CAR, iv);
+DEFOPCODE_CF(046C, GET_DRIVER_OF_CAR);
 inline int GET_DRIVER_OF_CAR(int car)
 {
     int _char = 0;
-    CallScriptCommand_NoLog(&scm_GET_DRIVER_OF_CAR, car, &_char);
+    Command<GET_DRIVER_OF_CAR_OPCODE>(car, &_char);
     return _char;
 }
 
 //03BC: 7@ = create_sphere_at 1536.1325 -1671.2093 13.3828 radius 3.0 
-static DEFOPCODE(03BC, CREATE_SPHERE, ffffv);
+DEFOPCODE_CF(03BC, CREATE_SPHERE);
 inline int CREATE_SPHERE(float x, float y, float z, float radius)
 {
     int sphere = 0;
-    SZK_ScriptCommand(&scm_CREATE_SPHERE, x, y, z, radius, &sphere);
+    Command<CREATE_SPHERE_OPCODE>(x, y, z, radius, &sphere);
     return sphere;
 }
 
 //03BD: destroy_sphere 7@
-static DEFOPCODE(03BD, DESTROY_SPHERE, i);
+DEFOPCODE_CF(03BD, DESTROY_SPHERE);
 inline void DESTROY_SPHERE(int sphere)
 {
-    SZK_ScriptCommand(&scm_DESTROY_SPHERE, sphere);
+    Command<DESTROY_SPHERE_OPCODE>(sphere);
 }
 
 //0633: AS_actor 4@ exit_car
-static DEFOPCODE(0633, EXIT_CAR_AS_ACTOR, i);
+DEFOPCODE_CF(0633, EXIT_CAR_AS_ACTOR);
 inline void EXIT_CAR_AS_ACTOR(int _actor)
 {
-    CallScriptCommand(&scm_EXIT_CAR_AS_ACTOR, _actor);
+    Command<EXIT_CAR_AS_ACTOR_OPCODE>(_actor);
 }
 
 //05CB: AS_actor 21@ enter_car 0@ as_driver 20000 ms
-static DEFOPCODE(05CB, ENTER_CAR_AS_DRIVER_AS_ACTOR, iii);
+DEFOPCODE_CF(05CB, ENTER_CAR_AS_DRIVER_AS_ACTOR);
 inline void ENTER_CAR_AS_DRIVER_AS_ACTOR(int _char, int vehicle, int time)
 {
-    CallScriptCommand(&scm_ENTER_CAR_AS_DRIVER_AS_ACTOR, _char, vehicle, time);
+    Command<ENTER_CAR_AS_DRIVER_AS_ACTOR_OPCODE>(_char, vehicle, time);
 }
 
 //05CA: AS_actor 3@ enter_car 7@ passenger_seat 1 time 10000
-static DEFOPCODE(05CA, ACTOR_ENTER_CAR_PASSENGER_SEAT, iiii);
+DEFOPCODE_CF(05CA, ACTOR_ENTER_CAR_PASSENGER_SEAT);
 inline void ACTOR_ENTER_CAR_PASSENGER_SEAT(int _char, int vehicle, int time, int seatId)
 {
-    CallScriptCommand(&scm_ACTOR_ENTER_CAR_PASSENGER_SEAT, _char, vehicle, time, seatId);
+    Command<ACTOR_ENTER_CAR_PASSENGER_SEAT_OPCODE>(_char, vehicle, time, seatId);
 }
 
 //04B8: get_weapon_data_from_actor $PLAYER_ACTOR slot 2 weapon 404@ ammo 405@ model 405@ 
-static DEFOPCODE(04B8, GET_WEAPON_DATA_FROM_ACTOR, iivvv);
+DEFOPCODE_CF(04B8, GET_WEAPON_DATA_FROM_ACTOR);
 inline void GET_WEAPON_DATA_FROM_ACTOR(int _char, int weaponSlotId, int* weaponType, int* weaponAmmo, int* weaponModel)
 {
-    SZK_ScriptCommand(&scm_GET_WEAPON_DATA_FROM_ACTOR, _char, weaponSlotId, weaponType, weaponAmmo, weaponModel);
+    Command<GET_WEAPON_DATA_FROM_ACTOR_OPCODE>(_char, weaponSlotId, weaponType, weaponAmmo, weaponModel);
 }
 
 //0187: 47@ = create_marker_above_actor 75@ 
-static DEFOPCODE(0187, ADD_BLIP_FOR_CHAR, iv);
+DEFOPCODE_CF(0187, ADD_BLIP_FOR_CHAR);
 inline int ADD_BLIP_FOR_CHAR(int _char)
 {
     int blip = 0;
-    CallScriptCommand(&scm_ADD_BLIP_FOR_CHAR, _char, &blip);
+    Command<ADD_BLIP_FOR_CHAR_OPCODE>(_char, &blip);
     return blip;
 }
 
 //01F0: set_max_wanted_level_to 0 
-static DEFOPCODE(01F0, SET_MAX_WANTED_LEVEL_TO, i);
+DEFOPCODE_CF(01F0, SET_MAX_WANTED_LEVEL_TO);
 inline void SET_MAX_WANTED_LEVEL_TO(int wantedLevel)
 {
-    SZK_ScriptCommand(&scm_SET_MAX_WANTED_LEVEL_TO, wantedLevel);
+    Command<SET_MAX_WANTED_LEVEL_TO_OPCODE>(wantedLevel);
 }
 
 //010D: set_player $PLAYER_CHAR wanted_level_to 0
-static DEFOPCODE(010D, SET_PLAYER_WANTED_LEVEL, ii);
+DEFOPCODE_CF(010D, SET_PLAYER_WANTED_LEVEL);
 inline void SET_PLAYER_WANTED_LEVEL(int player, int wantedLevel)
 {
-    SZK_ScriptCommand(&scm_SET_PLAYER_WANTED_LEVEL, player, wantedLevel);
+    Command<SET_PLAYER_WANTED_LEVEL_OPCODE>(player, wantedLevel);
 }
 
 // 0526
-static DEFOPCODE(0526, SET_CHAR_STAY_IN_CAR_WHEN_JACKED, ib);
+DEFOPCODE_CF(0526, SET_CHAR_STAY_IN_CAR_WHEN_JACKED);
 inline void SET_CHAR_STAY_IN_CAR_WHEN_JACKED(int ped, bool state)
 {
-    SZK_ScriptCommand(&scm_SET_CHAR_STAY_IN_CAR_WHEN_JACKED, ped, state);
+    Command<SET_CHAR_STAY_IN_CAR_WHEN_JACKED_OPCODE>(ped, state);
 }
 
 //0107: $OBJ1 = create_object 1459 at 4@ 5@ 6@
-static DEFOPCODE(0107, CREATE_OBJECT, ifffv);
+DEFOPCODE_CF(0107, CREATE_OBJECT);
 inline int CREATE_OBJECT(int modelId, float x, float y, float z)
 {
     int object = 0;
-    SZK_ScriptCommand(&scm_CREATE_OBJECT, modelId, x, y, z, &object);
+    Command<CREATE_OBJECT_OPCODE>(modelId, x, y, z, &object);
     return object;
 }
 
 //0177: set_object $OBJ1 Z_angle_to $ANGLE
-static DEFOPCODE(0177, SET_OBJECT_Z_ANGLE, if);
+DEFOPCODE_CF(0177, SET_OBJECT_Z_ANGLE);
 inline void SET_OBJECT_Z_ANGLE(int object, float heading)
 {
-    SZK_ScriptCommand(&scm_SET_OBJECT_Z_ANGLE, object, heading);
+    Command<SET_OBJECT_Z_ANGLE_OPCODE>(object, heading);
 }
 
 //0164: disable_marker $482
-static DEFOPCODE(0164, DISABLE_MARKER, i);
+DEFOPCODE_CF(0164, DISABLE_MARKER);
 inline void DISABLE_MARKER(int blip)
 {
-    CallScriptCommand(&scm_DISABLE_MARKER, blip);
+    Command<DISABLE_MARKER_OPCODE>(blip);
     if (g_activeCalloutMarker == blip)
     {
         g_activeCalloutMarker = -1;
@@ -1090,94 +1052,94 @@ inline void DISABLE_MARKER(int blip)
 }
 
 //05E2: AS_actor 6@ kill_actor 7@ 
-static DEFOPCODE(05E2, KILL_ACTOR, ii);
+DEFOPCODE_CF(05E2, KILL_ACTOR);
 // V195: gancho chamado a cada KILL_ACTOR (o Partners usa para saber quem esta atacando o jogador / os parceiros)
 inline void (*g_killActorHook)(int killer, int target) = nullptr;
 inline void KILL_ACTOR(int killer, int target)
 {
-    SZK_ScriptCommand(&scm_KILL_ACTOR, killer, target);
+    Command<KILL_ACTOR_OPCODE>(killer, target);
     if (g_killActorHook) g_killActorHook(killer, target);
 }
 
 //0226: $7826 = actor 173@ health
-static DEFOPCODE(0226, ACTOR_HEALTH, iv);
+DEFOPCODE_CF(0226, ACTOR_HEALTH);
 inline int ACTOR_HEALTH(int _char)
 {
     int health = 0;
     // V219: ped invalido (-1 / removido) quebrava CRunningScript::ProcessCommands500To599 (GET_CHAR_HEALTH) -> crash ao chamar IML
     if (_char <= 0 || !ACTOR_DEFINED(_char)) return 0;
-    SZK_ScriptCommand(&scm_ACTOR_HEALTH, _char, &health);
+    Command<ACTOR_HEALTH_OPCODE>(_char, &health);
     return health;
 }
 
 //0118: actor 0@ dead 
-static DEFOPCODE(0118, ACTOR_DEAD, i);
+DEFOPCODE_CF(0118, ACTOR_DEAD);
 inline bool ACTOR_DEAD(int actor)
 {
     bool result = false;
     if (actor <= 0 || !ACTOR_DEFINED(actor)) return true;   // V219: handle invalido conta como morto (nao chama o opcode)
-    result = SZK_ScriptCommand(&scm_ACTOR_DEAD, actor);
+    result = Command<ACTOR_DEAD_OPCODE>(actor);
     return result;
 }
 
 //0223: set_actor 2@ health_to 500 
-static DEFOPCODE(0223, SET_ACTOR_HEALTH, ii);
+DEFOPCODE_CF(0223, SET_ACTOR_HEALTH);
 inline void SET_ACTOR_HEALTH(int _char, int health)
 {
-    SZK_ScriptCommand(&scm_SET_ACTOR_HEALTH, _char, health);
+    Command<SET_ACTOR_HEALTH_OPCODE>(_char, health);
 }
 
 //05D3
-static DEFOPCODE(05D3, TASK_GO_STRAIGHT_TO_COORD, ifffii);
+DEFOPCODE_CF(05D3, TASK_GO_STRAIGHT_TO_COORD);
 inline void TASK_GO_STRAIGHT_TO_COORD(int handle, float x, float y, float z, int speed, int time)
 {
-    SZK_ScriptCommand(&scm_TASK_GO_STRAIGHT_TO_COORD, handle, x, y, z, speed, time);
+    Command<TASK_GO_STRAIGHT_TO_COORD_OPCODE>(handle, x, y, z, speed, time);
 }
 
 //020C
-static DEFOPCODE(020C, ADD_EXPLOSION, fffi);
+DEFOPCODE_CF(020C, ADD_EXPLOSION);
 inline void ADD_EXPLOSION(float x, float y, float z, int explosionType)
 {
-    SZK_ScriptCommand(&scm_ADD_EXPLOSION, x, y, z, explosionType);
+    Command<ADD_EXPLOSION_OPCODE>(x, y, z, explosionType);
 }
 
 //09CA
-static DEFOPCODE(09CA, SET_OBJECT_PROOFS, ibbbbb);
+DEFOPCODE_CF(09CA, SET_OBJECT_PROOFS);
 inline void SET_OBJECT_PROOFS(int objectId, bool bulletProof, bool fireProof, bool explosionProof, bool collisionProof, bool meleeProof)
 {
-    SZK_ScriptCommand(&scm_SET_OBJECT_PROOFS, objectId, bulletProof, fireProof, explosionProof, collisionProof, meleeProof);
+    Command<SET_OBJECT_PROOFS_OPCODE>(objectId, bulletProof, fireProof, explosionProof, collisionProof, meleeProof);
 }
 
 //0167: 7@ = create_marker_at 0@ 1@ 2@ color 0 flag 3
-static DEFOPCODE(0167, CREATE_MARKER_AT, fffiiv);
+DEFOPCODE_CF(0167, CREATE_MARKER_AT);
 inline int CREATE_MARKER_AT(float x, float y, float z, int color, int display)
 {
     int blip = 0;
-    SZK_ScriptCommand(&scm_CREATE_MARKER_AT, x, y, z, color, display, &blip);
+    Command<CREATE_MARKER_AT_OPCODE>(x, y, z, color, display, &blip);
     return blip;
 }
 
 
 
 //0108: destroy_object $1173 
-static DEFOPCODE(0108, DESTROY_OBJECT, i);
+DEFOPCODE_CF(0108, DESTROY_OBJECT);
 inline void DESTROY_OBJECT(int object)
 {
-    SZK_ScriptCommand(&scm_DESTROY_OBJECT, object);
+    Command<DESTROY_OBJECT_OPCODE>(object);
 }
 
 //070A: AS_actor $PLAYER_ACTOR attach_to_object 38@ offset 0.0 0.0 0.0 on_bone 6 16 perform_animation "PHONE_TALK" IFP_file "PED" time 1
-static DEFOPCODE(070A, ATTACH_TO_OBJECT_AND_PERFORM_ANIMATION, iifffiissi);
+DEFOPCODE_CF(070A, ATTACH_TO_OBJECT_AND_PERFORM_ANIMATION);
 inline void ATTACH_TO_OBJECT_AND_PERFORM_ANIMATION(int _char, int object, float offsetX, float offsetY, float offsetZ, int boneId, int _p7, const char* animationName, const char* animationFile, int time)
 {
-    SZK_ScriptCommand(&scm_ATTACH_TO_OBJECT_AND_PERFORM_ANIMATION, _char, object, offsetX, offsetY, offsetZ, boneId, _p7, animationName, animationFile, time);
+    Command<ATTACH_TO_OBJECT_AND_PERFORM_ANIMATION_OPCODE>(_char, object, offsetX, offsetY, offsetZ, boneId, _p7, animationName, animationFile, time);
 }
 
 //0168: set_marker 9@ size 3
-static DEFOPCODE(0168, SET_MARKER_SIZE, ii);
+DEFOPCODE_CF(0168, SET_MARKER_SIZE);
 inline void SET_MARKER_SIZE(int blip, int size)
 {
-    SZK_ScriptCommand(&scm_SET_MARKER_SIZE, blip, size);
+    Command<SET_MARKER_SIZE_OPCODE>(blip, size);
 }
 
 // --------------------------------------------
@@ -1304,46 +1266,46 @@ inline int SpawnPedRandomlyAtPosition_PedNode(CVector position, PedType pedType,
 
 
 // 03DE: set_pedestrians_density_multiplier_to
-static DEFOPCODE(03DE, SET_PED_DENSITY_MULTIPLIER, f);
+DEFOPCODE_CF(03DE, SET_PED_DENSITY_MULTIPLIER);
 inline void SET_PED_DENSITY_MULTIPLIER(float mult)
 {
-    CallScriptCommand(&scm_SET_PED_DENSITY_MULTIPLIER, mult);
+    Command<SET_PED_DENSITY_MULTIPLIER_OPCODE>(mult);
 }
 
 // 01EB: set_car_density_to
-static DEFOPCODE(01EB, SET_CAR_DENSITY_MULTIPLIER, f);
+DEFOPCODE_CF(01EB, SET_CAR_DENSITY_MULTIPLIER);
 inline void SET_CAR_DENSITY_MULTIPLIER(float mult)
 {
-    CallScriptCommand(&scm_SET_CAR_DENSITY_MULTIPLIER, mult);
+    Command<SET_CAR_DENSITY_MULTIPLIER_OPCODE>(mult);
 }
 
 // 036A: warp_char_into_car_as_passenger
-static DEFOPCODE(036A, WARP_CHAR_INTO_CAR_AS_PASSENGER, iii);
+DEFOPCODE_CF(036A, WARP_CHAR_INTO_CAR_AS_PASSENGER);
 inline void WARP_CHAR_INTO_CAR_AS_PASSENGER(int _char, int car, int seatId)
 {
-    CallScriptCommand(&scm_WARP_CHAR_INTO_CAR_AS_PASSENGER, _char, car, seatId);
+    Command<WARP_CHAR_INTO_CAR_AS_PASSENGER_OPCODE>(_char, car, seatId);
 }
 
 // 0430: warp_char_into_car (banco do motorista)
-static DEFOPCODE(0430, WARP_CHAR_INTO_CAR, ii);
+DEFOPCODE_CF(0430, WARP_CHAR_INTO_CAR);
 inline void WARP_CHAR_INTO_CAR(int _char, int car)
 {
-    CallScriptCommand(&scm_WARP_CHAR_INTO_CAR, _char, car);
+    Command<WARP_CHAR_INTO_CAR_OPCODE>(_char, car);
 }
 
 // 0555: remove_weapon_from_char
-static DEFOPCODE(0555, REMOVE_WEAPON_FROM_CHAR, ii);
+DEFOPCODE_CF(0555, REMOVE_WEAPON_FROM_CHAR);
 inline void REMOVE_WEAPON_FROM_CHAR(int _char, int weaponType)
 {
-    CallScriptCommand(&scm_REMOVE_WEAPON_FROM_CHAR, _char, weaponType);
+    Command<REMOVE_WEAPON_FROM_CHAR_OPCODE>(_char, weaponType);
 }
 
 // 0470: get_current_char_weapon (arma que o ped tem NA MAO agora; 0 = desarmado/punho)
-static DEFOPCODE(0470, GET_CURRENT_CHAR_WEAPON, iv);
+DEFOPCODE_CF(0470, GET_CURRENT_CHAR_WEAPON);
 inline int GET_CURRENT_CHAR_WEAPON(int _char)
 {
     int weapon = 0;
-    SZK_ScriptCommand(&scm_GET_CURRENT_CHAR_WEAPON, _char, &weapon);
+    Command<GET_CURRENT_CHAR_WEAPON_OPCODE>(_char, &weapon);
     return weapon;
 }
 
@@ -1362,37 +1324,37 @@ inline bool PedHasWeaponId(int pedRef, int weaponId)
 
 
 // 031A: has_car_been_damaged_by_weapon (-1 = qualquer arma)
-static DEFOPCODE(031A, HAS_CAR_BEEN_DAMAGED_BY_WEAPON, ii);
+DEFOPCODE_CF(031A, HAS_CAR_BEEN_DAMAGED_BY_WEAPON);
 inline bool HAS_CAR_BEEN_DAMAGED_BY_WEAPON(int car, int weaponType)
 {
-    return SZK_ScriptCommand(&scm_HAS_CAR_BEEN_DAMAGED_BY_WEAPON, car, weaponType);
+    return Command<HAS_CAR_BEEN_DAMAGED_BY_WEAPON_OPCODE>(car, weaponType);
 }
 
 // 0119: is_car_dead
-static DEFOPCODE(0119, IS_CAR_DEAD, i);
+DEFOPCODE_CF(0119, IS_CAR_DEAD);
 inline bool IS_CAR_DEAD(int car)
 {
-    return SZK_ScriptCommand(&scm_IS_CAR_DEAD, car);
+    return Command<IS_CAR_DEAD_OPCODE>(car);
 }
 
 // 01F4: car %1d% is_on_fire
-static DEFOPCODE(01F4, IS_CAR_ON_FIRE, i);
+DEFOPCODE_CF(01F4, IS_CAR_ON_FIRE);
 inline bool IS_CAR_ON_FIRE(int car)
 {
-    return SZK_ScriptCommand(&scm_IS_CAR_ON_FIRE, car);
+    return Command<IS_CAR_ON_FIRE_OPCODE>(car);
 }
 
 // 0980: extinguish_fire_at_point x y z radius
-static DEFOPCODE(0980, EXTINGUISH_FIRE_AT_POINT, ffff);
+DEFOPCODE_CF(0980, EXTINGUISH_FIRE_AT_POINT);
 inline void EXTINGUISH_FIRE_AT_POINT(float x, float y, float z, float radius)
 {
-    CallScriptCommand(&scm_EXTINGUISH_FIRE_AT_POINT, x, y, z, radius);
+    Command<EXTINGUISH_FIRE_AT_POINT_OPCODE>(x, y, z, radius);
 }
 
 
 // 0A51: is_widget_pressed (widget 7 = buzina original do GTA - funciona a pe e no veiculo)
-static DEFOPCODE(0A51, IS_WIDGET_PRESSED, i);
+DEFOPCODE_CF(0A51, IS_WIDGET_PRESSED);
 inline bool IS_WIDGET_PRESSED(int widgetId)
 {
-    return SZK_ScriptCommand(&scm_IS_WIDGET_PRESSED, widgetId);
+    return Command<IS_WIDGET_PRESSED_OPCODE>(widgetId);
 }

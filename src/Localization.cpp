@@ -1,6 +1,4 @@
 // Textos traduzidos pelo menuSZK_v2 (32 e 64 bits).
-// Este arquivo NAO inclui pch.h de proposito: o header do menuSZK_v2 usa os tipos do aml-psdk,
-// que em 32 bits colidem com os do simpleGta.h.
 #include <mod/amlmod.h>
 #include <cfloat>
 #include <string>

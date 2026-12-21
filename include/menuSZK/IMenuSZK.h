@@ -4,6 +4,7 @@
 #include "IWindow.h"
 #include "IWidget.h"
 #include "IAudio.h"
+#include "ScreenLogType.h"
 
 #define RADAR_ICON_BIG 50.0f
 #define RADAR_ICON_MEDIUM 25.0f
@@ -12,7 +13,7 @@
 // Texto traduzido pelo menuSZK_v2, em 32 e 64 bits (src/Localization.cpp)
 std::string GetTranslatedText(const std::string& key);
 
-class IMenuSZK
+class IMenuSZK_v1
 {
 public:
     int deltaTime = 0;
@@ -36,6 +37,10 @@ public:
     IEventListener<int>* onPedRemoved;
     IEventListener<int>* onVehicleAdded;
     IEventListener<int>* onVehicleRemoved;
+
+    // Nao e virtual: nao altera a vtable do MenuSZK original.
+    // Implementado em src/menucompat/MenuCompat.cpp
+    void LogOnScreen(const std::string& line, ScreenLogType type = ScreenLogType::Special, int displayTime = 5000);
 
     virtual IWindow* CreateWindow(float x, float y, float width, std::string title) = 0;
     virtual IWidget* CreateWidget(float x, float y, float size, std::string bgImage, std::string image) = 0;

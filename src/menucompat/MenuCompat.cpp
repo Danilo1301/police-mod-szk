@@ -710,7 +710,7 @@ public:
 void* (*pGetPed)(int) = nullptr;
 void* (*pGetVehicle)(int) = nullptr;
 
-class CompatMenu : public IMenuSZK
+class CompatMenu : public IMenuSZK_v1
 {
 public:
     bool firstUpdateDone = false;
@@ -947,6 +947,11 @@ bool MenuCompat_OpenKeyboard(const std::string& initial, std::function<void(cons
     g_kbCb = std::move(cb);
     m64->ToggleKeyboard(initial, KeyboardFlags::None);
     return true;
+}
+
+void IMenuSZK_v1::LogOnScreen(const std::string& line, ScreenLogType type, int displayTime)
+{
+    if (m64) m64->LogOnScreen(line, type, displayTime);
 }
 
 bool MenuCompat_Init()

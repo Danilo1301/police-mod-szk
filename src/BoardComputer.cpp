@@ -8,9 +8,7 @@
 #include "BottomMessage.h"
 #include "TestWindow.h"
 #include "RadioWindow.h"
-#ifdef AML64
 #include "menucompat/MenuCompat.h"   // V131: teclado na tela (MenuSZK 2.x)
-#endif
 
 #include <cstring>
 #include <utility>
@@ -5385,16 +5383,12 @@ namespace
 
     void ChatOpenKeyboard()
     {
-#ifdef AML64
         s_kbPending = true;
         if (!MenuCompat_OpenKeyboard(s_draft, [](const std::string& r) { ChatKeyboardDone(r); }))
         {
             s_kbPending = false;
             BottomMessage::AddMessage("Teclado indisponivel. Use as mensagens rapidas.", 4000);
         }
-#else
-        BottomMessage::AddMessage("Teclado so no 64 bits. Use as mensagens rapidas.", 4000);
-#endif
     }
 
     // ------------------------------------------------------------------

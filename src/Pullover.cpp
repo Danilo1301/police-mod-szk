@@ -2418,13 +2418,7 @@ void Pullover::TeleportVehicleInFrontOfPlayer(Vehicle* vehicle)
             if (mat)
             {
                 // so posicao — preserva right/forward/up (nao gira)
-#ifdef AML64
                 mat->pos.x = x;   mat->pos.y = y;   mat->pos.z = z;
-#else
-                mat->m_pos.x = x; mat->m_pos.y = y; mat->m_pos.z = z;
-                mat->pos.x = x;   mat->pos.y = y;   mat->pos.z = z;
-                mat->px = x;      mat->py = y;      mat->pz = z;
-#endif
             }
             CSimpleTransform* place = SZK_GetPlacement(pVeh);
             if (place)

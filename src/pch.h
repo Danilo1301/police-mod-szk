@@ -5,23 +5,15 @@
 #include "ModData.h"
 #include "Logger.h"
 
-// CLEO 2.0.1.3 (so 32 bits; em 64 bits nao existe CLEO)
-#ifdef AML32
-#include "cleo.h"
-extern cleo_ifs_t* cleo;
-#endif
-
-// SAUtils 1.6
-#include "isautils.h"
-extern ISAUtils* sautils;
-
 // MenuSZK
 #include "menuSZK/IMenuSZK.h"
-extern IMenuSZK* menuSZK;
+extern IMenuSZK_v1* menuSZK;
 
 #define menuDebug menuSZK->debug
 
 #define NO_PED_FOUND -1
+
+#define VERY_LONG_TIME_MS 1500000
 
 #include "hooks.h"
 
@@ -38,18 +30,6 @@ extern IMenuSZK* menuSZK;
 
 #include "EventListener.h"
 
-#ifdef AML32
-inline bool HasCleo()
-{
-    return cleo != nullptr;
-}
-#else
-inline bool HasCleo()
-{
-    return true;
-} // 64 bits: opcodes via chamador nativo
-#endif
-
 inline bool blockInput = false;
 
 inline void* textureBlip = nullptr;
@@ -64,11 +44,7 @@ inline void* textureHospitalDP = nullptr;
 
 inline CVector* g_playerPosition = new CVector(0, 0, 0);
 
-#ifdef AML32
-inline CVector2D g_defaultMenuPosition = CVector2D(480, 200);
-#else
 inline CVector2D g_defaultMenuPosition = CVector2D(480, 680);
-#endif
 
 inline float g_defaultMenuScale = 100.f; // 50..150 — altura+largura juntas
 inline float g_defaultMenuBaseW = 800.f;

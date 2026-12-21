@@ -2,7 +2,7 @@
 
 #include "menuSZK/IMenuSZK.h"
 #include "CleoFunctions.h"
-extern IMenuSZK* menuSZK;
+extern IMenuSZK_v1* menuSZK;
 
 std::map<int, Ped*> Peds::peds;
 
