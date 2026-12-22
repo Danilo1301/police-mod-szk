@@ -14,5 +14,8 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
+# Private
+/private
+
 # Pacotes de release (grandes; distribuir fora do Git)
 # /files/zip releases/*.zip
