@@ -1,4 +1,4 @@
-#include "Conversas.h"
+#include "Conversations.h"
 
 #include "ModData.h"
 #include "BottomMessage.h"
@@ -15,8 +15,8 @@
 #include <cctype>
 #include <cstdlib>
 
-std::vector<Conversation> Conversas::s_conversations;
-bool Conversas::s_loaded = false;
+std::vector<Conversation> Conversations::s_conversations;
+bool Conversations::s_loaded = false;
 
 static void TrimInPlace(std::string& s)
 {
@@ -43,14 +43,14 @@ static bool IsAllDigits(const std::string& s)
     return true;
 }
 
-std::string Conversas::GetConversasFolder()
+std::string Conversations::GetConversationsFolder()
 {
     return modData->GetFile("data/conversations");
 }
 
-void Conversas::EnsureFolderAndDefaults()
+void Conversations::EnsureFolderAndDefaults()
 {
-    std::string path = GetConversasFolder();
+    std::string path = GetConversationsFolder();
     try {
         std::filesystem::create_directories(path);
     } catch (...) {}
@@ -83,7 +83,7 @@ void Conversas::EnsureFolderAndDefaults()
     }
 }
 
-bool Conversas::ParseConversationFile(const std::string& path, Conversation& out)
+bool Conversations::ParseConversationFile(const std::string& path, Conversation& out)
 {
     std::ifstream file(path);
     if (!file.is_open())
@@ -200,12 +200,12 @@ bool Conversas::ParseConversationFile(const std::string& path, Conversation& out
     return !out.questions.empty() || !out.responses.empty();
 }
 
-void Conversas::LoadConversations()
+void Conversations::LoadConversations()
 {
     s_conversations.clear();
     EnsureFolderAndDefaults();
 
-    std::string path = GetConversasFolder();
+    std::string path = GetConversationsFolder();
     if (!std::filesystem::exists(path))
     {
         s_loaded = true;
@@ -238,13 +238,13 @@ void Conversas::LoadConversations()
         fileLog->Log("Conversas: total carregadas = " + std::to_string(s_conversations.size()));
 }
 
-void Conversas::Initialize()
+void Conversations::Initialize()
 {
     if (!s_loaded)
         LoadConversations();
 }
 
-void Conversas::StartConversation(const Conversation& conv, Ped* ped)
+void Conversations::StartConversation(const Conversation& conv, Ped* ped)
 {
     if (!ped || !Peds::IsValid(ped))
         return;
@@ -320,7 +320,7 @@ void Conversas::StartConversation(const Conversation& conv, Ped* ped)
     BottomMessage::AddMessage(msg2, pedDur * 1000);
 }
 
-void Conversas::OpenConversarMenu(Ped* ped)
+void Conversations::OpenConversationMenu(Ped* ped)
 {
     if (!ped || !Peds::IsValid(ped) || !ACTOR_DEFINED(ped->ref))
         return;
@@ -346,7 +346,7 @@ void Conversas::OpenConversarMenu(Ped* ped)
                 // V98: NAO fecha o menu: toca a conversa e o menu continua aberto para escolher outra fala
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
-                Conversas::StartConversation(convCopy, p);
+                Conversations::StartConversation(convCopy, p);
             });
         }
     }
@@ -363,7 +363,7 @@ void Conversas::OpenConversarMenu(Ped* ped)
 
 
 // V98: usada pela "auto abordagem": escolhe uma conversa aleatoria e toca (sem abrir menu)
-void Conversas::StartRandomConversation(Ped* ped)
+void Conversations::StartRandomConversation(Ped* ped)
 {
     if (!ped || !Peds::IsValid(ped))
         return;

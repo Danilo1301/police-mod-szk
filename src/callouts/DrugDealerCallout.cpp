@@ -5,7 +5,7 @@
 #include "../CleoFunctions.h"
 #include "../ScriptTask.h"
 #include "../ModelLoader.h"
-#include "../Biqueiras.h"
+#include "../DrugSpots.h"
 #include "../Peds.h"
 #include "../InventoryItemManager.h"
 
@@ -25,7 +25,7 @@ void DrugDealerCallout::OnAccept()
 {
     BottomMessage::SetMessage(GetTranslatedText("t_go_to_the_report_location_on_map"), 3000);
 
-    auto location = Biqueiras::GetRandomCloseBiqueira(GetPlayerPosition());
+    auto location = DrugSpots::GetRandomCloseDrugSpot(GetPlayerPosition());
 
     int marker = CreateMarker(location.position.x, location.position.y, location.position.z, 0, 3, 3);
 

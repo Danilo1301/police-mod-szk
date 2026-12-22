@@ -1,3 +1,3 @@
 - é preciso adicionar suporte pras traduções em praticamente tudo que for viável
 - as chaves das localization e as pastas da /policeModSZK/data não podem ser em português
-- quando for modificação no código de lógica do mod (pelo claude code), não precisa verificar se compila td certo
+- quando for modificação no código de lógica do mod (pelo claude code), não precisa verificar se compila td certo. exceto se for uma refratoração grande

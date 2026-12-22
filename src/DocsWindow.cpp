@@ -10,7 +10,6 @@
 #include "RadioSounds.h"
 #include "RadioWindow.h"
 #include "FriskPanel.h"
-#include "Names.h"
 #include "VoiceSettings.h"
 
 void DocsWindow::ShowRG(Ped* ped)
@@ -43,12 +42,8 @@ void DocsWindow::PlayRGVoice(Ped* ped)
     if (!ped) return;
 
     // -- VOZ RG: 1) NOME  2) apos 3s MANDADO --
-    // Log: Group not find N87 = wavs Nxx nao carregados (corrigido no AudioCollection)
     if (VoiceSettings::Id())
     {
-        std::string nameCode = ped->nameAudioCode;
-        if (nameCode.empty())
-            nameCode = Names::GetAudioCode(ped->name);
         const bool wanted = ped->flags.wantedByJustice;
 
         auto playWarrant = [wanted]() {
@@ -56,7 +51,7 @@ void DocsWindow::PlayRGVoice(Ped* ped)
                 BottomMessage::SetMessage(GetTranslatedText("t_open_arrest_warrant"), 4000);
             else
                 BottomMessage::SetMessage(GetTranslatedText("suspect_with_no_warrant"), 4000);
-            const char* key = wanted ? "mandado_sim" : "mandado_nao";
+            const char* key = wanted ? "warrant_yes" : "warrant_no";
             AudioVariationGroup* wg = AudioCollection::GetGroup(key);
             if (!wg) return;
             auto wa = wg->GetRandomAudio();
@@ -68,12 +63,9 @@ void DocsWindow::PlayRGVoice(Ped* ped)
         BottomMessage::SetMessage(GetTranslatedText("t_label_name") + ped->name, 3500);
 
         IAudio* nameAudio = nullptr;
-        if (!nameCode.empty())
-        {
-            AudioVariationGroup* ng = AudioCollection::GetGroup(nameCode);
-            if (ng)
-                nameAudio = ng->GetRandomAudio();
-        }
+        AudioVariationGroup* ng = AudioCollection::GetGroup("name_" + ped->name);
+        if (ng)
+            nameAudio = ng->GetRandomAudio();
 
         if (nameAudio)
         {

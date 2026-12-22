@@ -8,7 +8,7 @@ Mod de polícia para GTA SA Mobile, em 32 e 64 bits.
 
 Antes de instalar o mod, você precisa ter o [AML (AndroidModLoader)](https://github.com/RusJJ/AndroidModLoader) no seu jogo e os mods abaixo.
 
-### MenuSZK (libmenuSZK), versão recomendada 2.2.0
+### MenuSZK (libMenuSZK), versão recomendada 2.2.1 ou mais recente
 Obrigatório. Faz os menus, widgets e sons.
 Github: https://github.com/Danilo1301/menu-szk
 

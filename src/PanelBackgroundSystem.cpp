@@ -62,7 +62,7 @@ namespace
         auto* root = ui::Box::Root();
         if (!root) return;
 
-        const std::string img = modData->GetFileFromAssets("extras/fundo_painel.png");
+        const std::string img = modData->GetFileFromAssets("extras/panel_background.png");
 
         s_cont = ui::Box::Create("panel_bg_fundo");
         s_cont->localOffset = CVector2D(s_x, s_y);

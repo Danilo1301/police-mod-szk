@@ -29,8 +29,8 @@
 #include "CNHWindow.h"
 #include "TicketWindow.h"
 #include "FriskWindow.h"
-#include "Conversas.h"
-#include "Bafometro.h"
+#include "Conversations.h"
+#include "Breathalyzer.h"
 #include "BackupUnits.h"
 #include "callouts/ScientificPoliceCallout.h"
 
@@ -1580,7 +1580,7 @@ void Pullover::OpenPedMenu(Ped* ped)
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
-            Bafometro::PerformTest(p);
+            Breathalyzer::PerformTest(p);
         });
     }
 
@@ -1590,7 +1590,7 @@ void Pullover::OpenPedMenu(Ped* ped)
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
-            Conversas::OpenConversarMenu(p);
+            Conversations::OpenConversationMenu(p);
         });
     }
 
@@ -1896,7 +1896,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
                 BottomMessage::SetMessage(GetTranslatedText("t_invalid_suspect"), 2500);
                 return;
             }
-            Bafometro::PerformTest(ped);
+            Breathalyzer::PerformTest(ped);
         });
     }
 
@@ -2119,7 +2119,7 @@ void Pullover::OpenPassengerPedMenu(Ped* ped, int vehicleRef)
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
-            Conversas::OpenConversarMenu(p);
+            Conversations::OpenConversationMenu(p);
         });
     }
 
@@ -2596,7 +2596,7 @@ static void AutoRunStep(int stepId, int pedRef, int token)
         case AA_FRISK: Pullover::MandarRevistarPed(p, true); break;   // mesma animacao/fala do "Mandar revistar", sem abrir o painel
         case AA_RG:    AutoStepAskDoc(pedRef, token, false); break;
         case AA_CNH:   AutoStepAskDoc(pedRef, token, true); break;
-        case AA_TALK:  Conversas::StartRandomConversation(p); break;
+        case AA_TALK:  Conversations::StartRandomConversation(p); break;
         default: break;
     }
 }

@@ -5,7 +5,7 @@
 #include "Vehicle.h"
 #include <map>
 
-class Bafometro
+class Breathalyzer
 {
 public:
     static void Initialize();

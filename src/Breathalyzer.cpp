@@ -1,4 +1,4 @@
-#include "Bafometro.h"
+#include "Breathalyzer.h"
 
 #include "ModData.h"
 #include "BottomMessage.h"
@@ -13,24 +13,24 @@
 #include <vector>
 #include <iomanip>
 
-float Bafometro::chanceLow = 0.7f;
-float Bafometro::chanceMid = 0.2f;
-float Bafometro::chanceHigh = 0.1f;
-bool Bafometro::s_loaded = false;
-std::map<int, float> Bafometro::s_resultsByPed;
+float Breathalyzer::chanceLow = 0.7f;
+float Breathalyzer::chanceMid = 0.2f;
+float Breathalyzer::chanceHigh = 0.1f;
+bool Breathalyzer::s_loaded = false;
+std::map<int, float> Breathalyzer::s_resultsByPed;
 
-std::string Bafometro::GetFolder()
+std::string Breathalyzer::GetFolder()
 {
     // mods/data/policeModSZK/data/breathalyzer/
     return modData->GetFile("data/breathalyzer");
 }
 
-void Bafometro::Initialize()
+void Breathalyzer::Initialize()
 {
     LoadSettings();
 }
 
-void Bafometro::LoadSettings()
+void Breathalyzer::LoadSettings()
 {
     ModData::CreateFolder(modData->GetFile("data"));
     std::string folder = GetFolder();
@@ -59,7 +59,7 @@ void Bafometro::LoadSettings()
                  " high=" + std::to_string(chanceHigh));
 }
 
-void Bafometro::SaveSettings()
+void Breathalyzer::SaveSettings()
 {
     std::string folder = GetFolder();
     ModData::CreateFolder(folder);
@@ -72,7 +72,7 @@ void Bafometro::SaveSettings()
     ini.SaveToFile(path);
 }
 
-float Bafometro::RollResult()
+float Breathalyzer::RollResult()
 {
     if (!s_loaded)
         LoadSettings();
@@ -109,7 +109,7 @@ float Bafometro::RollResult()
     return value;
 }
 
-float Bafometro::GetOrCreateResult(int pedRef)
+float Breathalyzer::GetOrCreateResult(int pedRef)
 {
     auto it = s_resultsByPed.find(pedRef);
     if (it != s_resultsByPed.end())
@@ -120,7 +120,7 @@ float Bafometro::GetOrCreateResult(int pedRef)
     return value;
 }
 
-void Bafometro::ShowResultMessage(float result)
+void Breathalyzer::ShowResultMessage(float result)
 {
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(2) << result;
@@ -150,7 +150,7 @@ void Bafometro::ShowResultMessage(float result)
         BottomMessage::SetMessage(msg, 5000);
 }
 
-void Bafometro::PerformTest(Ped* ped)
+void Breathalyzer::PerformTest(Ped* ped)
 {
     if (!ped || !Peds::IsValid(ped) || !ACTOR_DEFINED(ped->ref))
     {

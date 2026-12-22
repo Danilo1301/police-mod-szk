@@ -4355,7 +4355,7 @@ namespace
     float s_panelX = 560.f, s_panelY = 150.f;
     int   s_panelSize = 80;         // % (30..150)
     bool  s_showBadge = true;                       // mostra o brasao (quadrado do topo esquerdo)
-    std::string s_badgeFile = "brasao.png";         // arquivo dentro de assets/computer/badge/
+    std::string s_badgeFile = "badge.png";         // arquivo dentro de assets/computer/badge/
     std::string s_widgetIconFile = "widget_computer.png"; // arquivo dentro de assets/computer/widget/
 
     std::string IniPath()     { return modData->GetFile("settingscomputer.ini"); }
@@ -6231,6 +6231,7 @@ void BoardComputer::LoadSettings()
     s_showBadge = ini.GetInt("computer", "show_badge", 1) != 0;
     {
         std::string b = ini.Get("computer", "badge_png", s_badgeFile);
+        if (b == "brasao.png") b = "badge.png";   // nome antigo salvo no settings
         if (b != s_badgeFile) { s_badgeFile = b; s_needBadgeRefresh = true; }
         std::string w = ini.Get("computer", "widget_icon", s_widgetIconFile);
         if (w.empty()) w = "widget_computer.png";

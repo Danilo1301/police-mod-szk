@@ -43,10 +43,10 @@
 #include "MotorSystem.h"
 #include "PanelBackgroundSystem.h"
 #include "PoliceVehicles.h"
-#include "Biqueiras.h"
+#include "DrugSpots.h"
 #include "TicketWindow.h"
-#include "Conversas.h"
-#include "Bafometro.h"
+#include "Conversations.h"
+#include "Breathalyzer.h"
 #include <cstddef>
 
 bool hasFirstUpdated = false;
@@ -395,8 +395,9 @@ void PoliceMod::OnFirstUpdate()
     PoliceBases::Initialize();
     Hospital::Initialize();
 
-    Biqueiras::Initialize();
+    DrugSpots::Initialize();
     RadioSounds::Initialize();
+    Names::Initialize();    // antes dos audios: os wavs sao carregados pelo nome
     AudioCollection::Initialize();
     BottomMessage::Initialize();
     DispatchPanel::Initialize();
@@ -406,10 +407,9 @@ void PoliceMod::OnFirstUpdate()
     RadioWindow::Initialize();
     BackupUnits::Initialize();
     DualPatrol::Initialize();
-    Names::Initialize();
     TicketWindow::LoadFines();
-    Conversas::Initialize();
-    Bafometro::Initialize();
+    Conversations::Initialize();
+    Breathalyzer::Initialize();
 
     Callouts::Initialize();
     NearbyStolenSystem::Initialize();

@@ -3,7 +3,7 @@
 #include "pch.h"
 
 // Fundo ilustrativo atras dos widgets de luz / porta / farol (motor).
-// Textura: assets/extras/fundo_painel.png
+// Textura: assets/extras/panel_background.png
 class PanelBackgroundSystem
 {
 public:

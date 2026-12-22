@@ -4,9 +4,9 @@
 
 #include "Location.h"
 
-class Biqueiras {
+class DrugSpots {
 public:
     static void Initialize();
 
-    static Location GetRandomCloseBiqueira(CVector point);
+    static Location GetRandomCloseDrugSpot(CVector point);
 };

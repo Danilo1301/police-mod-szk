@@ -1,9 +1,9 @@
 #include <algorithm>
-#include "Biqueiras.h"
+#include "DrugSpots.h"
 #include "CleoFunctions.h"
 #include "pch.h"
 
-std::vector<Location> g_biqueiras;
+std::vector<Location> g_drugSpots;
 
 // 0 = LS, 1 = SF, 2 = LV (mesmo criterio do mod)
 static int CityOfPos(const CVector& p)
@@ -34,14 +34,14 @@ static int ClosestCityToPlayer()
     return best;
 }
 
-void Biqueiras::Initialize()
+void DrugSpots::Initialize()
 {
-    g_biqueiras.clear();
+    g_drugSpots.clear();
     auto add = [](float x, float y, float z, float rz = 0.0f) {
         Location location;
         location.position = CVector(x, y, z);
         location.rotation = CVector(0, 0, rz);
-        g_biqueiras.push_back(location);
+        g_drugSpots.push_back(location);
     };
 
     // Originais LS
@@ -60,15 +60,15 @@ void Biqueiras::Initialize()
     add(-2617.34f, -174.83f, 4.34f);
 }
 
-Location Biqueiras::GetRandomCloseBiqueira(CVector point)
+Location DrugSpots::GetRandomCloseDrugSpot(CVector point)
 {
     Location empty;
-    if (g_biqueiras.empty()) return empty;
+    if (g_drugSpots.empty()) return empty;
 
     std::vector<Location> pool;
     int playerCity = ClosestCityToPlayer();
 
-    for (auto& loc : g_biqueiras)
+    for (auto& loc : g_drugSpots)
     {
         if (!g_acceptCalloutsOtherCities)
         {
@@ -78,7 +78,7 @@ Location Biqueiras::GetRandomCloseBiqueira(CVector point)
         pool.push_back(loc);
     }
     if (pool.empty())
-        pool = g_biqueiras;
+        pool = g_drugSpots;
 
     // Se outras cidades = 0: sorteia entre as 3 mais proximas da cidade
     // Se outras cidades = 1: qualquer da lista (nao forca as mais proximas)

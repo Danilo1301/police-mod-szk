@@ -55,110 +55,110 @@ void AudioCollection::Initialize()
         // --- GRUPOS DE ÁUDIO DO DIÁLOGO (PARTE 1) ---
 
     // 1. ARMA
-    { auto g = CreateGroup("arm_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_p1.wav")); }
-    { auto g = CreateGroup("arm_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_p2.wav")); }
-    { auto g = CreateGroup("arm_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_p3.wav")); }
-    { auto g = CreateGroup("arm_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_p4.wav")); }
-    { auto g = CreateGroup("arm_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_r1.wav")); }
-    { auto g = CreateGroup("arm_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_r2.wav")); }
-    { auto g = CreateGroup("arm_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_r3.wav")); }
-    { auto g = CreateGroup("arm_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_r4.wav")); }
-    { auto g = CreateGroup("arm_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/arm_r5.wav")); }
+    { auto g = CreateGroup("weapon_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_q1.wav")); }
+    { auto g = CreateGroup("weapon_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_q2.wav")); }
+    { auto g = CreateGroup("weapon_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_q3.wav")); }
+    { auto g = CreateGroup("weapon_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_q4.wav")); }
+    { auto g = CreateGroup("weapon_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_a1.wav")); }
+    { auto g = CreateGroup("weapon_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_a2.wav")); }
+    { auto g = CreateGroup("weapon_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_a3.wav")); }
+    { auto g = CreateGroup("weapon_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_a4.wav")); }
+    { auto g = CreateGroup("weapon_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/weapon_a5.wav")); }
 
     // 2. CALMA
-    { auto g = CreateGroup("cal_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_p1.wav")); }
-    { auto g = CreateGroup("cal_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_p2.wav")); }
-    { auto g = CreateGroup("cal_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_p3.wav")); }
-    { auto g = CreateGroup("cal_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_p4.wav")); }
-    { auto g = CreateGroup("cal_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_r1.wav")); }
-    { auto g = CreateGroup("cal_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_r2.wav")); }
-    { auto g = CreateGroup("cal_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_r3.wav")); }
-    { auto g = CreateGroup("cal_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_r4.wav")); }
-    { auto g = CreateGroup("cal_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/cal_r5.wav")); }
+    { auto g = CreateGroup("calm_down_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_q1.wav")); }
+    { auto g = CreateGroup("calm_down_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_q2.wav")); }
+    { auto g = CreateGroup("calm_down_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_q3.wav")); }
+    { auto g = CreateGroup("calm_down_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_q4.wav")); }
+    { auto g = CreateGroup("calm_down_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_a1.wav")); }
+    { auto g = CreateGroup("calm_down_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_a2.wav")); }
+    { auto g = CreateGroup("calm_down_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_a3.wav")); }
+    { auto g = CreateGroup("calm_down_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_a4.wav")); }
+    { auto g = CreateGroup("calm_down_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/calm_down_a5.wav")); }
 
     // 3. DOCUMENTOS
-    { auto g = CreateGroup("doc_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_p1.wav")); }
-    { auto g = CreateGroup("doc_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_p2.wav")); }
-    { auto g = CreateGroup("doc_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_p3.wav")); }
-    { auto g = CreateGroup("doc_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_p4.wav")); }
-    { auto g = CreateGroup("doc_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_r1.wav")); }
-    { auto g = CreateGroup("doc_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_r2.wav")); }
-    { auto g = CreateGroup("doc_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_r3.wav")); }
-    { auto g = CreateGroup("doc_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_r4.wav")); }
-    { auto g = CreateGroup("doc_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/doc_r5.wav")); }
+    { auto g = CreateGroup("documents_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_q1.wav")); }
+    { auto g = CreateGroup("documents_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_q2.wav")); }
+    { auto g = CreateGroup("documents_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_q3.wav")); }
+    { auto g = CreateGroup("documents_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_q4.wav")); }
+    { auto g = CreateGroup("documents_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_a1.wav")); }
+    { auto g = CreateGroup("documents_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_a2.wav")); }
+    { auto g = CreateGroup("documents_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_a3.wav")); }
+    { auto g = CreateGroup("documents_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_a4.wav")); }
+    { auto g = CreateGroup("documents_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/documents_a5.wav")); }
 
     // 4. DROGAS
-    { auto g = CreateGroup("drg_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_p1.wav")); }
-    { auto g = CreateGroup("drg_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_p2.wav")); }
-    { auto g = CreateGroup("drg_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_p3.wav")); }
-    { auto g = CreateGroup("drg_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_p4.wav")); }
-    { auto g = CreateGroup("drg_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_r1.wav")); }
-    { auto g = CreateGroup("drg_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_r2.wav")); }
-    { auto g = CreateGroup("drg_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_r3.wav")); }
-    { auto g = CreateGroup("drg_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_r4.wav")); }
-    { auto g = CreateGroup("drg_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drg_r5.wav")); }
+    { auto g = CreateGroup("drugs_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_q1.wav")); }
+    { auto g = CreateGroup("drugs_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_q2.wav")); }
+    { auto g = CreateGroup("drugs_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_q3.wav")); }
+    { auto g = CreateGroup("drugs_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_q4.wav")); }
+    { auto g = CreateGroup("drugs_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_a1.wav")); }
+    { auto g = CreateGroup("drugs_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_a2.wav")); }
+    { auto g = CreateGroup("drugs_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_a3.wav")); }
+    { auto g = CreateGroup("drugs_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_a4.wav")); }
+    { auto g = CreateGroup("drugs_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/drugs_a5.wav")); }
 
     // 5. ESTAVA INDO ONDE
-    { auto g = CreateGroup("eio_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/eio_p1.wav")); }
-    { auto g = CreateGroup("eio_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/eio_p2.wav")); }
-    { auto g = CreateGroup("eio_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/eio_p3.wav")); }
-    { auto g = CreateGroup("eio_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/eio_r1.wav")); }
-    { auto g = CreateGroup("eio_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/eio_r2.wav")); }
-    { auto g = CreateGroup("eio_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/eio_r3.wav")); }
+    { auto g = CreateGroup("where_going_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/where_going_q1.wav")); }
+    { auto g = CreateGroup("where_going_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/where_going_q2.wav")); }
+    { auto g = CreateGroup("where_going_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/where_going_q3.wav")); }
+    { auto g = CreateGroup("where_going_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/where_going_a1.wav")); }
+    { auto g = CreateGroup("where_going_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/where_going_a2.wav")); }
+    { auto g = CreateGroup("where_going_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/where_going_a3.wav")); }
     
     // 6. MORADIA
-    { auto g = CreateGroup("mor_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_p1.wav")); }
-    { auto g = CreateGroup("mor_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_p2.wav")); }
-    { auto g = CreateGroup("mor_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_p3.wav")); }
-    { auto g = CreateGroup("mor_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_p4.wav")); }
-    { auto g = CreateGroup("mor_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_r1.wav")); }
-    { auto g = CreateGroup("mor_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_r2.wav")); }
-    { auto g = CreateGroup("mor_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_r3.wav")); }
-    { auto g = CreateGroup("mor_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_r4.wav")); }
-    { auto g = CreateGroup("mor_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mor_r5.wav")); }
+    { auto g = CreateGroup("residence_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_q1.wav")); }
+    { auto g = CreateGroup("residence_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_q2.wav")); }
+    { auto g = CreateGroup("residence_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_q3.wav")); }
+    { auto g = CreateGroup("residence_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_q4.wav")); }
+    { auto g = CreateGroup("residence_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_a1.wav")); }
+    { auto g = CreateGroup("residence_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_a2.wav")); }
+    { auto g = CreateGroup("residence_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_a3.wav")); }
+    { auto g = CreateGroup("residence_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_a4.wav")); }
+    { auto g = CreateGroup("residence_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/residence_a5.wav")); }
 
     // 7. MOTIVO ABORDAGEM
-    { auto g = CreateGroup("mt_p1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_p1.wav")); }
-    { auto g = CreateGroup("mt_p2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_p2.wav")); }
-    { auto g = CreateGroup("mt_p3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_p3.wav")); }
-    { auto g = CreateGroup("mt_p4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_p4.wav")); }
-    { auto g = CreateGroup("mt_r1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_r1.wav")); }
-    { auto g = CreateGroup("mt_r2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_r2.wav")); }
-    { auto g = CreateGroup("mt_r3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_r3.wav")); }
-    { auto g = CreateGroup("mt_r4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/mt_r4.wav")); }
+    { auto g = CreateGroup("stop_reason_q1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_q1.wav")); }
+    { auto g = CreateGroup("stop_reason_q2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_q2.wav")); }
+    { auto g = CreateGroup("stop_reason_q3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_q3.wav")); }
+    { auto g = CreateGroup("stop_reason_q4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_q4.wav")); }
+    { auto g = CreateGroup("stop_reason_a1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_a1.wav")); }
+    { auto g = CreateGroup("stop_reason_a2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_a2.wav")); }
+    { auto g = CreateGroup("stop_reason_a3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_a3.wav")); }
+    { auto g = CreateGroup("stop_reason_a4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/stop_reason_a4.wav")); }
 
     // 8. O QUE ESTÁ FAZENDO
-    { auto g = CreateGroup("oq_p1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_p1.wav")); }
-    { auto g = CreateGroup("oq_p2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_p2.wav")); }
-    { auto g = CreateGroup("oq_p3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_p3.wav")); }
-    { auto g = CreateGroup("oq_p4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_p4.wav")); }
-    { auto g = CreateGroup("oq_r1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_r1.wav")); }
-    { auto g = CreateGroup("oq_r2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_r2.wav")); }
-    { auto g = CreateGroup("oq_r3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_r3.wav")); }
-    { auto g = CreateGroup("oq_r4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_r4.wav")); }
-    { auto g = CreateGroup("oq_r5");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/oq_r5.wav")); }
+    { auto g = CreateGroup("what_doing_q1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_q1.wav")); }
+    { auto g = CreateGroup("what_doing_q2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_q2.wav")); }
+    { auto g = CreateGroup("what_doing_q3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_q3.wav")); }
+    { auto g = CreateGroup("what_doing_q4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_q4.wav")); }
+    { auto g = CreateGroup("what_doing_a1");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_a1.wav")); }
+    { auto g = CreateGroup("what_doing_a2");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_a2.wav")); }
+    { auto g = CreateGroup("what_doing_a3");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_a3.wav")); }
+    { auto g = CreateGroup("what_doing_a4");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_a4.wav")); }
+    { auto g = CreateGroup("what_doing_a5");  g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/what_doing_a5.wav")); }
 
     // 9. PASSAGEM
-    { auto g = CreateGroup("pas_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_p1.wav")); }
-    { auto g = CreateGroup("pas_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_p2.wav")); }
-    { auto g = CreateGroup("pas_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_p3.wav")); }
-    { auto g = CreateGroup("pas_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_p4.wav")); }
-    { auto g = CreateGroup("pas_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_r1.wav")); }
-    { auto g = CreateGroup("pas_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_r2.wav")); }
-    { auto g = CreateGroup("pas_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_r3.wav")); }
-    { auto g = CreateGroup("pas_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_r4.wav")); }
-    { auto g = CreateGroup("pas_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/pas_r5.wav")); }
+    { auto g = CreateGroup("record_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_q1.wav")); }
+    { auto g = CreateGroup("record_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_q2.wav")); }
+    { auto g = CreateGroup("record_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_q3.wav")); }
+    { auto g = CreateGroup("record_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_q4.wav")); }
+    { auto g = CreateGroup("record_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_a1.wav")); }
+    { auto g = CreateGroup("record_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_a2.wav")); }
+    { auto g = CreateGroup("record_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_a3.wav")); }
+    { auto g = CreateGroup("record_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_a4.wav")); }
+    { auto g = CreateGroup("record_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/record_a5.wav")); }
 
     // 10. TRABALHO
-    { auto g = CreateGroup("trab_p1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_p1.wav")); }
-    { auto g = CreateGroup("trab_p2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_p2.wav")); }
-    { auto g = CreateGroup("trab_p3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_p3.wav")); }
-    { auto g = CreateGroup("trab_p4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_p4.wav")); }
-    { auto g = CreateGroup("trab_r1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_r1.wav")); }
-    { auto g = CreateGroup("trab_r2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_r2.wav")); }
-    { auto g = CreateGroup("trab_r3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_r3.wav")); }
-    { auto g = CreateGroup("trab_r4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_r4.wav")); }
-    { auto g = CreateGroup("trab_r5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/trab_r5.wav")); }
+    { auto g = CreateGroup("work_q1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_q1.wav")); }
+    { auto g = CreateGroup("work_q2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_q2.wav")); }
+    { auto g = CreateGroup("work_q3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_q3.wav")); }
+    { auto g = CreateGroup("work_q4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_q4.wav")); }
+    { auto g = CreateGroup("work_a1"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_a1.wav")); }
+    { auto g = CreateGroup("work_a2"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_a2.wav")); }
+    { auto g = CreateGroup("work_a3"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_a3.wav")); }
+    { auto g = CreateGroup("work_a4"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_a4.wav")); }
+    { auto g = CreateGroup("work_a5"); g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/work_a5.wav")); }
    
     {
         auto group = audioPlateCheck = CreateGroup("plate_check");
@@ -194,18 +194,16 @@ void AudioCollection::Initialize()
         auto group = CreateGroup("num_" + numStr);
         group->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/officer/numbers/STP_" + numStr + ".wav"));
     }
-    // Nomes N00..N101 SEMPRE (nao depende de GetNameAudioCount — log: Group not find N87)
+    // Audio do nome: assets/audios/names/<nome como esta no male.txt/female.txt>.wav
     {
-        for (int i = 0; i <= 101; ++i)
+        for (const std::string& name : Names::GetAllNames())
         {
-            char buf[16];
-            snprintf(buf, sizeof(buf), "N%02d", i);
-            auto g = CreateGroup(std::string(buf));
+            auto g = CreateGroup("name_" + name);
             if (g)
-                g->FindAndLoadAudioVariants(modData->GetFileFromAssets(std::string("audios/nomes/") + buf + ".wav"));
+                g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/names/" + name + ".wav"));
         }
-        { auto g = CreateGroup("mandado_sim"); if (g) g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/nomes/mandado_sim.wav")); }
-        { auto g = CreateGroup("mandado_nao"); if (g) g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/nomes/mandado_nao.wav")); }
+        { auto g = CreateGroup("warrant_yes"); if (g) g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/names/warrant_yes.wav")); }
+        { auto g = CreateGroup("warrant_no"); if (g) g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/names/warrant_no.wav")); }
         for (int i = 1; i <= 5; ++i) {
             auto g = CreateGroup("ped_stop_" + std::to_string(i));
             if (g) g->FindAndLoadAudioVariants(modData->GetFileFromAssets("audios/ped/ped_stop_" + std::to_string(i) + ".wav"));

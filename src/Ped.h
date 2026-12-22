@@ -91,7 +91,6 @@ public:
     std::string cpf;
     std::string birthDate;
     std::string name;
-    std::string nameAudioCode;
 
     std::string catHab;
     std::string cnhExpireDate;
