@@ -21,7 +21,7 @@ std::string PursuitCallout::GetBroadcastMessage()
     // English key expected in localizations; fallback string if missing
     auto t = GetTranslatedText("callout_pursuit_in_progress");
     if (t.empty() || t == "callout_pursuit_in_progress")
-        return "~y~[DISPATCH] ~w~Pursuit in progress reported in the area";
+        return GetTranslatedText("t_dispatch_pursuit");
     return t;
 }
 

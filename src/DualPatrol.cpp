@@ -45,7 +45,18 @@ int DualPatrol::selectedHeliSpeed = 100;
 int DualPatrol::selectedHeliAngle = 0;
 int DualPatrol::selectedHeliDirection = 0;
 bool DualPatrol::autoHeliEnabled = false;
-bool DualPatrol::autoPosition = false;
+bool DualPatrol::autoPosition = true;
+
+static int s_playerCarRef = -1; // viatura do jogador, mesmo quando ele esta a pe
+void DualPatrol::SetPlayerCar(int carRef) { s_playerCarRef = carRef; }
+
+static int GetPlayerCarAnchor()
+{
+    int actor = GetPlayerActor();
+    if (IS_CHAR_IN_ANY_CAR(actor)) return ACTOR_USED_CAR(actor);
+    if (s_playerCarRef > 0 && CAR_DEFINED(s_playerCarRef)) return s_playerCarRef;
+    return -1;
+}
 static int g_pendingGroundSpawns = 0;
 int DualPatrol::autoHeliOrbitSeconds = 10;
 
@@ -236,6 +247,20 @@ static std::vector<DualApoioVehicle> LoadApoioVehiclesFromIni(const std::string&
         }
     }
     flush();
+
+    // viaturas e helicopteros sempre em ordem crescente de ID (peds mantem a ordem do ini)
+    if (fileName != "backup_peds.ini")
+        std::stable_sort(list.begin(), list.end(), [](const DualApoioVehicle& a, const DualApoioVehicle& b) {
+            return a.vehicleModelId < b.vehicleModelId;
+        });
+    return list;
+}
+
+std::vector<std::pair<int, std::string>> DualPatrol::ListBackupVehicles(bool helicopters)
+{
+    std::vector<std::pair<int, std::string>> list;
+    for (const auto& v : LoadApoioVehiclesFromIni(helicopters ? "backup_helicopters.ini" : "backup_vehicles.ini", helicopters))
+        if (v.vehicleModelId > 0) list.push_back({ v.vehicleModelId, v.name });
     return list;
 }
 
@@ -667,7 +692,11 @@ void DualPatrol::SpawnEscortUnit(PoliceVehicleData* unit, bool forceHelicopter)
     // se o model_id do backup_helicopters.ini não estiver cadastrado lá, o heli nascia no chão.
     bool isHelicopter = forceHelicopter || IsModelAPoliceHelicopter(unit->vehicleModelId);
 
-    auto closePosition = GetPedPositionWithOffset(GetPlayerActor(), CVector(0, isHelicopter ? 40.0f : -12.0f, 0));
+    // viaturas nascem atras da viatura do jogador (atras do jogador so se ele nao tiver viatura)
+    const int anchorCar = isHelicopter ? -1 : GetPlayerCarAnchor();
+    auto closePosition = anchorCar > 0
+        ? GetCarPositionWithOffset(anchorCar, CVector(0, -12.0f, 0))
+        : GetPedPositionWithOffset(GetPlayerActor(), CVector(0, isHelicopter ? 40.0f : -12.0f, 0));
     auto spawnPosition = isHelicopter ? closePosition : GET_CLOSEST_CAR_NODE(closePosition.x, closePosition.y, closePosition.z);
 
     // Posicionamento automatico: posicao calculada na hora real do spawn (dentro do callback)
@@ -767,9 +796,9 @@ void DualPatrol::SpawnEscortUnit(PoliceVehicleData* unit, bool forceHelicopter)
             }
             if (!found)
             {
-                if (IS_CHAR_IN_ANY_CAR(pActor))
+                int pCar = GetPlayerCarAnchor();
+                if (pCar > 0)
                 {
-                    int pCar = ACTOR_USED_CAR(pActor);
                     base = GetCarPositionWithOffset(pCar, CVector(0, 0, 0));
                     baseHeading = GET_CAR_Z_ANGLE(pCar);
                 }
@@ -1059,6 +1088,10 @@ void DualPatrol::UpdateSirenSync()
 
 void DualPatrol::Update(int dt)
 {
+    {
+        int actor = GetPlayerActor();
+        if (actor > 0 && ACTOR_DEFINED(actor) && IS_CHAR_IN_ANY_CAR(actor)) s_playerCarRef = ACTOR_USED_CAR(actor);
+    }
     CheckIfVehiclesAreValid();
     RefreshHandleSnapshot();
 

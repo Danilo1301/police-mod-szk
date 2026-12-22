@@ -42,6 +42,9 @@ public:
     static void CreateMenu();
     static void CreateHeliMenu();
 
+    // {modelo, nome} de backup_vehicles.ini ou backup_helicopters.ini, em ordem de ID
+    static std::vector<std::pair<int, std::string>> ListBackupVehicles(bool helicopters);
+    static void SetPlayerCar(int carRef); // ultima viatura do jogador (referencia do spawn do comboio)
     static void SpawnEscortUnit(PoliceVehicleData* unit, bool forceHelicopter = false);
     static void SpawnEscortHeli(PoliceVehicleData* unit);
     // Orbit lock fixo em coordenada (assalto a banco etc.)

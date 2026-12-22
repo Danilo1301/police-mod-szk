@@ -4,7 +4,8 @@
 
 struct PoliceVehicleData
 {
-    std::string folderPath = "";
+    std::string folderPath = "";   // caminho sem ".ini" (o ultimo pedaco identifica a unidade)
+    std::string iniPath = "";      // .ini de onde a unidade foi lida
     std::string name = "";
     int vehicleModelId;
     int skinModelId;

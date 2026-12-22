@@ -3160,3 +3160,67 @@ NAO RESOLVIDO / PRECISA DE LOG:
  - "Parceiro que nem quis atirar": no log aparece um parceiro (1540) com lutando=0 por ~1 s ao descer da viatura (23:01:54), depois
    engaja. Se acontecer de novo, mande o log: o DIAG mostra carro/esperando/parado/posturaSusp de cada parceiro.
  - Parceiro dentro da viatura nao atira (regra antiga: "busy" se IS_CHAR_IN_ANY_CAR). Visto no log 23:01:46-52 (carro=1, hostis=6).
+
+
+======================================================================
+ALTERACOES_V241_POSTO_PONTOS_E_MARCADOR.txt
+======================================================================
+
+V241 - NAO COMPILADO NEM TESTADO EM JOGO (sem NDK aqui): rode build.bat / build.ps1 e instale os .so novos (32 e 64 bits).
+A logica nova dos templates do menu foi conferida com compilador de teste (stubs).
+
+1) POSTO DE GASOLINA - VARIOS PONTOS DE ABASTECIMENTO (ate 10)
+ Antes: Definir posto de gasolina > [posto] > Abastecer editava sempre o mesmo ponto (refuel1), entao definir de novo apagava o anterior.
+ Agora: Abastecer abre uma lista:
+   - "Definir novo ponto": cria um ponto NOVO na posicao do jogador (usa o primeiro slot livre) e salva na hora.
+   - "Ponto 1", "Ponto 2"...: lista dos pontos ja definidos; tocar abre o editor X/Y/Z (posicao do jogador / limpar).
+     "Limpar" remove aquele ponto.
+   - Limite de 10 pontos por posto (mensagem "Limite de 10 pontos neste posto").
+ Os postos antigos (refuel1..4) continuam funcionando. O .ini do posto agora aceita refuel1..refuel10.
+ Arquivos: src/GasolineSystem.h/.cpp (MAX_REFUEL_POINTS=10 em load/save/rebuild), src/TestWindow.cpp (OpenGasPointsMenu).
+
+2) MARCADOR VERMELHO DO POSTO - UM UNICO CONTROLE
+ Existiam duas opcoes: "Sumir com marcador vermelho" (Definir posto de gasolina) e "Marcador abastecimento" (menu de ajustes da
+ gasolina / show_refuel_marker no settings.ini). As duas escondiam o circulo, entao desligar a segunda fazia a primeira parecer quebrada.
+ Agora a opcao "Marcador abastecimento" e a chave show_refuel_marker NAO EXISTEM MAIS.
+ Fica so "Sumir com marcador vermelho":
+   Off = marcador vermelho aparece em todos os pontos de todos os postos (a pe ou no veiculo, ate 100 m);
+   On  = some em todos (o abastecimento continua funcionando, so o circulo fica invisivel).
+ show_refuel_marker antigo no settings.ini e ignorado.
+ Arquivos: GasolineSystem.cpp, ModData.cpp, pch.h, settings.ini.
+
+3) Textos novos (pt-br, ingles, espanhol, indonesio): t_posto_ponto_novo, t_posto_ponto, t_posto_ponto_definido, t_posto_ponto_limite.
+
+
+======================================================================
+ALTERACOES_V304.txt
+======================================================================
+
+Base e farda: so aplicam e mostram aviso embaixo; X avanca. Titulos sem versao.
+compilar.bat recompila so o que mudou.
+
+
+======================================================================
+ALTERACOES_V305.txt
+======================================================================
+
+V305 - Menu de inicio (64 bits)  [NAO compilado com NDK nem testado no jogo]
+- Servicos com as cores do "Escolher servico" das ocorrencias (azul, vermelho, amarelo, vermelho)
+- X da janela passa para a proxima etapa (no servico: Policia Militar); botao X vermelho removido
+  (em 32 bits o X vermelho continua: o menu antigo nao avisa o toque no X)
+- Viatura: toque so da spawn e mostra o nome embaixo; a lista continua aberta
+- Novo menu "Escolher remap" (depois da viatura, so com 2+ remaps)
+- Menu de testes > Selecao automatica: "Desativar escrita de selecao" e "Viatura de comboio" (padrao Off)
+- Comboio do inicio: 0..10 viaturas, 1..4 policiais, mesma viatura e remap, uma atras da outra
+
+
+======================================================================
+PORTE DO V310 PARA ESTE PROJETO
+======================================================================
+
+V241 a V310 (Twilight) portadas para o codigo atual. V306 a V310 nao tinham arquivo de log; vieram do codigo:
+- V309: viaturas/helicopteros em ordem de ID no comboio e no menu de inicio.
+- V310: viaturas do comboio nascem atras da viatura do jogador; "Iniciar" e "Pular tudo so desta vez" no menu de inicio.
+- Viaturas, helicopteros e IML: um .ini por viatura direto na pasta (o formato antigo em subpastas continua sendo lido).
+
+Nomes novos neste projeto: data/duty_start.ini (era data/selecao_automatica.ini) e textos t_gas_point_* / t_duty_start_*.

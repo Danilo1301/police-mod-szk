@@ -234,6 +234,8 @@ struct IWindow
 
     virtual IWindow* OpenColorMenu(CRGBA* color) = 0;
 
+    virtual IContainer* GetContainer() = 0;
+
     IEventListener<>* onClose;
 };
 

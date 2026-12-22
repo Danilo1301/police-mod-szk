@@ -742,7 +742,6 @@ inline std::string randomRENAVAM()
 // ===================== GASOLINE =====================
 // Secao [gasoline] no settings.ini do PoliceMod
 inline bool GASOLINE_ENABLED = false;
-inline bool GASOLINE_SHOW_REFUEL_MARKER = true;
 inline bool GASOLINE_SHOW_BORDER = true;      // gasoline1.png (borda/fundo)
 inline bool GASOLINE_SHOW_ICON = true;        // Icongasoline.png
 inline bool GASOLINE_SHOW_WORLD_BLIP = false; // blip 3D no mundo (perto)

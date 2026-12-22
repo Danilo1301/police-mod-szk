@@ -238,9 +238,9 @@ static void ActivateOnVehicle(Vehicle* v)
             s_blip3dTimerMs = 0.0f;
     }
 
-    std::string callType = "Denuncias relatam que ha um veiculo roubado na sua regiao";
-    std::string location = std::string("Placa: ") + s_announcedPlate;
-    std::string instruction = "Encontre o veiculo suspeito";
+    std::string callType = GetTranslatedText("t_dispatch_stolen_call");
+    std::string location = GetTranslatedText("t_dispatch_plate") + ": " + s_announcedPlate;
+    std::string instruction = GetTranslatedText("t_dispatch_stolen_instruction");
     int duration = CALLOUT_UI_DURATION_MS;
 
     // Computador de bordo: registra a denuncia

@@ -235,7 +235,8 @@ void Box::Sync()
     CRGBA bg = backgroundColor;
     if (!drawBackground) bg.a = 0;
     st.backgroundColor = bg;
-    st.backgroundColorClicked = highlightColor;
+    // toda caixa recebe toque: sem cor de destaque, o fundo continua igual (senao some e "pisca")
+    st.backgroundColorClicked = highlightColor.a ? highlightColor : bg;
     st.backgroundImage = bgPath;
 
     // ---- texto

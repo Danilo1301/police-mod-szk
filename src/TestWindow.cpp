@@ -29,8 +29,10 @@
 #include "WidgetUIGlobals.h"
 #include "PoliceBases.h"
 #include "Hospital.h"
+#include "DutyStart.h"
 #include "MapIcons.h"
 #include <functional>
+#include <type_traits>
 
 // definido mais abaixo (editores genericos)
 template <class W>
@@ -53,6 +55,11 @@ void TestWindow::OpenWindow()
             TestEquip();
         });
     }
+
+    window->AddButton(GetTranslatedText("t_duty_start_menu"), [window]() {
+        window->Close();
+        DutyStart::OpenSettingsMenu();
+    });
 
     // Computador de bordo: so o botao do menu proprio (X/Y/tamanho ficam la dentro)
     {
@@ -704,6 +711,11 @@ void TestWindow::OpenAuxFunctionsMenu()
 void TestWindow::OpenWidgetsMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText("t_widgets"), "");
+
+    window->AddButton(GetTranslatedText("t_duty_start_move_vest"), [window]() {
+        window->Close();
+        DutyStart::OpenVestConfigMenu();
+    });
 
     {
         window->AddButton(GetTranslatedText("t_widget_pullover"), [window]() {
@@ -1447,6 +1459,7 @@ template <class Ops> static void OpenPlaceEditMenu(typename Ops::T* b);
 template <class Ops> static void OpenPlaceDeleteMenu(typename Ops::T* b);
 template <class Ops> static void OpenPlacePosMenu(typename Ops::T* b, bool blip);
 template <class Ops> static void OpenPlaceIconMenu(typename Ops::T* b);
+static void OpenGasPointsMenu(GasStation* st);
 
 template <class Ops>
 static std::string PlaceName(typename Ops::T* b)
@@ -1513,7 +1526,10 @@ static void OpenPlaceEditMenu(typename Ops::T* b)
 
     window->AddButton(t.actionBtn, [window, b]() {
         window->Close();
-        OpenPlacePosMenu<Ops>(b, false);
+        if constexpr (std::is_same_v<Ops, GasOps>)
+            OpenGasPointsMenu(b); // posto: varios pontos de abastecimento
+        else
+            OpenPlacePosMenu<Ops>(b, false);
     });
 
     window->AddButton(GetTranslatedText("t_icon_btn"), [window, b]() {
@@ -1579,6 +1595,56 @@ static void OpenPlaceIconMenu(typename Ops::T* b)
             Ops::Save(b);
         },
         [b]() { OpenPlaceEditMenu<Ops>(b); });
+}
+
+// Posto de gasolina > Abastecer: "Definir novo ponto" cria um ponto NOVO na posicao do jogador
+// (sem apagar os anteriores) e lista os pontos existentes. Limite: GasStation::MAX_REFUEL_POINTS.
+static void OpenGasPointsMenu(GasStation* st)
+{
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
+        PlaceName<GasOps>(st) + " - " + GetTranslatedText("t_gas_station_refuel_title"), "");
+
+    auto isZero = [](const CVector& v) { return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f; };
+
+    window->AddButton(GetTranslatedText("t_gas_point_new"), [window, st, isZero]() {
+        int slot = -1;
+        for (int i = 0; i < GasStation::MAX_REFUEL_POINTS && slot < 0; ++i)
+            if (isZero(st->refuelPos[i])) slot = i;
+        if (slot < 0)
+        {
+            BottomMessage::SetMessage(GetTranslatedText("t_gas_point_limit"), 2500);
+            return;
+        }
+        st->refuelPos[slot] = GetPlayerPosition();
+        GasolineSystem::ApplyStationPositions(st);
+        GasolineSystem::SaveStation(st); // salva na hora
+        BottomMessage::SetMessage(GetTranslatedText("t_gas_point_set") + " " + std::to_string(slot + 1), 2000);
+        window->Close();
+        OpenGasPointsMenu(st); // reabre a lista ja com o ponto novo
+    });
+
+    for (int i = 0; i < GasStation::MAX_REFUEL_POINTS; ++i)
+    {
+        if (isZero(st->refuelPos[i])) continue;
+        const std::string label = GetTranslatedText("t_gas_point") + " " + std::to_string(i + 1);
+        window->AddButton(label, [window, st, i, label]() {
+            window->Close();
+            OpenPositionEditor(
+                PlaceName<GasOps>(st) + " - " + label,
+                &st->refuelPos[i],
+                [st]() {
+                    GasolineSystem::ApplyStationPositions(st);
+                    GasolineSystem::SaveStation(st); // salva na hora (Limpar remove o ponto)
+                },
+                [st]() { OpenGasPointsMenu(st); });
+        });
+    }
+
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window, st]() {
+        GasolineSystem::SaveStation(st);
+        window->Close();
+        OpenPlaceEditMenu<GasOps>(st);
+    });
 }
 
 void TestWindow::OpenHospitalListMenu() { OpenPlaceListMenu<HospitalOps>(); }

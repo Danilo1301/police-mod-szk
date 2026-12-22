@@ -59,7 +59,6 @@ float GasolineSystem::s_litersPer1000m = 8.0f;
 float GasolineSystem::s_tankCapacity = 60.0f;
 float GasolineSystem::s_secondsPer10Liters = 3.0f;
 float GasolineSystem::s_idleLitersPerMin = 0.5f;
-bool GasolineSystem::s_showRefuelMarker = true;
 bool GasolineSystem::s_showBorder = true;
 bool GasolineSystem::s_showIcon = true;
 bool GasolineSystem::s_showWorldBlip = false;
@@ -130,7 +129,6 @@ bool GasolineSystem::IsEnabled() { return s_enabled; }
 void GasolineSystem::SyncConfigFromGlobals()
 {
     s_enabled = GASOLINE_ENABLED;
-    s_showRefuelMarker = GASOLINE_SHOW_REFUEL_MARKER;
     s_showBorder = true; // borda sempre ativa (sem toggle)
     s_showIcon = GASOLINE_SHOW_ICON;
     s_showWorldBlip = GASOLINE_SHOW_WORLD_BLIP;
@@ -191,7 +189,7 @@ void GasolineSystem::RebuildPoints(GasStation* st)
 
     auto isZero = [](const CVector& v) { return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f; };
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < GasStation::MAX_REFUEL_POINTS; ++i)
     {
         if (isZero(st->refuelPos[i])) continue;
         RefuelPoint rp;
@@ -216,14 +214,14 @@ void GasolineSystem::RebuildPoints(GasStation* st)
         if (p.checkpoint)
         {
             p.checkpoint->radius = p.radius;
-            p.checkpoint->hidden = (GAS_HIDE_CIRCLE != 0) || !GASOLINE_SHOW_REFUEL_MARKER;
+            p.checkpoint->hidden = (GAS_HIDE_CIRCLE != 0); // unico controle do marcador vermelho (vale para todos os pontos)
         }
     }
 }
 
 void GasolineSystem::ApplyCircleSettings()
 {
-    const bool hide = (GAS_HIDE_CIRCLE != 0) || !GASOLINE_SHOW_REFUEL_MARKER;
+    const bool hide = (GAS_HIDE_CIRCLE != 0);
     for (auto st : s_stations)
     {
         if (!st) continue;
@@ -279,7 +277,7 @@ void GasolineSystem::LoadStations()
         station->basePosition.y = (float)ini.GetDouble("Posto", "base_position_y", 0.0);
         station->basePosition.z = (float)ini.GetDouble("Posto", "base_position_z", 0.0);
 
-        for (int i = 1; i <= 4; ++i)
+        for (int i = 1; i <= GasStation::MAX_REFUEL_POINTS; ++i)
         {
             float x = (float)ini.GetDouble("Posto", "refuel" + std::to_string(i) + "_x", -99999.0);
             float y = (float)ini.GetDouble("Posto", "refuel" + std::to_string(i) + "_y", -99999.0);
@@ -377,7 +375,7 @@ void GasolineSystem::SaveStation(GasStation* st)
 
     // Posto novo sem nenhuma posicao: nao gera arquivo vazio
     if (!st->saved && isZero(st->basePosition) &&
-        isZero(st->refuelPos[0]) && isZero(st->refuelPos[1]) && isZero(st->refuelPos[2]) && isZero(st->refuelPos[3]))
+        std::all_of(std::begin(st->refuelPos), std::end(st->refuelPos), isZero))
         return;
 
     std::string parent = modData->GetFile("data/gas_stations");
@@ -393,7 +391,7 @@ void GasolineSystem::SaveStation(GasStation* st)
     if (ini.Get("Posto", "name", "").empty() && ini.Get("Posto", "nome", "").empty())
         ini.Set("Posto", "name", st->displayName);
     ini.SetCVector("Posto", "base_position", st->basePosition);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < GasStation::MAX_REFUEL_POINTS; ++i)
     {
         std::string key = "refuel" + std::to_string(i + 1);
         // O loader le -99999 como "nao definido"; so escreve se ja existia ou se tem valor
@@ -1560,8 +1558,8 @@ void GasolineSystem::OpenTestMenu()
         w->AddButton(GetTranslatedText("t_back_2"), [w](){ w->Close(); OpenTestMenu(); });
     };
 
-    static int enabled, world, custom, marker, low, lowPct, heliLow, heliPct;
-    enabled=GASOLINE_ENABLED?1:0; world=GASOLINE_SHOW_WORLD_BLIP?1:0; custom=GASOLINE_USE_CUSTOM_COLOR?1:0; marker=GASOLINE_SHOW_REFUEL_MARKER?1:0;
+    static int enabled, world, custom, low, lowPct, heliLow, heliPct;
+    enabled=GASOLINE_ENABLED?1:0; world=GASOLINE_SHOW_WORLD_BLIP?1:0; custom=GASOLINE_USE_CUSTOM_COLOR?1:0;
     low=GASOLINE_LOW_FUEL_WARNING?1:0; lowPct=(int)GASOLINE_LOW_FUEL_PERCENT; heliLow=GASOLINE_HELI_LOW_FUEL_WARNING?1:0; heliPct=(int)GASOLINE_HELI_LOW_FUEL_PERCENT;
     auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_gas_adjust"), "");
     auto en=w->AddIntOptions(GetTranslatedText("t_gas_system_on_off"),&enabled,0,1, 1);en->onValueChange->Add([](){GASOLINE_ENABLED=enabled!=0;SyncConfigFromGlobals();});
@@ -1569,7 +1567,6 @@ void GasolineSystem::OpenTestMenu()
     w->AddButton(GetTranslatedText("t_icongasoline"), [w,openIcon](){w->Close();openIcon();});
     w->AddButton(GetTranslatedText("t_colored_bar"), [w,openFill](){w->Close();openFill();});
     w->AddButton(GetTranslatedText("t_reserve_gas"), [w,openReserve](){w->Close();openReserve();});
-    auto m=w->AddIntOptions(GetTranslatedText("t_refuel_marker"),&marker,0,1, 1);m->onValueChange->Add([save](){GASOLINE_SHOW_REFUEL_MARKER=marker!=0;save();});
     auto wb=w->AddIntOptions(GetTranslatedText("t_world_blip"),&world,0,1, 1);wb->onValueChange->Add([save](){GASOLINE_SHOW_WORLD_BLIP=world!=0;save();});
     auto cc=w->AddIntOptions(GetTranslatedText("t_custom_color"),&custom,0,1, 1);cc->onValueChange->Add([save](){GASOLINE_USE_CUSTOM_COLOR=custom!=0;save();});
     auto lw=w->AddIntOptions(GetTranslatedText("t_low_fuel_warning"),&low,0,1, 1);lw->onValueChange->Add([save](){GASOLINE_LOW_FUEL_WARNING=low!=0;save();});

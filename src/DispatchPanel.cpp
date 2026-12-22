@@ -431,13 +431,18 @@ void DispatchPanel::Show(const std::string& callType, const std::string& locatio
 {
     if (!s_root) return;
 
+    // textos fixos no idioma atual (pode mudar depois do Initialize)
+    s_title1->text = GetTranslatedText("t_dispatch_title");
+    s_title2->text = GetTranslatedText("t_dispatch_subtitle");
+    s_infoHeader->text = GetTranslatedText("t_dispatch_info");
+
     s_lastCallType = callType;
     s_lastLocation = location;
     s_lastInstruction = instruction;
     s_lastDurationMs = durationMs > 0 ? durationMs : 12000;
     s_hasLast = true;
 
-    std::string callFull = std::string("Chamado: ") + callType;
+    std::string callFull = GetTranslatedText("t_dispatch_call") + ": " + callType;
     std::vector<std::string> callLines;
     WrapText(callFull, MAX_CHARS_PER_LINE, 3, callLines);
     s_callLine1->text = callLines[0];
@@ -446,11 +451,11 @@ void DispatchPanel::Show(const std::string& callType, const std::string& locatio
 
     // Se ja vier com prefixo "Placa:", nao coloca "Local:" (ex.: veiculo roubado na regiao)
     std::string locFull;
-    if (location.size() >= 6 &&
-        (location.compare(0, 6, "Placa:") == 0 || location.compare(0, 6, "placa:") == 0))
+    const std::string platePrefix = GetTranslatedText("t_dispatch_plate") + ":";
+    if (location.compare(0, platePrefix.size(), platePrefix) == 0)
         locFull = location;
     else
-        locFull = std::string("Local: ") + location;
+        locFull = GetTranslatedText("t_dispatch_location") + ": " + location;
     if ((int)locFull.size() > MAX_CHARS_PER_LINE)
         locFull = locFull.substr(0, MAX_CHARS_PER_LINE - 3) + "...";
     s_locationLabel->text = locFull;

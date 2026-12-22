@@ -39,7 +39,7 @@ Video tutorial (recorded with an old version): https://youtu.be/cx6SPqwhN8o
 
 ## How to use
 
-1. Start the game and tap the **vest button** at the top of the screen. This starts the mod: you go on duty, get the uniform and weapons, and the other buttons show up
+1. Start the game and tap the **vest button** at the top of the screen. This opens the duty start menu: choose the service, police station, uniform, partners, weapons and vehicle. At the end, the other buttons show up. Each step can be turned off in the test menu, under **Automatic selection**
 2. **Hand button**: pull over pedestrians and vehicles
 3. **Radio button**: opens the police radio. Use the arrows to change screens, the select button to choose and the close button to go back
 

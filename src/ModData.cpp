@@ -579,7 +579,6 @@ void ModData::LoadSettings()
 
     // ===================== GASOLINE =====================
     GASOLINE_ENABLED = ini.GetBool("gasoline", "enabled", GASOLINE_ENABLED);
-    GASOLINE_SHOW_REFUEL_MARKER = ini.GetBool("gasoline", "show_refuel_marker", GASOLINE_SHOW_REFUEL_MARKER);
     GASOLINE_SHOW_BORDER = ini.GetBool("gasoline", "show_border", GASOLINE_SHOW_BORDER);
     GASOLINE_SHOW_ICON = ini.GetBool("gasoline", "show_icon", GASOLINE_SHOW_ICON);
     GASOLINE_SHOW_WORLD_BLIP = ini.GetBool("gasoline", "show_world_blip", GASOLINE_SHOW_WORLD_BLIP);
@@ -915,7 +914,6 @@ void ModData::SaveSettings()
 
     // ===================== GASOLINE =====================
     ini.SetBool("gasoline", "enabled", GASOLINE_ENABLED);
-    ini.SetBool("gasoline", "show_refuel_marker", GASOLINE_SHOW_REFUEL_MARKER);
     ini.SetBool("gasoline", "show_border", GASOLINE_SHOW_BORDER);
     ini.SetBool("gasoline", "show_icon", GASOLINE_SHOW_ICON);
     ini.SetBool("gasoline", "show_world_blip", GASOLINE_SHOW_WORLD_BLIP);
@@ -1080,7 +1078,6 @@ void ModData::SaveSettings()
             f << "position_y = " << g_widgetsStartPosition.y << "\n\n";
             f << "[gasoline]\n";
             f << "enabled = " << (GASOLINE_ENABLED ? 1 : 0) << "\n";
-            f << "show_refuel_marker = " << (GASOLINE_SHOW_REFUEL_MARKER ? 1 : 0) << "\n";
             f << "show_border = " << (GASOLINE_SHOW_BORDER ? 1 : 0) << "\n";
             f << "show_icon = " << (GASOLINE_SHOW_ICON ? 1 : 0) << "\n";
             f << "show_world_blip = " << (GASOLINE_SHOW_WORLD_BLIP ? 1 : 0) << "\n";

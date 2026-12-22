@@ -20,7 +20,7 @@ extern bool g_partnersWaiting;
 namespace
 {
     bool s_widgetInvisible = false;
-    bool s_showMessages = false; // padrao OFF
+    bool s_showMessages = true; // aviso a cada toque no widget
     float s_x = 1700.f, s_y = 90.f, s_size = 150.f;
     int s_menuStep = 10;
     mszk::IWidget* s_widget = nullptr;
@@ -120,8 +120,12 @@ namespace
             else Partners::MakePartnersFollow();
             g_partnersWaiting = s_dcPrevWaiting;
         }
-        if (parked) Partners::ReleaseParkedDriver();   // V161: so o motorista sai (desce e volta ao grupo)
-        else Partners::SendDriverToRadioVehicle();
+        if (parked)
+        {
+            Partners::ReleaseParkedDriver();   // V161: so o motorista sai (desce e volta ao grupo)
+            Msg(GetTranslatedText("t_partners_driver_leaving"));
+        }
+        else if (Partners::SendDriverToRadioVehicle()) Msg(GetTranslatedText("t_partners_driver_going"));
         return true;
     }
 }
@@ -132,7 +136,7 @@ void PartnersWidgetSystem::LoadSettings()
     if (std::filesystem::exists(ExtraIniPath()) && ini.LoadFromFile(ExtraIniPath()))
     {
         s_widgetInvisible = ini.GetInt("partners_widget", "widget_invisible", 0) != 0;
-        s_showMessages = ini.GetInt("partners_widget", "show_messages", 0) != 0;
+        s_showMessages = ini.GetInt("partners_widget", "tap_messages", 1) != 0;
         s_x = (float)ini.GetDouble("partners_widget", "widget_x", 1700.0);
         s_y = (float)ini.GetDouble("partners_widget", "widget_y", 90.0);
         s_size = (float)ini.GetDouble("partners_widget", "widget_size", 150.0);
@@ -169,7 +173,7 @@ void PartnersWidgetSystem::SaveSettings()
     if (std::filesystem::exists(ExtraIniPath()))
         ini.LoadFromFile(ExtraIniPath());
     ini.SetInt("partners_widget", "widget_invisible", s_widgetInvisible ? 1 : 0);
-    ini.SetInt("partners_widget", "show_messages", s_showMessages ? 1 : 0);
+    ini.SetInt("partners_widget", "tap_messages", s_showMessages ? 1 : 0);
     ini.Set("partners_widget", "widget_x", std::to_string((int)s_x));
     ini.Set("partners_widget", "widget_y", std::to_string((int)s_y));
     ini.Set("partners_widget", "widget_size", std::to_string((int)s_size));
@@ -206,7 +210,7 @@ void PartnersWidgetSystem::RecreateWidget()
     if (!HasPartners()) return;
 
     std::string bg = modData->GetFileFromMenuSZK("assets/widget_background1.png");
-    std::string icon = modData->GetFile("assets/widgets/widget_pullover.png");
+    std::string icon = modData->GetFile("assets/widgets/widget_pullover_partner.png");
 
     // Invisivel mas clicavel (textura transparente se existir)
     if (s_widgetInvisible)
@@ -288,7 +292,7 @@ void PartnersWidgetSystem::RecreateWidget()
                 {
                     if (p && Peds::IsValid(p) && ACTOR_DEFINED(p->ref) && !IS_CHAR_IN_ANY_CAR(p->ref)) { anyOnFoot = true; break; }
                 }
-                if (!anyOnFoot && !DualPatrol::HasAnyUnit()) return;
+                if (!anyOnFoot && !DualPatrol::HasAnyUnit()) { Msg(GetTranslatedText("t_partners_none_on_foot")); return; }
             }
         }
         if (!g_partnersWaiting)

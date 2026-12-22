@@ -23,8 +23,9 @@ struct GasStation
     std::string iconFile;     // icone em assets/map (vazio = gas_station.png padrao)
 
     CVector basePosition = CVector(0, 0, 0);
-    // refuel1..4 do .ini (0,0,0 = nao definido). O editor do menu mexe no refuel1 ("Abastecer").
-    CVector refuelPos[4] = { CVector(0, 0, 0), CVector(0, 0, 0), CVector(0, 0, 0), CVector(0, 0, 0) };
+    // refuel1..10 do .ini (0,0,0 = nao definido). No menu: Abastecer > Definir novo ponto (ate MAX_REFUEL_POINTS).
+    static constexpr int MAX_REFUEL_POINTS = 10;
+    CVector refuelPos[MAX_REFUEL_POINTS] = {};
     std::vector<RefuelPoint> points; // pontos ativos (derivados de refuelPos / basePosition)
 };
 
@@ -123,7 +124,6 @@ private:
     static int s_creditosMenuStep;
     static mszk::ITexture* s_creditosTexture;
     static ui::Box* s_creditosHud;
-    static bool s_showRefuelMarker;
     static bool s_showBorder;
     static bool s_showIcon;
     static bool s_showWorldBlip;

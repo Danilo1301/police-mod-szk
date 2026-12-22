@@ -4229,6 +4229,33 @@ void Partners::DestroyPartners()
     StopAim();
 }
 
+void Partners::SpawnPartnerWith(int skinId, int weaponIndex, CVector position)
+{
+    if (g_weaponList.empty()) return;
+    if (weaponIndex < 0 || weaponIndex >= (int)g_weaponList.size()) weaponIndex = 0;
+    auto weaponInfo = g_weaponList[weaponIndex];
+    // skin sem remap: segue sem remap
+    std::string remapName = GetSkinRemapList(skinId).empty() ? "" : "random";
+
+    ModelLoader::AddModelToLoad(skinId, true);
+    ModelLoader::AddModelToLoad(weaponInfo.modelId, true);
+    ModelLoader::LoadAll([skinId, weaponInfo, position, remapName]() {
+        if (!HAS_MODEL_LOADED(skinId)) return;
+        auto pedRef = CREATE_ACTOR_PEDTYPE(PedType::CivMale, skinId, position.x, position.y, position.z);
+        if (!ACTOR_DEFINED(pedRef)) return;
+        auto ped = Peds::RegisterPed(pedRef);
+        g_allPartners.push_back(ped);
+        AssignPartnerRole(pedRef);
+        PartnersWidgetSystem::RecreateWidget();
+        PUT_ACTOR_IN_GROUP_AS_LEADER(pedRef, GET_PLAYER_ACTOR(0));
+        PUT_ACTOR_IN_GROUP(GET_PLAYER_GROUP(0), pedRef);
+        GIVE_ACTOR_WEAPON(pedRef, weaponInfo.weaponId, 10000);
+        SET_ACTOR_HEALTH(pedRef, 500.0f);
+        ApplyPartnerRemapVerified(pedRef, remapName);
+        RoleBoardAfterSpawn();
+    });
+}
+
 std::vector<Ped*>& Partners::GetPartners()
 {
     return g_allPartners;

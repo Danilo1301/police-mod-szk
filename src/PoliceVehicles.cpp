@@ -65,6 +65,35 @@ static void ParseRemaps(IniReaderWriter& ini, const std::string& section, Police
     }
 }
 
+// Cada .ini direto na pasta e um veiculo. Formato antigo (<pasta>/<nome>/<legacyIniName>) continua sendo lido,
+// menos quando ja existe o <nome>.ini novo (evita viatura duplicada depois de atualizar o mod).
+// Retorna pares {caminho sem ".ini", caminho do .ini}, em ordem de nome.
+static std::vector<std::pair<std::string, std::string>> ListUnitInis(const std::string& folder, const std::string& legacyIniName)
+{
+    std::vector<std::pair<std::string, std::string>> units;
+    if (!std::filesystem::exists(folder)) return units;
+
+    for (auto& entry : std::filesystem::directory_iterator(folder))
+    {
+        const auto path = entry.path();
+        if (entry.is_regular_file())
+        {
+            std::string ext = path.extension().string();
+            for (auto& c : ext) c = (char)std::tolower((unsigned char)c);
+            if (ext == ".ini") units.emplace_back((path.parent_path() / path.stem()).string(), path.string());
+        }
+        else if (entry.is_directory())
+        {
+            const std::string legacy = path.string() + "/" + legacyIniName;
+            if (std::filesystem::exists(legacy) && !std::filesystem::exists(path.string() + ".ini"))
+                units.emplace_back(path.string(), legacy);
+        }
+    }
+
+    std::sort(units.begin(), units.end());
+    return units;
+}
+
 void PoliceVehicles::Initialize()
 {
     ModData::CreateFolder(modData->GetFile("data"));
@@ -92,26 +121,16 @@ void PoliceVehicles::Initialize()
 void PoliceVehicles::LoadVehiclesFromFolder(const std::string& folder, std::vector<PoliceVehicleData>& outVector)
 {
     outVector.clear();
-    if (!std::filesystem::exists(folder))
-        return;
-
-    for (auto& entry : std::filesystem::directory_iterator(folder))
+    for (auto& [unitPath, iniPath] : ListUnitInis(folder, "backup.ini"))
     {
-        if (!entry.is_directory())
-            continue;
-
-        std::string folderPath = entry.path().string();
-        std::string backupIniPath = folderPath + "/backup.ini";
-        if (!std::filesystem::exists(backupIniPath))
-            continue;
-
         PoliceVehicleData unit;
-        unit.folderPath = folderPath;
+        unit.folderPath = unitPath;
+        unit.iniPath = iniPath;
 
         IniReaderWriter ini;
-        ini.LoadFromFile(backupIniPath);
+        ini.LoadFromFile(iniPath);
 
-        unit.name = ini.Get("backup", "name", "Unidade sem nome");
+        unit.name = ini.Get("backup", "name", std::filesystem::path(unitPath).filename().string());
         unit.vehicleModelId = ini.GetInt("backup", "vehicle_model_id", -1);
         unit.skinModelId = ini.GetInt("backup", "ped_skin_id", -1);
         unit.occupants = ini.GetInt("backup", "occupants", 1);
@@ -131,26 +150,16 @@ void PoliceVehicles::LoadUnitsFromFolder(const std::string& folder, const std::s
                                         const std::string& sectionName, std::vector<PoliceVehicleData>& outVector)
 {
     outVector.clear();
-    if (!std::filesystem::exists(folder))
-        return;
-
-    for (auto& entry : std::filesystem::directory_iterator(folder))
+    for (auto& [unitPath, iniPath] : ListUnitInis(folder, iniFileName))
     {
-        if (!entry.is_directory())
-            continue;
-
-        std::string folderPath = entry.path().string();
-        std::string iniPath = folderPath + "/" + iniFileName;
-        if (!std::filesystem::exists(iniPath))
-            continue;
-
         PoliceVehicleData unit;
-        unit.folderPath = folderPath;
+        unit.folderPath = unitPath;
+        unit.iniPath = iniPath;
 
         IniReaderWriter ini;
         ini.LoadFromFile(iniPath);
 
-        unit.name = ini.Get(sectionName, "name", entry.path().filename().string());
+        unit.name = ini.Get(sectionName, "name", std::filesystem::path(unitPath).filename().string());
         unit.vehicleModelId = ini.GetInt(sectionName, "vehicle_model_id", -1);
         unit.skinModelId = ini.GetInt(sectionName, "ped_skin_id", -1);
         unit.occupants = ini.GetInt(sectionName, "occupants", 2);
@@ -278,9 +287,7 @@ void PoliceVehicles::EnsureDefaultIMLUnits()
     if (!imlVehicles.empty())
         return;
 
-    std::string dir = GetIMLFolder() + "/S10";
-    ModData::CreateFolder(dir);
-    std::string iniPath = dir + "/coroner.ini";
+    std::string iniPath = GetIMLFolder() + "/S10.ini";
     if (!std::filesystem::exists(iniPath))
     {
         std::ofstream f(iniPath);

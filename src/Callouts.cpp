@@ -324,9 +324,9 @@ void Callouts::BroadcastCallout(CalloutBase* callout)
             raw = s;
         }
 
-        std::string callType = raw.empty() ? "Ocorrencia policial" : raw;
-        std::string location = "Local no mapa";
-        std::string instruction = "Desloque-se ate o local e ajude se possivel.";
+        std::string callType = raw.empty() ? GetTranslatedText("t_dispatch_default_call") : raw;
+        std::string location = GetTranslatedText("t_dispatch_map_location");
+        std::string instruction = GetTranslatedText("t_dispatch_instruction");
         int duration = CALLOUT_UI_DURATION_MS;
 
         // Computador de bordo: registra a ocorrencia (independe do estilo de UI escolhido)

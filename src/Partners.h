@@ -130,6 +130,8 @@ public:
     static void CreateSpawnPartnerMenu();
     static void OpenExtrasMenu();
     static void SpawnPartner(CVector position);
+    // Menu de inicio: farda e arma escolhidas, remap da farda aleatorio
+    static void SpawnPartnerWith(int skinId, int weaponIndex, CVector position);
     static void RecruitPed(int pedRef);
     static bool IsRecruitMode();
     static void SetRecruitMode(bool on);

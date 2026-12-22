@@ -1,4 +1,5 @@
 #include "PoliceMod.h"
+#include "DutyStart.h"
 
 #include "Logger.h"
 #include "Pullover.h"
@@ -429,25 +430,7 @@ void PoliceMod::OnPlayerReady()
     MotorSystem::OnPlayerReady();
     BoardComputer::OnPlayerReady();
 
-    auto widgetStartPosition = g_widgetsStartPosition;
-
-    auto widget = menuSZK->CreateWidget(widgetStartPosition.x + 170 + 170,
-        widgetStartPosition.y,
-        150,
-        modData->GetFileFromMenuSZK("assets/widget_background1.png"),
-        modData->GetFile("assets/widgets/widget_vest.png"));
-
-    widget->onClick->Add(
-        [this, widget]()
-        {
-            widget->Destroy();
-
-            g_onService = true; // liga servico (ocorrencias) - sessao apenas
-            TestWindow::TestEquip();
-
-            // Atraso de 1 tick: evita crash se clicar no radio imediatamente apos o colete
-            WAIT(0, [this]() { CreateWidgets(); });
-        });
+    DutyStart::CreateVestWidget(); // o colete abre o menu de inicio de servico
 }
 
 static mszk::IWidget* s_widgetPullover = nullptr;

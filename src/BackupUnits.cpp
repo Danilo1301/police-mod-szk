@@ -669,7 +669,7 @@ void BackupUnits::OpenSpawnBackupList(bool aerial)
             BoardComputer::OnPlayerBackupRequested(0);   // chat
 
             IniReaderWriter ini;
-            ini.LoadFromFile(unitCopy.folderPath + "/backup.ini");
+            ini.LoadFromFile(unitCopy.iniPath);
             std::string audioPrefix = ini.Get("backup", "audio_prefix", "");
 
             if (!audioPrefix.empty())
@@ -754,7 +754,7 @@ void BackupUnits::OpenSpawnBackupList(bool aerial)
             BoardComputer::OnPlayerBackupRequested(1);   // chat (Aguia)
 
             IniReaderWriter ini;
-            ini.LoadFromFile(unitCopy.folderPath + "/backup.ini");
+            ini.LoadFromFile(unitCopy.iniPath);
             std::string audioPrefix = ini.Get("backup", "audio_prefix", "");
 
             if (!audioPrefix.empty())

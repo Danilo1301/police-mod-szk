@@ -39,7 +39,7 @@ Vídeo tutorial (gravado em uma versão antiga): https://youtu.be/cx6SPqwhN8o
 
 ## Como usar
 
-1. Entre no jogo e toque no **botão do colete**, no topo da tela. Isso inicia o mod: você entra em serviço, recebe a farda e as armas, e os outros botões aparecem
+1. Entre no jogo e toque no **botão do colete**, no topo da tela. Isso abre o início de serviço: escolha o serviço, a delegacia, a farda, os parceiros, as armas e a viatura. No fim, os outros botões aparecem. Cada etapa pode ser desligada no rádio, no menu de testes, em **Seleção automática**
 2. **Botão da mão**: abordagem de pedestres e veículos
 3. **Botão do rádio**: abre o rádio da polícia. Use as setas para passar as telas, o botão de selecionar para escolher e o de fechar para voltar
 
