@@ -474,6 +474,13 @@ void BackupUnits::SpawnBackupUnit(PoliceVehicleData* unit)
             REQUEST_MODEL(skinModelId);
             LOAD_REQUESTED_MODELS();
         }
+        // skin que nao existe no jogo (adicionada por outro mod) derrubava o jogo ao criar o ped
+        if (!HAS_MODEL_LOADED(skinModelId))
+        {
+            fileLog->Error("BackupUnits: skin " + std::to_string(skinModelId) + " nao carregou");
+            BottomMessage::SetMessage(GetTranslatedText("t_backup_model_not_loaded"), 3000);
+            return;
+        }
 
         auto carRef = CREATE_CAR_AT(vehicleModelId, spawnPosition.x, spawnPosition.y, spawnPosition.z);
         if (!CAR_DEFINED(carRef))
@@ -483,6 +490,11 @@ void BackupUnits::SpawnBackupUnit(PoliceVehicleData* unit)
             return;
         }
         auto car = Vehicles::RegisterVehicle(carRef);
+        if (!car)
+        {
+            fileLog->Error("BackupUnits: RegisterVehicle falhou model=" + std::to_string(vehicleModelId));
+            return;
+        }
         car->flags.isBackup = true;
 
         // Remap MultiRemap: sorteia um da lista do backup.ini (sem lag — so 1 chamada)
@@ -491,15 +503,16 @@ void BackupUnits::SpawnBackupUnit(PoliceVehicleData* unit)
         auto driverRef = CREATE_ACTOR_PEDTYPE_IN_CAR_DRIVERSEAT(carRef, PedType::Special, skinModelId);
         Peds::RegisterPed(driverRef);
 
-        auto numOfPassengers = occupants - 1;
+        // nunca criar mais passageiros do que bancos do carro (handle invalido -1 derrubava o jogo)
+        int numOfPassengers = occupants - 1;
+        const int maxPassengers = CAR_MAX_PASSENGERS(carRef);
+        if (numOfPassengers > maxPassengers) numOfPassengers = maxPassengers;
 
-        if(numOfPassengers > 0)
+        for (int i = 0; i < numOfPassengers; i++)
         {
-            for (auto i = 0; i < numOfPassengers; i++)
-            {
-                auto passengerRef = CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT(carRef, PedType::Special, skinModelId, i);
-                Peds::RegisterPed(passengerRef);
-            }
+            auto passengerRef = CREATE_ACTOR_PEDTYPE_IN_CAR_PASSENGER_SEAT(carRef, PedType::Special, skinModelId, i);
+            if (passengerRef <= 0 || !ACTOR_DEFINED(passengerRef)) continue;
+            Peds::RegisterPed(passengerRef);
         }
 
         if(isHelicopter)
@@ -575,6 +588,7 @@ void BackupUnits::AddVehicleAsBackup(Vehicle* vehicle, bool recreatePeds)
     for(auto pedRef : occupants)
     {
         auto cop = Peds::GetPed(pedRef);
+        if (!cop) continue;   // ocupante nao registrado: sem IA
 
         ModelLoader::AddModelToLoad(346);
         ModelLoader::LoadAll([pedRef]() {
