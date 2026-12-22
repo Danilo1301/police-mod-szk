@@ -1,27 +1,27 @@
 #include "TopMessage.h"
 #include "pch.h"
 
-IContainer* t_container = nullptr;
+ui::Box* t_container = nullptr;
 std::string t_message = "";
 
 void TopMessage::Initialize()
 {
-    auto container = menuSZK->CreateContainer("topMessage");
-    container->horizontalAlign = HorizontalAlign::Middle;
-    container->verticalAlign = VerticalAlign::Top;
+    auto container = ui::Box::Create("topMessage");
+    container->horizontalAlign = ui::HorizontalAlign::Middle;
+    container->verticalAlign = ui::VerticalAlign::Top;
     container->localOffset = CVector2D(0, 150);
-    container->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    container->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     container->drawBackground = false;
 
     container->text = "Aqui vai ficar a mensagme";
-    container->textHorizontalAlign = HorizontalAlign::Middle;
-    container->textVerticalAlign = VerticalAlign::Middle;
+    container->textHorizontalAlign = ui::HorizontalAlign::Middle;
+    container->textVerticalAlign = ui::VerticalAlign::Middle;
 
     auto font = &container->textFont;
     font->fontSize = 3.0f;
     font->align = eFontAlignment::ALIGN_CENTER;
 
-    menuSZK->GetRootContainer()->AddChild(container);
+    ui::Box::Root()->AddChild(container);
 
     t_container = container;
 }

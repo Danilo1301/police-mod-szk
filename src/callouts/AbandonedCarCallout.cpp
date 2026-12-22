@@ -151,7 +151,7 @@ void AbandonedCarCallout::OnAccept()
                 watch->onBegin = []() {};
                 watch->onExecute = [carRef, elapsed]() {
                     if (!Callouts::IsInCallout()) { delete elapsed; return SCRIPT_CANCEL; }
-                    *elapsed += (menuSZK ? menuSZK->deltaTime : 50);
+                    *elapsed += (menuSZK ? g_deltaTime : 50);
                     if (*elapsed < 8000) return SCRIPT_KEEP_GOING; // carencia logo apos criar o carro
                     auto v = Vehicles::GetVehicle(carRef);
                     bool gone = !v || !Vehicles::IsValid(v);

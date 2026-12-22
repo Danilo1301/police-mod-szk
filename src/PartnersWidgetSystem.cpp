@@ -23,11 +23,11 @@ namespace
     bool s_showMessages = false; // padrao OFF
     float s_x = 1700.f, s_y = 90.f, s_size = 150.f;
     int s_menuStep = 10;
-    IWidget* s_widget = nullptr;
+    mszk::IWidget* s_widget = nullptr;
     bool s_visible = false;
     float s_wheelX = -99999.f, s_wheelY = 90.f, s_wheelSize = 150.f;   // V138: -99999 = automatico (a esquerda do seguir)
     bool s_wheelInvisible = false;
-    IWidget* s_wheelWidget = nullptr;           // V137: widget volante (a esquerda do parar/seguir)
+    mszk::IWidget* s_wheelWidget = nullptr;           // V137: widget volante (a esquerda do parar/seguir)
     std::vector<long long> s_driverReleaseClicks; // V137: cliques no seguir (fora da viatura) para o motorista parado descer
 
     // Extras (menu de teste): parceiro sair da MINHA viatura por cliques no widget
@@ -71,8 +71,8 @@ namespace
 
     void DestroyWidget()
     {
-        if (s_widget) { s_widget->Close(); s_widget = nullptr; }
-        if (s_wheelWidget) { s_wheelWidget->Close(); s_wheelWidget = nullptr; }
+        if (s_widget) { s_widget->Destroy(); s_widget = nullptr; }
+        if (s_wheelWidget) { s_wheelWidget->Destroy(); s_wheelWidget = nullptr; }
         s_visible = false;
     }
 
@@ -323,7 +323,7 @@ void PartnersWidgetSystem::RecreateWidget()
         {
             {
                 const int plW = GET_PLAYER_ACTOR(0);
-                if (plW > 0 && ACTOR_DEFINED(plW) && IS_CHAR_IN_ANY_CAR(plW)) s_wheelWidget->visible = false;   // V159
+                if (plW > 0 && ACTOR_DEFINED(plW) && IS_CHAR_IN_ANY_CAR(plW)) s_wheelWidget->SetVisible(false);   // V159
             }
             s_wheelWidget->onClick->Add([]() {
                 if (WidgetUIGlobals::dragMode) return;
@@ -346,7 +346,7 @@ void PartnersWidgetSystem::Update(float)
             s_lastVisCheck = nowV;
             const int plV = GET_PLAYER_ACTOR(0);
             const bool inCar = plV > 0 && ACTOR_DEFINED(plV) && IS_CHAR_IN_ANY_CAR(plV);
-            s_wheelWidget->visible = !inCar;
+            s_wheelWidget->SetVisible(!inCar);
         }
     }
     // Anti-pisca: o widget (icone de abordagem/"maozinha") era destruido e recriado toda vez que
@@ -407,25 +407,22 @@ void PartnersWidgetSystem::OpenTestPartnersMenu()
     LoadSettings();
     auto window = menuSZK->CreateWindow(
         g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_test_partners"));
+        GetTranslatedText("t_test_partners"), "");
 
     {
-        auto b = window->AddButton(GetTranslatedText("t_test_partners_widget"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_test_partners_widget"), [window]() {
             window->Close();
             PartnersWidgetSystem::OpenConfigMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_test_partners_extras"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_test_partners_extras"), [window]() {
             window->Close();
             PartnersWidgetSystem::OpenExtrasMenu();
         });
     }
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             SaveSettings();
             window->Close();
         });
@@ -437,16 +434,16 @@ void PartnersWidgetSystem::OpenExtrasMenu()
     LoadSettings();
     auto window = menuSZK->CreateWindow(
         g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_partner_exit_title"));
+        GetTranslatedText("t_partner_exit_title"), "");
 
     {
         static int on = 0;
         on = s_exitEnabled ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_partner_exit_toggle"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(on);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_exitEnabled = opt->GetCurrentOptionValue() == 1;
             s_exitClickTimes.clear();
             SaveSettings();
@@ -454,9 +451,9 @@ void PartnersWidgetSystem::OpenExtrasMenu()
     }
     {
         auto opt = window->AddOptions(GetTranslatedText("t_partner_exit_clicks"));
-        for (int c = 2; c <= 5; c++) opt->AddOption(std::to_string(c), c);
+        for (int c = 2; c <= 5; c++) opt->AddOption(c, std::to_string(c));
         opt->SetOptionIndex(s_exitClicks - 2);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             int v = opt->GetCurrentOptionValue();
             if (v < 2) v = 2;
             if (v > 5) v = 5;
@@ -467,15 +464,15 @@ void PartnersWidgetSystem::OpenExtrasMenu()
     }
     {
         auto opt = window->AddOptions(GetTranslatedText("t_partner_exit_window"));
-        opt->AddOption("500", 500);
-        opt->AddOption("1000", 1000);
-        opt->AddOption("1500", 1500);
-        opt->AddOption("2000", 2000);
+        opt->AddOption(500, "500");
+        opt->AddOption(1000, "1000");
+        opt->AddOption(1500, "1500");
+        opt->AddOption(2000, "2000");
         int idx = (s_exitWindowMs - 500) / 500;
         if (idx < 0) idx = 0;
         if (idx > 3) idx = 3;
         opt->SetOptionIndex(idx);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             int v = opt->GetCurrentOptionValue();
             if (v == 500 || v == 1000 || v == 1500 || v == 2000) s_exitWindowMs = v;
             s_exitClickTimes.clear();
@@ -484,9 +481,9 @@ void PartnersWidgetSystem::OpenExtrasMenu()
     }
     {
         auto opt = window->AddOptions(GetTranslatedText("t_partner_approach_dist"));
-        for (int c = 50; c <= 300; c += 50) opt->AddOption(std::to_string(c) + " cm", c);
+        for (int c = 50; c <= 300; c += 50) opt->AddOption(c, std::to_string(c) + " cm");
         opt->SetOptionIndex(PARTNER_APPROACH_DIST_CM / 50 - 1);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             int v = opt->GetCurrentOptionValue();
             if (v < 50) v = 50;
             if (v > 300) v = 300;
@@ -496,18 +493,17 @@ void PartnersWidgetSystem::OpenExtrasMenu()
     }
     {
         auto opt = window->AddOptions(GetTranslatedText("t_partner_aim_mode"));
-        opt->AddOption(GetTranslatedText("t_partner_aim_off"), 0);
-        opt->AddOption(GetTranslatedText("t_partner_aim_one"), 1);
+        opt->AddOption(0, GetTranslatedText("t_partner_aim_off"));
+        opt->AddOption(1, GetTranslatedText("t_partner_aim_one"));
         opt->SetOptionIndex(PARTNER_APPROACH_AIM_MODE);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             int v = opt->GetCurrentOptionValue();
             PARTNER_APPROACH_AIM_MODE = (v < 0 || v > 1) ? 0 : v;
             SaveSettings();
         });
     }
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
             SaveSettings();
             window->Close();
             PartnersWidgetSystem::OpenTestPartnersMenu();
@@ -520,7 +516,7 @@ void PartnersWidgetSystem::OpenConfigMenu()
     LoadSettings();
     auto window = menuSZK->CreateWindow(
         g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_partners_widget_title"));
+        GetTranslatedText("t_partners_widget_title"), "");
 
     auto stepApply = [](int* value, int* last) {
         int step = s_menuStep;
@@ -535,10 +531,10 @@ void PartnersWidgetSystem::OpenConfigMenu()
         static int inv = 0;
         inv = s_widgetInvisible ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_partners_widget_invisible"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(inv);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_widgetInvisible = opt->GetCurrentOptionValue() == 1;
             SaveSettings();
             RecreateWidget();
@@ -548,10 +544,10 @@ void PartnersWidgetSystem::OpenConfigMenu()
         static int msg = 0;
         msg = s_showMessages ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_partners_show_messages"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(msg);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_showMessages = opt->GetCurrentOptionValue() == 1;
             SaveSettings();
         });
@@ -559,9 +555,8 @@ void PartnersWidgetSystem::OpenConfigMenu()
     {
         static int step = 10, lastStep = 10;
         step = s_menuStep; lastStep = step;
-        auto is = window->AddIntRange(GetTranslatedText("t_partners_step"), &step, 1, 100);
-        is->addBy = 1;
-        is->onOptionChange->Add([stepApply]() {
+        auto is = window->AddIntOptions(GetTranslatedText("t_partners_step"), &step, 1, 100, 1);
+        is->onValueChange->Add([stepApply]() {
             // passo do passo: 1,5,10...
             static int last = 10;
             int cur = step;
@@ -590,25 +585,22 @@ void PartnersWidgetSystem::OpenConfigMenu()
         static int x, y, sz, lx, ly, lsz;
         x = (int)s_x; y = (int)s_y; sz = (int)s_size;
         lx = x; ly = y; lsz = sz;
-        auto ix = window->AddIntRange(GetTranslatedText("t_partners_widget_x"), &x, -2000, 4000);
-        ix->addBy = 1;
-        ix->onOptionChange->Add([stepApply]() {
+        auto ix = window->AddIntOptions(GetTranslatedText("t_partners_widget_x"), &x, -2000, 4000, 1);
+        ix->onValueChange->Add([stepApply]() {
             stepApply(&x, &lx);
             s_x = (float)x;
             SaveSettings();
             RecreateWidget();
         });
-        auto iy = window->AddIntRange(GetTranslatedText("t_partners_widget_y"), &y, -2000, 4000);
-        iy->addBy = 1;
-        iy->onOptionChange->Add([stepApply]() {
+        auto iy = window->AddIntOptions(GetTranslatedText("t_partners_widget_y"), &y, -2000, 4000, 1);
+        iy->onValueChange->Add([stepApply]() {
             stepApply(&y, &ly);
             s_y = (float)y;
             SaveSettings();
             RecreateWidget();
         });
-        auto isz = window->AddIntRange(GetTranslatedText("t_partners_widget_size"), &sz, 40, 400);
-        isz->addBy = 1;
-        isz->onOptionChange->Add([stepApply]() {
+        auto isz = window->AddIntOptions(GetTranslatedText("t_partners_widget_size"), &sz, 40, 400, 1);
+        isz->onValueChange->Add([stepApply]() {
             stepApply(&sz, &lsz);
             s_size = (float)sz;
             SaveSettings();
@@ -621,10 +613,10 @@ void PartnersWidgetSystem::OpenConfigMenu()
         static int winv = 0;
         winv = s_wheelInvisible ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_wheel_invisible"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(winv);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_wheelInvisible = opt->GetCurrentOptionValue() == 1;
             SaveSettings();
             RecreateWidget();
@@ -635,19 +627,15 @@ void PartnersWidgetSystem::OpenConfigMenu()
         vx = (int)((s_wheelX < -90000.f) ? (s_x - s_wheelSize - 12.f) : s_wheelX);
         vy = (int)s_wheelY; vsz = (int)s_wheelSize;
         lvx = vx; lvy = vy; lvsz = vsz;
-        auto ix = window->AddIntRange(GetTranslatedText("t_wheel_x"), &vx, -2000, 4000);
-        ix->addBy = 1;
-        ix->onOptionChange->Add([stepApply]() { stepApply(&vx, &lvx); s_wheelX = (float)vx; SaveSettings(); RecreateWidget(); });
-        auto iy = window->AddIntRange(GetTranslatedText("t_wheel_y"), &vy, -2000, 4000);
-        iy->addBy = 1;
-        iy->onOptionChange->Add([stepApply]() { stepApply(&vy, &lvy); s_wheelY = (float)vy; SaveSettings(); RecreateWidget(); });
-        auto isz = window->AddIntRange(GetTranslatedText("t_wheel_size"), &vsz, 40, 400);
-        isz->addBy = 1;
-        isz->onOptionChange->Add([stepApply]() { stepApply(&vsz, &lvsz); s_wheelSize = (float)vsz; SaveSettings(); RecreateWidget(); });
+        auto ix = window->AddIntOptions(GetTranslatedText("t_wheel_x"), &vx, -2000, 4000, 1);
+        ix->onValueChange->Add([stepApply]() { stepApply(&vx, &lvx); s_wheelX = (float)vx; SaveSettings(); RecreateWidget(); });
+        auto iy = window->AddIntOptions(GetTranslatedText("t_wheel_y"), &vy, -2000, 4000, 1);
+        iy->onValueChange->Add([stepApply]() { stepApply(&vy, &lvy); s_wheelY = (float)vy; SaveSettings(); RecreateWidget(); });
+        auto isz = window->AddIntOptions(GetTranslatedText("t_wheel_size"), &vsz, 40, 400, 1);
+        isz->onValueChange->Add([stepApply]() { stepApply(&vsz, &lvsz); s_wheelSize = (float)vsz; SaveSettings(); RecreateWidget(); });
     }
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         SaveSettings();
         RecreateWidget();
         window->Close();

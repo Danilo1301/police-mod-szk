@@ -275,7 +275,7 @@ public:
                         return SCRIPT_CANCEL;
                     }
 
-                    int dt = menuSZK ? menuSZK->deltaTime : 50;
+                    int dt = menuSZK ? g_deltaTime : 50;
 
                     bool crimDDead = !ACTOR_DEFINED(crimD) || ACTOR_DEAD(crimD);
                     bool crimPDead = !ACTOR_DEFINED(crimP) || ACTOR_DEAD(crimP);

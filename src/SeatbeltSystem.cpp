@@ -43,9 +43,9 @@ static float s_autoTimer = -1.0f;
 static bool s_autoPlayedThisVehicle = false;
 static bool s_wasInVehicle = false;
 
-static IContainer* s_iconLock = nullptr;
-static IContainer* s_iconUnlock = nullptr;
-static IContainer* s_btnWidget = nullptr;
+static ui::Box* s_iconLock = nullptr;
+static ui::Box* s_iconUnlock = nullptr;
+static ui::Box* s_btnWidget = nullptr;
 
 static IAudio* s_audioLock = nullptr;
 static IAudio* s_audioUnlock = nullptr;
@@ -231,8 +231,8 @@ static float ScaleVol()
 static void DestroyAudios()
 {
     if (!menuSZK) return;
-    if (s_audioLock) { menuSZK->UnloadAudio(s_audioLock); s_audioLock = nullptr; }
-    if (s_audioUnlock) { menuSZK->UnloadAudio(s_audioUnlock); s_audioUnlock = nullptr; }
+    s_audioLock = nullptr;
+    s_audioUnlock = nullptr;
 }
 
 static void LoadAudios()
@@ -248,11 +248,11 @@ static void LoadAudios()
 
     if (!s_audioLock && SZKFileExists(pathLock))
     {
-        s_audioLock = s_audio3d ? menuSZK->Load3DAudio(pathLock) : menuSZK->LoadAudio(pathLock);
+        s_audioLock = s_audio3d ? menuSZK->GetOrLoad3DAudio(pathLock) : menuSZK->GetOrLoadAudio(pathLock);
     }
     if (!s_audioUnlock && SZKFileExists(pathUnlock))
     {
-        s_audioUnlock = s_audio3d ? menuSZK->Load3DAudio(pathUnlock) : menuSZK->LoadAudio(pathUnlock);
+        s_audioUnlock = s_audio3d ? menuSZK->GetOrLoad3DAudio(pathUnlock) : menuSZK->GetOrLoadAudio(pathUnlock);
     }
     s_audioIs3d = s_audio3d;
 }
@@ -276,9 +276,9 @@ static void PlayBeltSound(bool locking)
             car = s_lastVehicleRef;
         if (car > 0 && CAR_DEFINED(car))
         {
-            void* cv = menuSZK->GetCVehicleFromRef(car);
+            void* cv = GetVehicleFromRef(car);
             if (cv)
-                a->AttachToCPlaceable(cv);
+                a->AttachToCPlaceable((CPlaceable*)cv);
         }
     }
 
@@ -338,7 +338,7 @@ static void UpdateWidgetPositions()
     // Icones de estado (containers) — sincroniza arraste
     if (WidgetUIGlobals::dragMode)
     {
-        IContainer* activeIcon = s_iconLock ? s_iconLock : s_iconUnlock;
+        ui::Box* activeIcon = s_iconLock ? s_iconLock : s_iconUnlock;
         if (activeIcon)
         {
             float nx = activeIcon->localOffset.x;
@@ -426,9 +426,9 @@ static bool VehicleAllowed(int modelId)
 
 static void DestroyWidgets()
 {
-    if (s_iconLock && menuSZK) { auto* r=menuSZK->GetRootContainer(); if(r) r->RemoveChild(s_iconLock,true); s_iconLock=nullptr; }
-    if (s_iconUnlock && menuSZK) { auto* r=menuSZK->GetRootContainer(); if(r) r->RemoveChild(s_iconUnlock,true); s_iconUnlock=nullptr; }
-    if (s_btnWidget && menuSZK) { auto* r=menuSZK->GetRootContainer(); if(r) r->RemoveChild(s_btnWidget,true); s_btnWidget=nullptr; }
+    if (s_iconLock && menuSZK) { auto* r=ui::Box::Root(); if(r) r->RemoveChild(s_iconLock,true); s_iconLock=nullptr; }
+    if (s_iconUnlock && menuSZK) { auto* r=ui::Box::Root(); if(r) r->RemoveChild(s_iconUnlock,true); s_iconUnlock=nullptr; }
+    if (s_btnWidget && menuSZK) { auto* r=ui::Box::Root(); if(r) r->RemoveChild(s_btnWidget,true); s_btnWidget=nullptr; }
     s_createdIconSize = -1.0f;
     s_createdWidgetSize = -1.0f;
 }
@@ -442,7 +442,7 @@ static void CreateWidgetsIfNeeded()
         DestroyWidgets();
     if (s_btnWidget && s_createdWidgetSize > 0 && (int)s_createdWidgetSize != (int)s_widgetSize)
     {
-        if (s_btnWidget && menuSZK) { auto* r=menuSZK->GetRootContainer(); if(r) r->RemoveChild(s_btnWidget,true); s_btnWidget=nullptr; }
+        if (s_btnWidget && menuSZK) { auto* r=ui::Box::Root(); if(r) r->RemoveChild(s_btnWidget,true); s_btnWidget=nullptr; }
         s_createdWidgetSize = -1.0f;
     }
 
@@ -463,14 +463,14 @@ static void CreateWidgetsIfNeeded()
     const std::string iconLockImg = pathLock;
     const std::string iconUnlockImg = pathUnlock;
 
-    auto* root = menuSZK->GetRootContainer();
+    auto* root = ui::Box::Root();
     if (!s_iconLock && SZKFileExists(pathLock) && root)
     {
-        s_iconLock = menuSZK->CreateContainer("seatbelt_icon_lock");
+        s_iconLock = ui::Box::Create("seatbelt_icon_lock");
         s_iconLock->localOffset = CVector2D(s_iconX, s_iconY);
         s_iconLock->size = CVector2D(s_iconSize, s_iconSize);
-        s_iconLock->horizontalAlign = HorizontalAlign::Left;
-        s_iconLock->verticalAlign = VerticalAlign::Top;
+        s_iconLock->horizontalAlign = ui::HorizontalAlign::Left;
+        s_iconLock->verticalAlign = ui::VerticalAlign::Top;
         s_iconLock->drawBackground = false;
         s_iconLock->backgroundColor = CRGBA(0, 0, 0, 0);
         s_iconLock->canBeDragged = WidgetUIGlobals::dragMode;
@@ -486,11 +486,11 @@ static void CreateWidgetsIfNeeded()
     }
     if (!s_iconUnlock && SZKFileExists(pathUnlock) && root)
     {
-        s_iconUnlock = menuSZK->CreateContainer("seatbelt_icon_unlock");
+        s_iconUnlock = ui::Box::Create("seatbelt_icon_unlock");
         s_iconUnlock->localOffset = CVector2D(s_iconX, s_iconY);
         s_iconUnlock->size = CVector2D(s_iconSize, s_iconSize);
-        s_iconUnlock->horizontalAlign = HorizontalAlign::Left;
-        s_iconUnlock->verticalAlign = VerticalAlign::Top;
+        s_iconUnlock->horizontalAlign = ui::HorizontalAlign::Left;
+        s_iconUnlock->verticalAlign = ui::VerticalAlign::Top;
         s_iconUnlock->drawBackground = false;
         s_iconUnlock->backgroundColor = CRGBA(0, 0, 0, 0);
         s_iconUnlock->canBeDragged = WidgetUIGlobals::dragMode;
@@ -516,12 +516,12 @@ static void CreateWidgetsIfNeeded()
         const std::string bgToUse = useInv ? invisibleBtn : bgTransparent;
         const std::string buttonImage = useInv ? invisibleBtn : pathBtn;
         {
-            auto* root = menuSZK->GetRootContainer();
-            s_btnWidget = menuSZK->CreateContainer("seatbelt_widget");
+            auto* root = ui::Box::Root();
+            s_btnWidget = ui::Box::Create("seatbelt_widget");
             s_btnWidget->localOffset = CVector2D(base.x + 340.0f + s_widgetOffX, base.y + s_widgetOffY);
             s_btnWidget->size = CVector2D(s_widgetSize, s_widgetSize);
-            s_btnWidget->horizontalAlign = HorizontalAlign::Left;
-            s_btnWidget->verticalAlign = VerticalAlign::Top;
+            s_btnWidget->horizontalAlign = ui::HorizontalAlign::Left;
+            s_btnWidget->verticalAlign = ui::VerticalAlign::Top;
             s_btnWidget->drawBackground = false;
             s_btnWidget->backgroundColor = CRGBA(0,0,0,0);
             s_btnWidget->canBeDragged = WidgetUIGlobals::dragMode;
@@ -723,7 +723,7 @@ void SeatbeltSystem::OpenSeatbeltMenu()
     s_menuStep = WidgetUIGlobals::ClampStep(WidgetUIGlobals::menuStep);
     WidgetUIGlobals::menuStep = s_menuStep;
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_seatbelt_title"));
+        GetTranslatedText("t_seatbelt_title"), "");
 
     auto save = []() {
         SeatbeltSystem::SaveSettings();
@@ -738,10 +738,10 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int onOff = 0;
         onOff = s_enabled ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_enable"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(onOff);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_enabled = (opt->GetCurrentOptionValue() == 1);
             if (!s_enabled) { s_beltOn = false; ShowBeltUI(false); }
             save();
@@ -753,10 +753,10 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int inv = 0;
         inv = s_widgetInvisible ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_widget_invisible"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(inv);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_widgetInvisible = (opt->GetCurrentOptionValue() == 1);
             DestroyWidgets();
             CreateWidgetsIfNeeded();
@@ -769,10 +769,10 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int autoInt = 0;
         autoInt = s_autoBelt ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_auto"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(autoInt);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_autoBelt = (opt->GetCurrentOptionValue() == 1);
             save();
         });
@@ -784,9 +784,8 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int lastDelay = 3000;
         delay = s_autoDelayMs;
         lastDelay = delay;
-        auto item = window->AddIntRange(GetTranslatedText("t_seatbelt_auto_time"), &delay, 0, 15000);
-        item->addBy = 1;
-        item->onOptionChange->Add([save]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_seatbelt_auto_time"), &delay, 0, 15000, 1);
+        item->onValueChange->Add([save]() {
             int step = 500;
             int cur = delay;
             if (cur == lastDelay + 1) delay = lastDelay + step;
@@ -805,10 +804,10 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int unlockExit = 0;
         unlockExit = s_autoUnlockExit ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_auto_unlock"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(unlockExit);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_autoUnlockExit = (opt->GetCurrentOptionValue() == 1);
             save();
         });
@@ -817,10 +816,10 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int a3d = 0;
         a3d = s_audio3d ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_audio_3d"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(a3d);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_audio3d = (opt->GetCurrentOptionValue() == 1);
             DestroyAudios();
             LoadAudios();
@@ -831,9 +830,8 @@ void SeatbeltSystem::OpenSeatbeltMenu()
     {
         static int vol = 100, lastVol = 100;
         vol = s_audioVolume; lastVol = vol;
-        auto item = window->AddIntRange(GetTranslatedText("t_seatbelt_audio_volume"), &vol, 0, 500);
-        item->addBy = 1;
-        item->onOptionChange->Add([save]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_seatbelt_audio_volume"), &vol, 0, 500, 1);
+        item->onValueChange->Add([save]() {
             StepApply(&vol, &lastVol);
             if (vol < 0) vol = 0;
             if (vol > 500) vol = 500;
@@ -845,9 +843,8 @@ void SeatbeltSystem::OpenSeatbeltMenu()
     {
         static int dist = 50, lastDist = 50;
         dist = s_audioDistance; lastDist = dist;
-        auto item = window->AddIntRange(GetTranslatedText("t_seatbelt_audio_distance"), &dist, 1, 1000);
-        item->addBy = 1;
-        item->onOptionChange->Add([save]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_seatbelt_audio_distance"), &dist, 1, 1000, 1);
+        item->onValueChange->Add([save]() {
             StepApply(&dist, &lastDist);
             if (dist < 1) dist = 1;
             if (dist > 1000) dist = 1000;
@@ -860,15 +857,12 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int ix, iy, isz, lastIx, lastIy, lastIsz;
         ix = (int)s_iconX; iy = (int)s_iconY; isz = (int)s_iconSize;
         lastIx = ix; lastIy = iy; lastIsz = isz;
-        auto px = window->AddIntRange(GetTranslatedText("t_seatbelt_icon_x"), &ix, -2000, 4000);
-        px->addBy = 1;
-        px->onOptionChange->Add([save]() { StepApply(&ix, &lastIx); s_iconX = (float)ix; save(); });
-        auto py = window->AddIntRange(GetTranslatedText("t_seatbelt_icon_y"), &iy, -2000, 4000);
-        py->addBy = 1;
-        py->onOptionChange->Add([save]() { StepApply(&iy, &lastIy); s_iconY = (float)iy; save(); });
-        auto psz = window->AddIntRange(GetTranslatedText("t_seatbelt_icon_size"), &isz, 20, 400);
-        psz->addBy = 1;
-        psz->onOptionChange->Add([save]() {
+        auto px = window->AddIntOptions(GetTranslatedText("t_seatbelt_icon_x"), &ix, -2000, 4000, 1);
+        px->onValueChange->Add([save]() { StepApply(&ix, &lastIx); s_iconX = (float)ix; save(); });
+        auto py = window->AddIntOptions(GetTranslatedText("t_seatbelt_icon_y"), &iy, -2000, 4000, 1);
+        py->onValueChange->Add([save]() { StepApply(&iy, &lastIy); s_iconY = (float)iy; save(); });
+        auto psz = window->AddIntOptions(GetTranslatedText("t_seatbelt_icon_size"), &isz, 20, 400, 1);
+        psz->onValueChange->Add([save]() {
             StepApply(&isz, &lastIsz);
             if (isz < 20) isz = 20;
             if (isz > 400) isz = 400;
@@ -883,20 +877,17 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         static int wx, wy, wsz, lastWx, lastWy, lastWsz;
         wx = (int)s_widgetOffX; wy = (int)s_widgetOffY; wsz = (int)s_widgetSize;
         lastWx = wx; lastWy = wy; lastWsz = wsz;
-        auto px = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_x"), &wx, -2000, 4000);
-        px->addBy = 1;
-        px->onOptionChange->Add([save]() { StepApply(&wx, &lastWx); s_widgetOffX = (float)wx; save(); });
-        auto py = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_y"), &wy, -2000, 4000);
-        py->addBy = 1;
-        py->onOptionChange->Add([save]() { StepApply(&wy, &lastWy); s_widgetOffY = (float)wy; save(); });
-        auto psz = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_size"), &wsz, 40, 400);
-        psz->addBy = 1;
-        psz->onOptionChange->Add([save]() {
+        auto px = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_x"), &wx, -2000, 4000, 1);
+        px->onValueChange->Add([save]() { StepApply(&wx, &lastWx); s_widgetOffX = (float)wx; save(); });
+        auto py = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_y"), &wy, -2000, 4000, 1);
+        py->onValueChange->Add([save]() { StepApply(&wy, &lastWy); s_widgetOffY = (float)wy; save(); });
+        auto psz = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_size"), &wsz, 40, 400, 1);
+        psz->onValueChange->Add([save]() {
             StepApply(&wsz, &lastWsz);
             if (wsz < 40) wsz = 40;
             if (wsz > 400) wsz = 400;
             s_widgetSize = (float)wsz;
-            if (s_btnWidget && menuSZK) { auto* r=menuSZK->GetRootContainer(); if(r) r->RemoveChild(s_btnWidget,true); s_btnWidget=nullptr; s_createdWidgetSize=-1; }
+            if (s_btnWidget && menuSZK) { auto* r=ui::Box::Root(); if(r) r->RemoveChild(s_btnWidget,true); s_btnWidget=nullptr; s_createdWidgetSize=-1; }
             CreateWidgetsIfNeeded();
             save();
         });
@@ -905,10 +896,10 @@ void SeatbeltSystem::OpenSeatbeltMenu()
     {
         static int drag = 0; drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto dopt = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        dopt->AddOption(GetTranslatedText("t_off"), 0);
-        dopt->AddOption(GetTranslatedText("t_on"), 1);
+        dopt->AddOption(0, GetTranslatedText("t_off"));
+        dopt->AddOption(1, GetTranslatedText("t_on"));
         dopt->SetOptionIndex(drag);
-        dopt->onOptionChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
+        dopt->onValueChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
     }
     {
         static int stepIdx = 0;
@@ -916,14 +907,14 @@ void SeatbeltSystem::OpenSeatbeltMenu()
         stepIdx = 0;
         for (int i = 0; i < 6; i++) if (vals[i] == WidgetUIGlobals::menuStep) stepIdx = i;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-        opt->AddOption("1", 0);
-        opt->AddOption("5", 1);
-        opt->AddOption("10", 2);
-        opt->AddOption("20", 3);
-        opt->AddOption("50", 4);
-        opt->AddOption("100", 5);
+        opt->AddOption(0, "1");
+        opt->AddOption(1, "5");
+        opt->AddOption(2, "10");
+        opt->AddOption(3, "20");
+        opt->AddOption(4, "50");
+        opt->AddOption(5, "100");
         opt->SetOptionIndex(stepIdx);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             int v = opt->GetCurrentOptionValue();
             int vals2[6] = {1, 5, 10, 20, 50, 100};
             if (v >= 0 && v < 6) { s_menuStep = vals2[v]; WidgetUIGlobals::menuStep = vals2[v]; }
@@ -932,8 +923,7 @@ void SeatbeltSystem::OpenSeatbeltMenu()
     }
 
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
             SeatbeltSystem::SaveSettings();
             window->Close();
             // Volta pro menu de widgets (de onde o cinto e aberto)
@@ -945,19 +935,17 @@ void SeatbeltSystem::OpenSeatbeltMenu()
 void SeatbeltSystem::OpenExtrasMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_extras_settings"));
+        GetTranslatedText("t_extras_settings"), "");
 
     {
-        auto btn = window->AddButton(GetTranslatedText("t_seatbelt_title"));
-        btn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_seatbelt_title"), [window]() {
             window->Close();
             SeatbeltSystem::OpenSeatbeltMenu();
         });
     }
 
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() { window->Close(); });
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() { window->Close(); });
     }
 }
 

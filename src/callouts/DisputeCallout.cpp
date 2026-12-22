@@ -184,7 +184,7 @@ void DisputeCallout::OnAccept()
                     return SCRIPT_CANCEL;
                 }
 
-                int dt = menuSZK ? menuSZK->deltaTime : 50;
+                int dt = menuSZK ? g_deltaTime : 50;
                 *pAttackTimer += dt;
                 *pVictimTimer += dt;
                 *pBlipTimer += dt;

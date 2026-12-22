@@ -36,8 +36,8 @@ std::vector<Ped*> g_allPartners;
 static int s_partnerRemapIndex = 0;
 static int s_partnerRemapSkinId = -1;            // skin para a qual s_partnerRemapIndex vale
 static std::vector<std::string> s_shownRemaps;   // nomes (na ordem das opcoes 2+) que o menu aberto esta mostrando
-static IWindow* s_spawnMenuWindow = nullptr;     // menu de parceiros aberto
-static IWindowItemOptions* s_remapOptions = nullptr; // opcao Remap do menu aberto
+static mszk::IWindow* s_spawnMenuWindow = nullptr;     // menu de parceiros aberto
+static mszk::IMenuItem* s_remapOptions = nullptr; // opcao Remap do menu aberto
 
 // Atribuir funcao: ref do parceiro -> 2 (P2), 3 (P3) ou 4 (P4). Atribuida na ordem em que os parceiros sao criados.
 static std::map<int, int> s_partnerRole;
@@ -296,7 +296,7 @@ static void UpdatePartnerPosture()
 {
     if (g_allPartners.empty()) return;
 
-    int dt = menuSZK ? menuSZK->deltaTime : 50;
+    int dt = menuSZK ? g_deltaTime : 50;
     int playerActor = GET_PLAYER_ACTOR(0);
     bool playerOnFoot = playerActor > 0 && ACTOR_DEFINED(playerActor) && !IS_CHAR_IN_ANY_CAR(playerActor);
     CVector ppos = playerOnFoot ? GetPlayerPosition() : CVector(0, 0, 0);
@@ -698,7 +698,7 @@ static void TrackPlayerCarAndBoard()
     bool exitStart = false;
     if (now)
     {
-        s_exitPollMs += menuSZK ? menuSZK->deltaTime : 50;
+        s_exitPollMs += menuSZK ? g_deltaTime : 50;
         if (s_exitPollMs >= 100)
         {
             s_exitPollMs = 0;
@@ -783,7 +783,7 @@ static void UpdatePartnerFollow()
     TrackPlayerCarAndBoard();
     if (g_allPartners.empty() || g_partnersWaiting) return;
 
-    int dt = menuSZK ? menuSZK->deltaTime : 50;
+    int dt = menuSZK ? g_deltaTime : 50;
     s_followAccumMs += dt;
     // Mais responsivo que o 45 (que so usava o grupo e demorava): avalia a cada 100 ms
     if (s_followAccumMs < 100) return;
@@ -1126,7 +1126,7 @@ static void UpdateTaskDamageWatch(int win)
     struct Victim { int ref; void* ptr; };
     std::vector<Victim> victims;
     if (menuSZK)
-        victims.push_back({ pl, menuSZK->GetCPedFromRef(pl) });
+        victims.push_back({ pl, GetPedFromRef(pl) });
     for (auto* pp : g_allPartners)
     {
         if (!pp || !Peds::IsValid(pp) || !SafeActor(pp->ref) || ACTOR_DEAD(pp->ref)) continue;
@@ -1432,7 +1432,7 @@ static void UpdatePartnerCombat()
 {
     if (g_allPartners.empty()) return;
     static int s_acc = 0;
-    int dt = menuSZK ? menuSZK->deltaTime : 50;
+    int dt = menuSZK ? g_deltaTime : 50;
     s_acc += dt;
     if (s_acc < 250) return;   // V236: 250 ms (era 500) para reagir mais rapido
     const int win = s_acc;
@@ -1763,7 +1763,7 @@ static void PdDriveTo(int car, CVector dest, float speed, DrivingMode mode);   /
 static unsigned char* PdStatusByte(int car)
 {
     if (car <= 0 || !menuSZK) return nullptr;
-    void* veh = menuSZK->GetCVehicleFromRef(car);
+    void* veh = GetVehicleFromRef(car);
     if (!veh) return nullptr;
     unsigned char* b = reinterpret_cast<unsigned char*>(veh) + kPdEntityStatusOffset;
     if ((*b & 0x07) != 2) return nullptr;      // 2 = ENTITY_TYPE_VEHICLE
@@ -1779,7 +1779,7 @@ static void PdManualRelease(int car)
     if (!s_pdManualActive) return;
     s_pdManualActive = false;
     PassengerTouch::AudioDiagReset();   // V175
-    if (menuSZK) PassengerTouch::TwoDriversRestore((car > 0 && CAR_DEFINED(car)) ? menuSZK->GetCVehicleFromRef(car) : nullptr);   // V176: metodo 3
+    if (menuSZK) PassengerTouch::TwoDriversRestore((car > 0 && CAR_DEFINED(car)) ? GetVehicleFromRef(car) : nullptr);   // V176: metodo 3
     if (car > 0 && CAR_DEFINED(car))
     {
         unsigned char* b = PdStatusByte(car);
@@ -1828,7 +1828,7 @@ static void PdManualGuided(int dt)
 static void UpdatePartnerManualDrive()
 {
     if (!s_pdManualActive) { s_pdManualChkMs = 0; PassengerTouch::Update(false, 0); return; }   // fora do modo manual: custo zero
-    const int dt = menuSZK ? menuSZK->deltaTime : 50;
+    const int dt = menuSZK ? g_deltaTime : 50;
     s_pdManualChkMs += dt;
     if (s_pdManualChkMs >= 100)
     {
@@ -1881,7 +1881,7 @@ static void UpdatePartnerManualDrive()
     // V142: aplica os botoes da tela direto na viatura (chama a rotina de controles do jogo e, se precisar, escreve os pedais)
     if (menuSZK)
     {
-        void* pdVeh = menuSZK->GetCVehicleFromRef(s_pdCar);
+        void* pdVeh = GetVehicleFromRef(s_pdCar);
         PassengerTouch::DriveVehicle(pdVeh, CAR_SPEED(s_pdCar));
         PassengerTouch::AudioDiagTick(pdVeh, CAR_SPEED(s_pdCar));   // V175: diagnostico de audio (somente leitura)
         if (s_pdManualMethodActive == 3)
@@ -1889,8 +1889,8 @@ static void UpdatePartnerManualDrive()
             // V176 metodo 3 (dois motoristas): pDriver da viatura aponta para mim enquanto o parceiro segue no volante
             const int pl = GET_PLAYER_ACTOR(0);
             const int pr = s_patrolDriverRef;
-            void* partnerPed = (pr > 0 && SafeActor(pr) && IS_CHAR_IN_ANY_CAR(pr)) ? menuSZK->GetCPedFromRef(pr) : nullptr;
-            void* playerPed = pl > 0 ? menuSZK->GetCPedFromRef(pl) : nullptr;
+            void* partnerPed = (pr > 0 && SafeActor(pr) && IS_CHAR_IN_ANY_CAR(pr)) ? GetPedFromRef(pr) : nullptr;
+            void* playerPed = pl > 0 ? GetPedFromRef(pl) : nullptr;
             if (!PassengerTouch::TwoDriversApply(pdVeh, partnerPed, playerPed)) PassengerTouch::TwoDriversRestore(pdVeh);
         }
     }
@@ -2089,7 +2089,7 @@ static void EngGuardStart(int car, int graceMs)
     if (s_engCar != car)
     {
         bool on = false;
-        if (!PassengerTouch::ReadVehicleEngineOn(menuSZK->GetCVehicleFromRef(car), on)) return;
+        if (!PassengerTouch::ReadVehicleEngineOn(GetVehicleFromRef(car), on)) return;
         s_engCar = car;
         s_engWant = on;
         fileLog->Log("Partners: motorista nao mexe no motor - motor da viatura " + std::to_string(car) + (on ? " LIGADO" : " DESLIGADO") + " sera mantido");
@@ -2128,7 +2128,7 @@ static void UpdateEngineGuard(int dt)
         if (s_pdState == PD_BOARDING) { s_engWasBoarding = true; if (s_engGraceMs < 3000) s_engGraceMs = 3000; }
         else if (s_engWasBoarding) { s_engWasBoarding = false; if (s_engGraceMs < 3000) s_engGraceMs = 3000; }   // acabou de sentar
     }
-    void* veh = menuSZK->GetCVehicleFromRef(s_engCar);
+    void* veh = GetVehicleFromRef(s_engCar);
     bool on = false;
     if (!PassengerTouch::ReadVehicleEngineOn(veh, on)) return;
     const int pl = GET_PLAYER_ACTOR(0);
@@ -2338,7 +2338,7 @@ static int s_pdBoardGateMs = 0;
 
 static void UpdatePartnerPatrolDriver()
 {
-    const int dt = menuSZK ? menuSZK->deltaTime : 50;
+    const int dt = menuSZK ? g_deltaTime : 50;
     if (s_pdCooldownMs > 0) s_pdCooldownMs -= dt;
     s_pdAccumMs += dt;
     if (s_pdAccumMs < 250) return;
@@ -2825,7 +2825,7 @@ static void UpdatePartnerDefaultEnter()
     static int s_accumMs = 0;
     static int s_cdMs = 0;
     static int s_protMs = 0;
-    const int dt = menuSZK ? menuSZK->deltaTime : 50;
+    const int dt = menuSZK ? g_deltaTime : 50;
     if (s_cdMs > 0) s_cdMs -= dt;
     if (s_pdSincePassOrderMs < 100000) s_pdSincePassOrderMs += dt;
     s_accumMs += dt;
@@ -2884,13 +2884,13 @@ static void UpdatePartnerDefaultEnter()
     // 1) a tarefa nativa "entrar como motorista" do jogador aponta para o carro do parceiro
     if (menuSZK)
     {
-        void* cped = (void*)menuSZK->GetCPedFromRef(pl);
+        void* cped = (void*)GetPedFromRef(pl);
         void* tgt = PassengerTouch::GetEnterAsDriverTarget(cped);
         if (tgt)
         {
             for (int i = 0; i < nCars; i++)
             {
-                if ((void*)menuSZK->GetCVehicleFromRef(cars[i].car) == tgt) { bestCar = cars[i].car; break; }
+                if ((void*)GetVehicleFromRef(cars[i].car) == tgt) { bestCar = cars[i].car; break; }
             }
         }
     }
@@ -2944,7 +2944,7 @@ static void RaWhy(int r, const std::string& why)
 static void UpdatePartnerRideAlong()
 {
     static int s_acc = 0;
-    const int dt = menuSZK ? menuSZK->deltaTime : 50;
+    const int dt = menuSZK ? g_deltaTime : 50;
     s_acc += dt;
     if (s_acc < 250) return;
     const int win = s_acc;
@@ -3160,13 +3160,13 @@ void Partners::Update()
     UpdatePartnerManualDrive();    // V135: modo manual (mantem STATUS_PLAYER na viatura todo frame)
     UpdatePartnerDefaultEnter();   // V159: botao padrao de entrar no carro = passageiro quando ha motorista parceiro
     UpdatePartnerRideAlong();      // V165: passageiros (P3, P4...) entram junto comigo
-    UpdateEngineGuard(menuSZK ? menuSZK->deltaTime : 50);   // V163/V165: motorista nao mexer no motor (todo frame)
+    UpdateEngineGuard(menuSZK ? g_deltaTime : 50);   // V163/V165: motorista nao mexer no motor (todo frame)
 
     // Parceiro dirigindo: permanece no veiculo (estilo dual patrol) e segue o jogador
     // so sai quando OnCustodyDelivered / RequestPartnerExitDriveVehicle
     if (s_driveEnterCooldownMs > 0)
     {
-        int dt0 = menuSZK ? menuSZK->deltaTime : 50;
+        int dt0 = menuSZK ? g_deltaTime : 50;
         s_driveEnterCooldownMs -= dt0;
         if (s_driveEnterCooldownMs < 0) s_driveEnterCooldownMs = 0;
     }
@@ -3338,7 +3338,7 @@ void Partners::Update()
         s_aimUntilMs = 5000;
     }
 
-    int dt = menuSZK ? menuSZK->deltaTime : 50;
+    int dt = menuSZK ? g_deltaTime : 50;
     if (!s_friskAim && !s_vehicleStopAim && s_aimUntilMs > 0)
     {
         s_aimUntilMs -= dt;
@@ -3474,14 +3474,14 @@ void Partners::OnCustodyDelivered()
 // V139: menu "Extras" dentro de Parceiros
 void Partners::OpenExtrasMenu()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_extras"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_extras"), "");
 
     {
         auto options = window->AddOptions(GetTranslatedText("t_assign_role"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerAssignRolesEnabled ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerAssignRolesEnabled = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3493,13 +3493,13 @@ void Partners::OpenExtrasMenu()
         // Off = ninguem dirige | IA = parceiro pilota | Jogador = eu dirijo do banco de passageiro |
         // Ambos = IA quando ha destino marcado no radar, eu dirijo quando nao ha nada marcado
         auto options = window->AddOptions(GetTranslatedText("t_assign_driver"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_driver_mode_auto"), 1);
-        options->AddOption(GetTranslatedText("t_driver_mode_manual"), 2);
-        options->AddOption(GetTranslatedText("t_driver_mode_both"), 3);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_driver_mode_auto"));
+        options->AddOption(2, GetTranslatedText("t_driver_mode_manual"));
+        options->AddOption(3, GetTranslatedText("t_driver_mode_both"));
         const bool drvOn = g_partnerDriverRole >= 2 && g_partnerDriverRole <= 4;
         options->SetOptionIndex(drvOn ? (g_partnerDriverMode >= 0 && g_partnerDriverMode <= 2 ? g_partnerDriverMode + 1 : 1) : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             const int v = options->GetCurrentOptionValue();
             if (v <= 0) g_partnerDriverRole = 0;
             else { g_partnerDriverRole = g_partnerDriverPick; g_partnerDriverMode = v - 1; }   // V162: funcao escolhida no seletor
@@ -3512,12 +3512,12 @@ void Partners::OpenExtrasMenu()
         // V176: Metodo do manual: COMO eu controlo a viatura nos modos Jogador/Ambos (o padrao 1 e o de antes).
         // 0 = parado (sem controle) | 1 = padrao | 2 = IA guiada (som normal) | 3 = dois motoristas (experimental)
         auto options = window->AddOptions(GetTranslatedText("t_manual_method"));
-        options->AddOption(GetTranslatedText("t_manual_m0"), 0);
-        options->AddOption(GetTranslatedText("t_manual_m1"), 1);
-        options->AddOption(GetTranslatedText("t_manual_m2"), 2);
-        options->AddOption(GetTranslatedText("t_manual_m3"), 3);
+        options->AddOption(0, GetTranslatedText("t_manual_m0"));
+        options->AddOption(1, GetTranslatedText("t_manual_m1"));
+        options->AddOption(2, GetTranslatedText("t_manual_m2"));
+        options->AddOption(3, GetTranslatedText("t_manual_m3"));
         options->SetOptionIndex(g_partnerManualMethod >= 0 && g_partnerManualMethod <= 3 ? g_partnerManualMethod : 1);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerManualMethod = options->GetCurrentOptionValue();   // vale na hora (UpdatePartnerManualDrive reativa com o metodo novo)
             if (modData)
                 modData->SaveSettings();
@@ -3527,11 +3527,11 @@ void Partners::OpenExtrasMenu()
     {
         // V162: Selecionar motorista: qual parceiro dirige (P2 / P3 / P4). Eu sento no banco da funcao dele; os outros vao para o banco da funcao deles.
         auto options = window->AddOptions(GetTranslatedText("t_select_driver"));
-        options->AddOption("P2", 2);
-        options->AddOption("P3", 3);
-        options->AddOption("P4", 4);
+        options->AddOption(2, "P2");
+        options->AddOption(3, "P3");
+        options->AddOption(4, "P4");
         options->SetOptionIndex(g_partnerDriverPick - 2);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             int v = options->GetCurrentOptionValue();
             if (v < 2 || v > 4) v = 2;
             g_partnerDriverPick = v;
@@ -3544,12 +3544,12 @@ void Partners::OpenExtrasMenu()
     {
         // V164: Banco do jogador: Off / P2 / P3 / P4 (padrao Off). Em qual banco eu sento quando entro de passageiro no veiculo do motorista.
         auto options = window->AddOptions(GetTranslatedText("t_player_seat"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption("P2", 2);
-        options->AddOption("P3", 3);
-        options->AddOption("P4", 4);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(2, "P2");
+        options->AddOption(3, "P3");
+        options->AddOption(4, "P4");
         options->SetOptionIndex((g_partnerPlayerSeat >= 2 && g_partnerPlayerSeat <= 4) ? g_partnerPlayerSeat - 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             int v = options->GetCurrentOptionValue();
             if (v < 2 || v > 4) v = 0;
             g_partnerPlayerSeat = v;
@@ -3565,11 +3565,11 @@ void Partners::OpenExtrasMenu()
         int idx = 1;
         for (int i = 0; i < 7; i++)
         {
-            options->AddOption(std::to_string(kMs[i]) + " ms", kMs[i]);
+            options->AddOption(kMs[i], std::to_string(kMs[i]) + " ms");
             if (kMs[i] == g_partnerDoubleClickMs) idx = i;
         }
         options->SetOptionIndex(idx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             const int v = options->GetCurrentOptionValue();
             if (v >= 250 && v <= 2000) g_partnerDoubleClickMs = v;
             if (modData)
@@ -3580,10 +3580,10 @@ void Partners::OpenExtrasMenu()
     {
         // V163: Motorista nao mexer no motor (padrao OFF): carro desligado continua desligado, ligado continua ligado (mesmo ele saindo)
         auto options = window->AddOptions(GetTranslatedText("t_driver_keep_engine"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerDriverNoEngine ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerDriverNoEngine = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3593,10 +3593,10 @@ void Partners::OpenExtrasMenu()
     {
         // V139: botao de entrar no carro = eu dirijo; volante do mod = eu vou de passageiro (padrao OFF)
         auto options = window->AddOptions(GetTranslatedText("t_enter_btn_drives"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerEnterBtnDrives ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerEnterBtnDrives = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3606,10 +3606,10 @@ void Partners::OpenExtrasMenu()
     {
         // V137: Experimentais parceiro: o motorista fica na viatura quando eu desco (desce com 2 cliques no widget de seguir)
         auto options = window->AddOptions(GetTranslatedText("t_partner_experimental"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerStayInCar ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerStayInCar = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3619,10 +3619,10 @@ void Partners::OpenExtrasMenu()
     {
         // V161: Widget volante ativado/desativado (padrao ON). Desativado: o widget some e deixa de ser usado.
         auto options = window->AddOptions(GetTranslatedText("t_wheel_widget_enabled"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerWheelWidgetEnabled ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerWheelWidgetEnabled = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3632,11 +3632,11 @@ void Partners::OpenExtrasMenu()
     {
         // V220: Parceiro agressivo (padrao OFF). Ligado: parceiro que esta para me seguir atira em quem atirar em mim, em qualquer ocorrencia.
         auto options = window->AddOptions(GetTranslatedText("t_aggressive_partner"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
-        options->AddOption(GetTranslatedText("t_on_task"), 2);   // V230: On task (task de matar quem causar dano)
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
+        options->AddOption(2, GetTranslatedText("t_on_task"));   // V230: On task (task de matar quem causar dano)
         options->SetOptionIndex(g_partnerAggressiveTask ? 2 : (g_partnerAggressive ? 1 : 0));
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             const int v = options->GetCurrentOptionValue();
             g_partnerAggressive = (v == 1);
             g_partnerAggressiveTask = (v == 2);
@@ -3648,10 +3648,10 @@ void Partners::OpenExtrasMenu()
     {
         // V138: Desativar entrada automatica (padrao OFF)
         auto options = window->AddOptions(GetTranslatedText("t_disable_auto_enter"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerNoAutoEnter ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerNoAutoEnter = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3659,8 +3659,7 @@ void Partners::OpenExtrasMenu()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back"), [window]() {
             window->Close();
             Partners::CreateSpawnPartnerMenu();
         });
@@ -3680,14 +3679,13 @@ void OpenListPicker(const std::string& title, const std::vector<std::string>& na
     if (!menuSZK) return;
     const int total = (int)names.size();
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, title);
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, title, "");
 
     for (int i = 0; i < total; i++)
     {
         std::string label = names[i];
         if (i == current) label = "~g~" + label;
-        auto button = window->AddButton(label);
-        button->onClick->Add([window, i, onPick]() {
+        window->AddButton(label, [window, i, onPick]() {
             auto cb = onPick;
             const int idx = i;
             window->Close();
@@ -3696,8 +3694,7 @@ void OpenListPicker(const std::string& title, const std::vector<std::string>& na
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window, onBack]() {
+        window->AddButton(GetTranslatedText("t_back"), [window, onBack]() {
             auto bk = onBack;
             window->Close();
             if (bk) bk();
@@ -3759,8 +3756,15 @@ void Partners::CreateSpawnPartnerMenu()
 {
     ReloadPoliceSkinsFromApoioP();
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_partners"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_partners"), "");
     s_spawnMenuWindow = window;
+    window->onClose->Add(
+        [window]()
+        {
+            if (s_spawnMenuWindow != window) return;
+            s_spawnMenuWindow = nullptr;
+            s_remapOptions = nullptr;
+        });
     s_pendingAutoAim = g_partnerAutoAimEnabled ? 1 : 0;
 
     // Skin: volta na que ficou da ultima vez (salva em settings.ini), em vez de sempre a primeira
@@ -3771,8 +3775,7 @@ void Partners::CreateSpawnPartnerMenu()
         std::string curName = "-";
         if (g_currentSelectedSkinIndex >= 0 && g_currentSelectedSkinIndex < (int)g_policeSkins.size())
             curName = g_policeSkins[g_currentSelectedSkinIndex].name + " (" + std::to_string(g_policeSkins[g_currentSelectedSkinIndex].id) + ")";
-        auto button = window->AddButton(GetTranslatedText("t_skin_id") + ": " + curName);
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_skin_id") + ": " + curName, [window]() {
             ApplyPendingAutoAimNow();
             s_spawnMenuWindow = nullptr; s_remapOptions = nullptr;
             window->Close();
@@ -3795,11 +3798,11 @@ void Partners::CreateSpawnPartnerMenu()
             s_partnerRemapIndex = 0;
         auto options = window->AddOptions(GetTranslatedText("t_remap"));
         s_remapOptions = options;
-        options->AddOption(GetTranslatedText("t_random"), 0);
+        options->AddOption(0, GetTranslatedText("t_random"));
         for (size_t i = 0; i < s_shownRemaps.size(); i++)
-            options->AddOption(s_shownRemaps[i], (int)i + 1);
+            options->AddOption((int)i + 1, s_shownRemaps[i]);
         options->SetOptionIndex(s_partnerRemapIndex);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             s_partnerRemapIndex = options->GetCurrentOptionValue();
         });
     }
@@ -3808,7 +3811,10 @@ void Partners::CreateSpawnPartnerMenu()
         // V230: a ultima arma escolhida fica salva (antes sempre voltava na 9mm)
         g_currentSelectedWeaponIndex = ResolveSavedWeaponIndex();
         auto options = window->AddOptions(GetTranslatedText("t_weapon_id"));
-        options->onOptionChange->Add([options]() {
+        for (size_t i = 0; i < g_weaponList.size(); i++)
+            options->AddOption((int)i, g_weaponList[i].name);
+        options->SetOptionIndex(g_currentSelectedWeaponIndex);
+        options->onValueChange->Add([options]() {
             int idx = options->GetCurrentOptionValue();
             if (idx < 0 || idx >= (int)g_weaponList.size()) return;
             g_currentSelectedWeaponIndex = idx;
@@ -3816,17 +3822,14 @@ void Partners::CreateSpawnPartnerMenu()
             if (modData)
                 modData->SaveSettings();
         });
-        for (size_t i = 0; i < g_weaponList.size(); i++)
-            options->AddOption(g_weaponList[i].name, (int)i);
-        options->SetOptionIndex(g_currentSelectedWeaponIndex);
     }
 
     {
         auto options = window->AddOptions(GetTranslatedText("t_auto_aim"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerAutoAimEnabled ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             // So marca pendente — salva ao sair do menu
             s_pendingAutoAim = options->GetCurrentOptionValue();
         });
@@ -3834,10 +3837,10 @@ void Partners::CreateSpawnPartnerMenu()
 
     {
         auto options = window->AddOptions(GetTranslatedText("t_armed_idle"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerIdleArmedEnabled ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerIdleArmedEnabled = (options->GetCurrentOptionValue() == 1);
             if (modData)
                 modData->SaveSettings();
@@ -3846,8 +3849,7 @@ void Partners::CreateSpawnPartnerMenu()
 
     {
         // V99: "Auto abordagem" agora e uma opcao clicavel que abre outro menu (ordem + tempo de cada etapa)
-        auto button = window->AddButton(GetTranslatedText("t_auto_pullover"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_auto_pullover"), [window]() {
             // aplica a Auto mira pendente antes de sair deste menu (igual ao Voltar)
             if (s_pendingAutoAim >= 0)
             {
@@ -3865,8 +3867,7 @@ void Partners::CreateSpawnPartnerMenu()
 
     {
         // V139: Extras (submenu): atribuir funcao, atribuir motorista, modo do motorista, ficar na viatura, entrada automatica
-        auto button = window->AddButton(GetTranslatedText("t_extras"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_extras"), [window]() {
             // aplica a Auto mira pendente antes de sair deste menu (igual ao Voltar)
             if (s_pendingAutoAim >= 0)
             {
@@ -3883,15 +3884,13 @@ void Partners::CreateSpawnPartnerMenu()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("spawn_partner"));
-        button->onClick->Add([]() {
+        window->AddButton(GetTranslatedText("spawn_partner"), []() {
             SpawnPartner(GetPedPositionWithOffset(GetPlayerActor(), CVector(0, 1, 0)));
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_recruit"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_recruit"), [window]() {
             s_spawnMenuWindow = nullptr; s_remapOptions = nullptr;
             window->Close();
             Partners::CreateRecruitMenu();
@@ -3899,15 +3898,13 @@ void Partners::CreateSpawnPartnerMenu()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("remove_partners"));
-        button->onClick->Add([]() {
+        window->AddButton(GetTranslatedText("remove_partners"), []() {
             DestroyPartners();
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back"), [window]() {
             // Salva auto mira ao sair
             if (s_pendingAutoAim >= 0)
             {
@@ -3943,30 +3940,28 @@ void Partners::SetRecruitWeaponIndex(int idx)
 void Partners::CreateRecruitMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_recruit"));
+        GetTranslatedText("t_recruit"), "");
 
     {
         auto opt = window->AddOptions(GetTranslatedText("t_recruit_mode"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(s_recruitMode ? 1 : 0);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_recruitMode = (opt->GetCurrentOptionValue() == 1);
             // so sessao — nao salva
         });
     }
 
     {
-        auto apply = window->AddButton(GetTranslatedText("t_apply"));
-        apply->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_apply"), [window]() {
             // Fecha este menu e nao reabre os anteriores
             window->Close();
         });
     }
 
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             window->Close();
             Partners::CreateSpawnPartnerMenu();
         });
@@ -3987,18 +3982,17 @@ void Partners::OpenRecruitPedMenu(Ped* ped)
     int pedRef = ped->ref;
 
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_recruit"));
+        GetTranslatedText("t_recruit"), "");
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_recruit"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_recruit"), [window, pedRef]() {
             window->Close();
             if (!SafeActor(pedRef) || Partners::IsPartner(pedRef))
                 return;
 
             // Menu so de escolha de arma + aplicar
             auto w2 = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-                GetTranslatedText("t_recruit_weapon"));
+                GetTranslatedText("t_recruit_weapon"), "");
 
             // indice local da arma neste menu
             static int s_tmpWeaponIdx = 9;
@@ -4009,16 +4003,15 @@ void Partners::OpenRecruitPedMenu(Ped* ped)
             {
                 auto opt = w2->AddOptions(GetTranslatedText("t_recruit_weapon"));
                 for (size_t i = 0; i < g_weaponList.size(); i++)
-                    opt->AddOption(g_weaponList[i].name, (int)i);
+                    opt->AddOption((int)i, g_weaponList[i].name);
                 opt->SetOptionIndex(s_tmpWeaponIdx);
-                opt->onOptionChange->Add([opt]() {
+                opt->onValueChange->Add([opt]() {
                     s_tmpWeaponIdx = opt->GetCurrentOptionValue();
                 });
             }
 
             {
-                auto apply = w2->AddButton(GetTranslatedText("t_apply"));
-                apply->onClick->Add([w2, pedRef]() {
+                w2->AddButton(GetTranslatedText("t_apply"), [w2, pedRef]() {
                     int wIdx = s_tmpWeaponIdx;
                     if (wIdx < 0 || wIdx >= (int)g_weaponList.size())
                         wIdx = 9;
@@ -4029,8 +4022,7 @@ void Partners::OpenRecruitPedMenu(Ped* ped)
             }
 
             {
-                auto back = w2->AddButton("~y~" + GetTranslatedText("close"));
-                back->onClick->Add([w2, pedRef]() {
+                w2->AddButton("~y~" + GetTranslatedText("close"), [w2, pedRef]() {
                     w2->Close();
                     // volta ao menu simples de recrutar deste ped
                     auto p = Peds::GetPed(pedRef);
@@ -4042,8 +4034,7 @@ void Partners::OpenRecruitPedMenu(Ped* ped)
     }
 
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             window->Close();
         });
     }
@@ -4096,8 +4087,8 @@ void Partners::RecruitPed(int pedRef)
     ped->ClearAnim();
     if (ped->widgetOptions)
     {
-        ped->widgetOptions->visible = false;
-        ped->widgetOptions->Close();
+        ped->widgetOptions->SetVisible(false);
+        ped->widgetOptions->Destroy();
         ped->widgetOptions = nullptr;
     }
     for (auto it = WorldWidgets.begin(); it != WorldWidgets.end(); )
@@ -4710,16 +4701,16 @@ static const std::vector<int>& AutoApproachDelayValues()
 
 static void OpenAutoApproachStepMenu(int step)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText(AutoApproachStepKey(step)));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText(AutoApproachStepKey(step)), "");
 
     {
         // seta pro lado: Off, 1, 2, 3, 4, 5 (o indice e igual ao valor)
         auto options = window->AddOptions(GetTranslatedText("t_aa_order"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
+        options->AddOption(0, GetTranslatedText("t_off"));
         for (int n = 1; n <= 5; n++)
-            options->AddOption(std::to_string(n), n);
+            options->AddOption(n, std::to_string(n));
         options->SetOptionIndex(g_autoApproachOrder[step]);
-        options->onOptionChange->Add([options, step]() {
+        options->onValueChange->Add([options, step]() {
             g_autoApproachOrder[step] = options->GetCurrentOptionValue();
             if (modData) modData->SaveSettings();
         });
@@ -4732,19 +4723,18 @@ static void OpenAutoApproachStepMenu(int step)
         int idx = 0;
         for (size_t i = 0; i < vals.size(); i++)
         {
-            options->AddOption(std::to_string(vals[i]) + " s", vals[i]);
+            options->AddOption(vals[i], std::to_string(vals[i]) + " s");
             if (vals[i] <= g_autoApproachDelaySec[step]) idx = (int)i;
         }
         options->SetOptionIndex(idx);
-        options->onOptionChange->Add([options, step]() {
+        options->onValueChange->Add([options, step]() {
             g_autoApproachDelaySec[step] = options->GetCurrentOptionValue();
             if (modData) modData->SaveSettings();
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back"), [window]() {
             window->Close();
             Partners::OpenAutoApproachMenu();
         });
@@ -4753,14 +4743,14 @@ static void OpenAutoApproachStepMenu(int step)
 
 void Partners::OpenAutoApproachMenu()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_auto_pullover"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_auto_pullover"), "");
 
     {
         auto options = window->AddOptions(GetTranslatedText("t_aa_enable"));
-        options->AddOption(GetTranslatedText("t_off"), 0);
-        options->AddOption(GetTranslatedText("t_on"), 1);
+        options->AddOption(0, GetTranslatedText("t_off"));
+        options->AddOption(1, GetTranslatedText("t_on"));
         options->SetOptionIndex(g_partnerAutoApproachEnabled ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             g_partnerAutoApproachEnabled = (options->GetCurrentOptionValue() == 1);
             if (modData) modData->SaveSettings();
         });
@@ -4772,16 +4762,14 @@ void Partners::OpenAutoApproachMenu()
         label += "  [";
         label += (g_autoApproachOrder[i] > 0) ? std::to_string(g_autoApproachOrder[i]) : GetTranslatedText("t_off");
         label += " | " + std::to_string(g_autoApproachDelaySec[i]) + " s]";
-        auto button = window->AddButton(label);
-        button->onClick->Add([window, i]() {
+        window->AddButton(label, [window, i]() {
             window->Close();
             OpenAutoApproachStepMenu(i);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back"), [window]() {
             window->Close();
             Partners::CreateSpawnPartnerMenu();
         });

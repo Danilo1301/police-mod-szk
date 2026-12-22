@@ -14,9 +14,9 @@ AICop::~AICop()
 void AICop::Start()
 {
     fileLog->Log("AICop: Start");
-    menuDebug->AddLine("AICop started");
+    menuSZK->AddLogMessage("AICop started");
 
-    g_onPedLeaveVehicle->Add([this, alive = this->alive](int pedRef) {
+    g_onPedLeaveVehicle.Add([this, alive = this->alive](int pedRef) {
         if(!*alive) return; // IA ja destruida: ouvinte antigo, ignora
 
         if(pedRef == this->pedRef)
@@ -59,7 +59,7 @@ void AICop::Update()
 
     if(leavingScene) return;
 
-    int dt = menuSZK->deltaTime;
+    int dt = g_deltaTime;
 
     findTargetTimer += dt;
 
@@ -86,7 +86,7 @@ void AICop::Update()
 
         if(drivingToPed != -1 && ACTOR_DEFINED(drivingToPed))
         {
-            driveToTimer += menuSZK->deltaTime;
+            driveToTimer += g_deltaTime;
             
             if(driveToTimer > 3000)
             {
@@ -127,7 +127,7 @@ void AICop::Update()
                     {
                         fileLog->Log("AICop: Entering vehicle");
 
-                        menuDebug->AddLine("~b~entrando no carro");
+                        menuSZK->AddLogMessage("~b~entrando no carro");
 
                         copVehicle->MakeOwnersEnter();
                     }
@@ -141,14 +141,14 @@ void AICop::Update()
                         copVehicle->flags.drivingToPed = targetPed;
                         followReissueTimer = 2000; // aplica ja neste frame
                         fileLog->Log("Cop drive to target");
-                        menuDebug->AddLine("~b~cop driving to target");
+                        menuSZK->AddLogMessage("~b~cop driving to target");
                         ENABLE_CAR_SIREN(copVehicle->ref, true);
                         SET_CAR_TRAFFIC_BEHAVIOUR(copVehicle->ref, DrivingMode::AvoidCars);
                         SET_CAR_MAX_SPEED(copVehicle->ref, CHASE_POLICE_MAX_SPEED);
                     }
 
                     // Reemite FOLLOW/DRIVE a cada 2s (igual ideia do DualPatrol)
-                    followReissueTimer += menuSZK->deltaTime;
+                    followReissueTimer += g_deltaTime;
                     if (followReissueTimer >= 2000)
                     {
                         followReissueTimer = 0;
@@ -193,7 +193,7 @@ void AICop::Update()
                         {
                             fileLog->Log("AICop: Cops leaving vehicle");
 
-                            menuDebug->AddLine("~b~saindo do carro");
+                            menuSZK->AddLogMessage("~b~saindo do carro");
 
                             copVehicle->MakeOccupantsLeave();
                         }
@@ -367,7 +367,7 @@ void AICop::DoAction()
     
     if(cop->isEnteringCar || cop->isLeavingCar) return;
     
-    menuDebug->AddLine("~b~cop do action");
+    menuSZK->AddLogMessage("~b~cop do action");
     
     if(targetPed != -1)
     {

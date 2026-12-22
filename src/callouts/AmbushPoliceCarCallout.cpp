@@ -505,7 +505,7 @@ static void CopsDriveAway(AmbushState& st)
     auto reissue = std::make_shared<int>(0);
     t->onExecute = [car, alive, elapsed, reissue]() -> int {
         if (!CAR_DEFINED(car)) return SCRIPT_CANCEL;
-        int dt = menuSZK ? menuSZK->deltaTime : 50;
+        int dt = menuSZK ? g_deltaTime : 50;
         *elapsed += dt;
         *reissue += dt;
         auto v = Vehicles::GetVehicle(car);
@@ -1324,7 +1324,7 @@ void AmbushPoliceCarCallout::OnAccept()
             monitor->onExecute = [st]() -> int {
                 if (!Callouts::IsInCallout()) { FinishAmbush(*st); return SCRIPT_CANCEL; } // terminou / cancelada
 
-                int dt = menuSZK ? menuSZK->deltaTime : 50;
+                int dt = menuSZK ? g_deltaTime : 50;
 
                 // Fase 2 (chefe fugindo): so acompanha/marca ate ele ser recuperado
                 if (st->phase >= 2)

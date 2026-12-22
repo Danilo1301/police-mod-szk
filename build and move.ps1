@@ -10,12 +10,8 @@ if (-not ($PSVersionTable.PSEdition -eq "Core")) {
 
 $envFile = "$PSScriptRoot/.env"
 
-if (-not (Test-Path $envFile)) {
-    Write-Output "[BUILD] .env not found!"
-    Exit 1
-}
-
-$envContent = Get-Content $envFile
+# .env e opcional
+$envContent = if (Test-Path $envFile) { Get-Content $envFile } else { @() }
 
 foreach ($line in $envContent) {
     $line = $line.Trim()
@@ -51,8 +47,8 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Output "[BUILD] Done!"
 
-$filesList = "$PSScriptRoot/.automove/files.txt"
-$stateFile = "$PSScriptRoot/.automove/.files-state.json"
+$filesList = "$PSScriptRoot/files to move.txt"
+$stateFile = "$PSScriptRoot/.cache/.files-state.json"
 
 $androidRoot = "/storage/emulated/0/Android_unprotected/data/com.rockstargames.gtasa"
 
@@ -87,8 +83,8 @@ foreach ($entry in $entries) {
         continue
     }
 
-    $source = $parts[0].Trim()
-    $destination = $parts[1].Trim()
+    $source = $parts[0].Trim().TrimEnd("/", "\")
+    $destination = $parts[1].Trim().TrimEnd("/", "\")
 
     $localPath = Join-Path $PSScriptRoot $source
 
@@ -103,7 +99,7 @@ foreach ($entry in $entries) {
         $files = Get-ChildItem $localPath -File -Recurse
 
         foreach ($file in $files) {
-            $relativePath = $file.FullName.Substring($localPath.Length).TrimStart("\", "/")
+            $relativePath = $file.FullName.Substring($item.FullName.Length).TrimStart("\", "/")
             $relativePath = $relativePath.Replace("\", "/")
 
             $remotePath = "$destination/$relativePath"
@@ -212,6 +208,7 @@ foreach ($entry in $entries) {
     }
 }
 
+New-Item -ItemType Directory -Force "$PSScriptRoot/.cache" | Out-Null
 $newState | ConvertTo-Json -Depth 5 | Set-Content $stateFile
 
 Write-Output "[ADB] Done!"

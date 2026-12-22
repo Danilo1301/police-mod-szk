@@ -4,14 +4,12 @@
 #include "GasolineSystem.h"
 #include "BottomMessage.h"
 #include "ModData.h"
-#include "menuSZK/IMenuSZK.h"
 #include <cmath>
 #include <cstring>
 #include <algorithm>
 #include <dlfcn.h>
 #include <aml/mod/amlmod.h>
 
-extern IMenuSZK_v1* menuSZK;
 
 static int s_ped = 0;
 static void* s_pedPtr = nullptr; // CPed* do frentista (comparado no hook de render)
@@ -435,7 +433,7 @@ void FuelAttendant::Tick(int vehicleRef, bool active)
         if (ped <= 0 || !ACTOR_DEFINED(ped)) return;
         s_ped = ped;
         s_pedVehicle = vehicleRef;
-        s_pedPtr = menuSZK ? menuSZK->GetCPedFromRef(ped) : nullptr;
+        s_pedPtr = menuSZK ? GetPedFromRef(ped) : nullptr;
         SET_CHAR_PROOFS(s_ped, true, true, true, true, true);
         EnsureArmHook();
         if (s_pedPtr && !CalibratePed(s_pedPtr, GetPedPosition(s_ped))) s_pedPtr = nullptr; // sem calibracao: braco parado
@@ -519,7 +517,7 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
     llift = lift;
     lwid = wid;
 
-    auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 720, GetTranslatedText("t_fuelnpc_config"));
+    auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 720, GetTranslatedText("t_fuelnpc_config"), "");
     auto save = []() { modData->SaveSettings(); };
     // o passo escolhido vale para TODOS os ajustes numericos abaixo (a seta anda de 1 em 1; aqui vira o passo)
     auto stepApply = [](int* value, int* last, int mn, int mx)
@@ -537,9 +535,9 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
 
     { // passo
         auto o = w->AddOptions(GetTranslatedText("t_fuelnpc_step"));
-        for (int i = 0; i < 6; i++) o->AddOption(std::to_string(kSteps[i]), i);
+        for (int i = 0; i < 6; i++) o->AddOption(i, std::to_string(kSteps[i]));
         o->SetOptionIndex(FUELNPC_STEP_IDX);
-        o->onOptionChange->Add(
+        o->onValueChange->Add(
             [o, save]()
             {
                 FUELNPC_STEP_IDX = o->GetCurrentOptionValue();
@@ -548,17 +546,17 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
     }
     { // mostrar NPC (nunca salvo)
         auto o = w->AddOptions(GetTranslatedText("t_fuelnpc_show"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(s_preview ? 1 : 0);
-        o->onOptionChange->Add([o]() { SetPreview(o->GetCurrentOptionValue() == 1); });
+        o->onValueChange->Add([o]() { SetPreview(o->GetCurrentOptionValue() == 1); });
     }
     { // NPC abastecer ON/OFF
         auto o = w->AddOptions(GetTranslatedText("t_fuelnpc_on"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(FUELNPC_ENABLED ? 1 : 0);
-        o->onOptionChange->Add(
+        o->onValueChange->Add(
             [o, save]()
             {
                 FUELNPC_ENABLED = o->GetCurrentOptionValue();
@@ -567,9 +565,8 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
             });
     }
 
-    auto ix = w->AddIntRange(GetTranslatedText("t_fuelnpc_x"), &x, -1000, 1000);
-    ix->addBy = 1;
-    ix->onOptionChange->Add(
+    auto ix = w->AddIntOptions(GetTranslatedText("t_fuelnpc_x"), &x, -1000, 1000, 1);
+    ix->onValueChange->Add(
         [stepApply, save]()
         {
             stepApply(&x, &lx, -1000, 1000);
@@ -577,9 +574,8 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
             Reposition();
             save();
         });
-    auto iy = w->AddIntRange(GetTranslatedText("t_fuelnpc_y"), &y, -1000, 1000);
-    iy->addBy = 1;
-    iy->onOptionChange->Add(
+    auto iy = w->AddIntOptions(GetTranslatedText("t_fuelnpc_y"), &y, -1000, 1000, 1);
+    iy->onValueChange->Add(
         [stepApply, save]()
         {
             stepApply(&y, &ly, -1000, 1000);
@@ -589,10 +585,10 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
         });
     { // V235: leitura de solo (altura do chao em vez do Z do petrolcap). Padrao OFF
         auto o = w->AddOptions(GetTranslatedText("t_fuelnpc_ground"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(FUELNPC_GROUND ? 1 : 0);
-        o->onOptionChange->Add(
+        o->onValueChange->Add(
             [o, save]()
             {
                 FUELNPC_GROUND = o->GetCurrentOptionValue();
@@ -600,9 +596,8 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
                 save();
             });
     }
-    auto iz = w->AddIntRange(GetTranslatedText("t_fuelnpc_z"), &z, -1000, 1000);
-    iz->addBy = 1;
-    iz->onOptionChange->Add(
+    auto iz = w->AddIntOptions(GetTranslatedText("t_fuelnpc_z"), &z, -1000, 1000, 1);
+    iz->onValueChange->Add(
         [stepApply, save]()
         {
             stepApply(&z, &lz, -1000, 1000);
@@ -610,9 +605,8 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
             Reposition();
             save();
         });
-    auto ir = w->AddIntRange(GetTranslatedText("t_fuelnpc_rot"), &rot, -180, 180);
-    ir->addBy = 1;
-    ir->onOptionChange->Add(
+    auto ir = w->AddIntOptions(GetTranslatedText("t_fuelnpc_rot"), &rot, -180, 180, 1);
+    ir->onValueChange->Add(
         [stepApply, save]()
         {
             stepApply(&rot, &lrot, -180, 180);
@@ -623,19 +617,18 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
 
     { // braco para frente (sem animacao)
         auto o = w->AddOptions(GetTranslatedText("t_fuelnpc_arm"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(FUELNPC_HAND_OUT ? 1 : 0);
-        o->onOptionChange->Add(
+        o->onValueChange->Add(
             [o, save]()
             {
                 FUELNPC_HAND_OUT = o->GetCurrentOptionValue();
                 save();
             });
     }
-    auto il = w->AddIntRange(GetTranslatedText("t_fuelnpc_arm_lift"), &lift, 0, 100);
-    il->addBy = 1;
-    il->onOptionChange->Add(
+    auto il = w->AddIntOptions(GetTranslatedText("t_fuelnpc_arm_lift"), &lift, 0, 100, 1);
+    il->onValueChange->Add(
         [stepApply, save]()
         {
             stepApply(&lift, &llift, 0, 100);
@@ -645,10 +638,10 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
 
     { // arma
         auto o = w->AddOptions(GetTranslatedText("t_fuelnpc_weapon_on"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(FUELNPC_WEAPON_ENABLED ? 1 : 0);
-        o->onOptionChange->Add(
+        o->onValueChange->Add(
             [o, save]()
             {
                 FUELNPC_WEAPON_ENABLED = o->GetCurrentOptionValue();
@@ -656,9 +649,8 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
                 save();
             });
     }
-    auto iwid = w->AddIntRange(GetTranslatedText("t_fuelnpc_weapon_id"), &wid, 1, 46);
-    iwid->addBy = 1;
-    iwid->onOptionChange->Add(
+    auto iwid = w->AddIntOptions(GetTranslatedText("t_fuelnpc_weapon_id"), &wid, 1, 46, 1);
+    iwid->onValueChange->Add(
         [stepApply, save]()
         {
             stepApply(&wid, &lwid, 1, 46);
@@ -667,8 +659,7 @@ void FuelAttendant::OpenConfigMenu(void (*onBack)())
             save();
         });
 
-    auto back = w->AddButton(GetTranslatedText("t_back_2"));
-    back->onClick->Add(
+    w->AddButton(GetTranslatedText("t_back_2"), 
         [w, onBack]()
         {
             SetPreview(false);
@@ -685,19 +676,16 @@ static void BackToFuelTestMenu()
 void FuelAttendant::OpenFuelTestMenu()
 {
     if (!menuSZK) return;
-    auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 600, GetTranslatedText("t_refuel"));
+    auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 600, GetTranslatedText("t_refuel"), "");
 
-    auto b1 = w->AddButton(GetTranslatedText("t_refuel"));
-    b1->onClick->Add([]() { GasolineSystem::ForceRefuelFromTest(); });
+    w->AddButton(GetTranslatedText("t_refuel"), []() { GasolineSystem::ForceRefuelFromTest(); });
 
-    auto b2 = w->AddButton(GetTranslatedText("t_fuelnpc_config"));
-    b2->onClick->Add(
+    w->AddButton(GetTranslatedText("t_fuelnpc_config"), 
         [w]()
         {
             w->Close();
             OpenConfigMenu(&BackToFuelTestMenu);
         });
 
-    auto back = w->AddButton(GetTranslatedText("t_back_2"));
-    back->onClick->Add([w]() { w->Close(); });
+    w->AddButton(GetTranslatedText("t_back_2"), [w]() { w->Close(); });
 }

@@ -1,58 +1,114 @@
-# Libs necessárias
+# Police Mod SZK
 
-Antes de instalar o mod, você precisa ter alguns mods necessários para seu funcionamento
+Mod de polícia para GTA SA Mobile, em 32 e 64 bits.
 
-### Cleo Mod (libCLEOMod.so), versão recomendada 2.0.1.9
-Disponível no Discord do AML
+> EN: [English version](README_EN.md)
 
-### SA Utils (libSAUtils.so), versão recomendada 1.6
-Disponível no Discord do AML
+## Libs necessárias
+
+Antes de instalar o mod, você precisa ter o [AML (AndroidModLoader)](https://github.com/RusJJ/AndroidModLoader) no seu jogo e os mods abaixo.
+
+### MenuSZK (libmenuSZK), versão recomendada 2.2.0
+Obrigatório. Faz os menus, widgets e sons.
+Github: https://github.com/Danilo1301/menu-szk
 
 ### BASS Mod (libBASSMod.so), versão recomendada 1.0.0.0
+Necessário para ter som (rádio, vozes e ocorrências).
 Github: https://github.com/AndroidModLoader/BASSMod/releases
 
-### Script Commands (libScriptCommands.so), versão recomendada 1.0
-Github: https://github.com/Danilo1301/script-commands-mobile
+### Opcionais
 
-### MenuSZK, versão recomendada 1.0
-Github: https://github.com/Danilo1301/menu-szk-mobile-releases
+- [GiroflexVSL](https://github.com/Danilo1301/giroflex-vsl-mobile): giroflex e sirenes nas viaturas, sincronizado com as viaturas de apoio
+- MultiRemap: para trocar a pintura das viaturas
 
-# Como instalar
+O mod **não precisa mais do CLEO**.
 
-Vídeo tutorial: https://youtu.be/cx6SPqwhN8o
+## Como instalar
 
-1. Baixe o .zip do mod em [Releases](https://github.com/Danilo1301/police-mod-szk-mobile/releases)
-2. Dentro do .zip, copie a pasta "com.rockstargames.gtasa" para onde fica sua data (em Android/data/ por exemplo)
+1. Certifique-se de ter instalado o apk GTA SA AML 1.4.0 (2.00 ou 2.10) (disponível no Discord do AML), além de uma data da internet ou apenas OBB
+2. Baixe o .zip do mod em [Releases](https://github.com/Danilo1301/police-mod-szk/releases)
+3. Dentro do .zip, copie a pasta `com.rockstargames.gtasa` para onde fica sua data (em `Android/data/`, por exemplo)
 
-Agora para instalar o modelo 3d do rádio:
+Vídeo tutorial (gravado em uma versão antiga): https://youtu.be/cx6SPqwhN8o
 
-1. Abra a pasta "Radio"
-2. O que tiver dentro da pasta "to gta3.img", você vai precisar colocar em "com.rockstargames.gtasa/files/texdb/gta3.img". Para colocar o .dff você precisa do aplicativo do GTA IMG Tool
-3. O que tiver dentro da pasta "to gta3.txt", você vai precisar colocar em "com.rockstargames.gtasa/files/texdb/gta3/". Para colocar a textura você precisa do aplicativo do TXD Tool
+### Modelo 3D do rádio (opcional)
 
+1. Abra a pasta `Radio` do .zip
+2. Coloque o que estiver em `to gta3.img` dentro de `com.rockstargames.gtasa/files/texdb/gta3.img` (o .dff precisa do GTA IMG Tool)
+3. Coloque o que estiver em `to gta3.txt` dentro de `com.rockstargames.gtasa/files/texdb/gta3/` (a textura precisa do TXD Tool)
 
-# Desenvolvimento
+## Como usar
 
-## Compilar e enviar para o celular
+1. Entre no jogo e toque no **botão do colete**, no topo da tela. Isso inicia o mod: você entra em serviço, recebe a farda e as armas, e os outros botões aparecem
+2. **Botão da mão**: abordagem de pedestres e veículos
+3. **Botão do rádio**: abre o rádio da polícia. Use as setas para passar as telas, o botão de selecionar para escolher e o de fechar para voltar
 
-No VS Code, abra o `build and move.ps1` e aperte F5. Ele compila com o ndk-build (caminho do NDK em `NDKPath.txt`)
-e envia com o adb os arquivos listados em `.automove/files.txt` (só os que mudaram).
+O botão do colete precisa ser tocado cada vez que você abre o jogo.
 
-- `libPoliceModSZK.so`: 32 bits (armeabi-v7a)
-- `libPoliceModSZK_64.so`: 64 bits (arm64-v8a)
+Para receber outro tipo de serviço, abra no rádio `Ocorrências` > `Escolher ocorrências` > `Escolher serviço`.
 
-## Pastas
+## Features
 
-| Pasta | Conteúdo |
-|---|---|
-| `src/` | código do mod |
-| `include/`, `aml/`, `aml-psdk/` | headers e SDKs |
-| `GAME_FOLDER/` | arquivos que vão para dentro de `com.rockstargames.gtasa/` |
-| `docs/` | histórico de alterações e lista de áudios opcionais |
-| `unused/` | arquivos fora do build |
+**Serviços**
+- Policial, Resgate, Polícia Científica e Bombeiros
+
+**Ocorrências**
+- Assalto a banco, caixa eletrônico e carro-forte
+- Perseguição, veículo roubado e veículo abandonado
+- Tiroteio, tiroteio na favela e emboscada contra viatura
+- Invasão domiciliar, sequestro, tráfico de drogas e desentendimento
+- Busca de procurado, condução de detido, vítima ferida, incêndio e perícia
+- Filtro por nível e tempo entre ocorrências configurável
+
+**Abordagem**
+- Pedir RG, CNH e documento do veículo
+- Consulta de RG, placa e chassi
+- Revista de pessoas e veículos
+- Bafômetro, conversa e multas
+- Algemar, conduzir, colocar na viatura ou no porta-malas
+- Apreender itens, chamar guincho e chamar viatura para conduzir
+
+**Apoio**
+- Reforço de viaturas, comboio e helicóptero
+- Parceiros a pé e na viatura, com opção de recrutar
+- Resgate, IML e bombeiros pelo rádio
+- Parar o trânsito ou reduzir a velocidade
+
+**Veículo**
+- Gasolina e postos de abastecimento
+- Cinto de segurança, motor, faróis e trava das portas
+- Computador de bordo
+
+**Mundo**
+- Delegacias e hospitais, com marcadores no mapa
+- GPS automático até a ocorrência
+- Widgets que dá para mover e redimensionar
+
+## Arquivos do mod
+
+Tudo fica em `mods/data/policeModSZK`:
+
+- `assets/`: imagens e áudios
+- `data/police_vehicles/`: viaturas e helicópteros
+- `data/police_stations/`, `data/hospitals/`, `data/gas_stations/`: delegacias, hospitais e postos
+- `data/items/`, `data/conversations/`, `data/names/`: itens da revista, conversas e nomes
 
 ## Idiomas
 
-Os textos ficam em `GAME_FOLDER/mods/data/localization/policeModSZK/` (`english.ini`, `portuguese-br.ini`,
-`spanish.ini`, `indonesian.ini`). No código, use `GetTranslatedText("t_minha_key")`, com a key em inglês,
-e adicione a key nos quatro arquivos. O texto vem do menuSZK_v2 (32 e 64 bits, `src/Localization.cpp`), no idioma escolhido nele.
+Os textos ficam em `mods/data/localization/policeModSZK/` (`english.ini`, `portuguese-br.ini`, `spanish.ini`, `indonesian.ini`). O idioma é o escolhido no MenuSZK.
+
+## Problemas
+
+**O botão do colete não aparece**: confira se o MenuSZK está instalado na pasta `mods`.
+
+**Sem som**: confira se a `libBASSMod.so` está na pasta `mods`.
+
+## Links
+
+- [Changelog](docs/CHANGELOG.txt)
+- [Discord](https://discord.gg/n3PGWaGueu)
+
+## Créditos
+
+- Feito com [AML](https://github.com/RusJJ/AndroidModLoader)
+- Feito por DaniloSZK, com CapTwilight007, SAPMMODS, CORINGAHACKERTVOFICIAL e mglmagalhaesyt

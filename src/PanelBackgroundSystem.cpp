@@ -20,7 +20,7 @@ namespace
     float s_scaleX = 1.0f;
     float s_scaleY = 1.0f;
 
-    IContainer* s_cont = nullptr;
+    ui::Box* s_cont = nullptr;
 
     std::string SettingsPath()
     {
@@ -31,14 +31,14 @@ namespace
     {
         if (s_cont && menuSZK)
         {
-            auto* root = menuSZK->GetRootContainer();
+            auto* root = ui::Box::Root();
             if (root) root->RemoveChild(s_cont, true);
         }
         s_cont = nullptr;
     }
 
     // Coloca o fundo no inicio da lista de filhos (z mais baixo / por baixo dos widgets)
-    void EnsureDrawnBehind(IContainer* root)
+    void EnsureDrawnBehind(ui::Box* root)
     {
         if (!s_cont || !root) return;
         auto& kids = root->children;
@@ -59,20 +59,20 @@ namespace
         }
         if (s_cont) return;
 
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (!root) return;
 
         const std::string img = modData->GetFileFromAssets("extras/fundo_painel.png");
 
-        s_cont = menuSZK->CreateContainer("panel_bg_fundo");
+        s_cont = ui::Box::Create("panel_bg_fundo");
         s_cont->localOffset = CVector2D(s_x, s_y);
         // Escala X e Y SEPARADAS (igual gasolina): width = size*scaleX, height = size*scaleY
         s_cont->size = CVector2D(s_size * s_scaleX, s_size * s_scaleY);
-        s_cont->horizontalAlign = HorizontalAlign::Left;
-        s_cont->verticalAlign = VerticalAlign::Top;
+        s_cont->horizontalAlign = ui::HorizontalAlign::Left;
+        s_cont->verticalAlign = ui::VerticalAlign::Top;
         s_cont->drawBackground = true;
         s_cont->backgroundColor = CRGBA(255, 255, 255, 255);
-        s_cont->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        s_cont->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         s_cont->canBeDragged = WidgetUIGlobals::dragMode;
         // Igual gasolina: some no mapa/radar e nao aceita toque
         s_cont->hideWhenPauseGame = true;
@@ -171,7 +171,7 @@ void PanelBackgroundSystem::Update(float)
     if (s_cont)
     {
         // Garante que continua por baixo de qualquer icone criado depois
-        if (auto* root = menuSZK->GetRootContainer())
+        if (auto* root = ui::Box::Root())
             EnsureDrawnBehind(root);
 
         // Arraste: le posicao de volta (sem sobrescrever localOffset)
@@ -203,16 +203,16 @@ void PanelBackgroundSystem::OpenConfigMenu()
 {
     LoadSettings();
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_widget_panel_bg"));
+        GetTranslatedText("t_widget_panel_bg"), "");
     auto save = []() { PanelBackgroundSystem::SaveSettings(); };
 
     {
         static int en = 0; en = s_enabled ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_panel_bg_enable"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(en);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_enabled = opt->GetCurrentOptionValue() == 1;
             save(); Recreate();
         });
@@ -220,10 +220,10 @@ void PanelBackgroundSystem::OpenConfigMenu()
     {
         static int drag = 0; drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(drag);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             WidgetUIGlobals::dragMode = opt->GetCurrentOptionValue() == 1;
             save(); ApplyLayout();
         });
@@ -232,21 +232,18 @@ void PanelBackgroundSystem::OpenConfigMenu()
         static int wx, wy, wsz, lwx, lwy, lwsz;
         wx = (int)s_x; wy = (int)s_y; wsz = (int)s_size;
         lwx = wx; lwy = wy; lwsz = wsz;
-        auto px = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"), &wx, -2000, 4000);
-        px->addBy = 1;
-        px->onOptionChange->Add([save]() {
+        auto px = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"), &wx, -2000, 4000, 1);
+        px->onValueChange->Add([save]() {
             WidgetUIGlobals::StepApply(&wx, &lwx);
             s_x = (float)wx; save(); ApplyLayout();
         });
-        auto py = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"), &wy, -2000, 4000);
-        py->addBy = 1;
-        py->onOptionChange->Add([save]() {
+        auto py = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"), &wy, -2000, 4000, 1);
+        py->onValueChange->Add([save]() {
             WidgetUIGlobals::StepApply(&wy, &lwy);
             s_y = (float)wy; save(); ApplyLayout();
         });
-        auto psz = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_size"), &wsz, 20, 800);
-        psz->addBy = 1;
-        psz->onOptionChange->Add([save]() {
+        auto psz = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_size"), &wsz, 20, 800, 1);
+        psz->onValueChange->Add([save]() {
             WidgetUIGlobals::StepApply(&wsz, &lwsz);
             if (wsz < 20) wsz = 20; if (wsz > 800) wsz = 800;
             s_size = (float)wsz; save(); ApplyLayout();
@@ -258,16 +255,14 @@ void PanelBackgroundSystem::OpenConfigMenu()
         sx = (int)(s_scaleX * 100.f + 0.5f);
         sy = (int)(s_scaleY * 100.f + 0.5f);
         lsx = sx; lsy = sy;
-        auto ix = window->AddIntRange(GetTranslatedText("t_panel_bg_scale_x"), &sx, 10, 300);
-        ix->addBy = 1;
-        ix->onOptionChange->Add([save]() {
+        auto ix = window->AddIntOptions(GetTranslatedText("t_panel_bg_scale_x"), &sx, 10, 300, 1);
+        ix->onValueChange->Add([save]() {
             WidgetUIGlobals::StepApply(&sx, &lsx);
             if (sx < 10) sx = 10; if (sx > 300) sx = 300;
             s_scaleX = sx / 100.f; save(); ApplyLayout();
         });
-        auto iy = window->AddIntRange(GetTranslatedText("t_panel_bg_scale_y"), &sy, 10, 300);
-        iy->addBy = 1;
-        iy->onOptionChange->Add([save]() {
+        auto iy = window->AddIntOptions(GetTranslatedText("t_panel_bg_scale_y"), &sy, 10, 300, 1);
+        iy->onValueChange->Add([save]() {
             WidgetUIGlobals::StepApply(&sy, &lsy);
             if (sy < 10) sy = 10; if (sy > 300) sy = 300;
             s_scaleY = sy / 100.f; save(); ApplyLayout();
@@ -279,10 +274,10 @@ void PanelBackgroundSystem::OpenConfigMenu()
         stepIdx = 0;
         for (int i = 0; i < 6; i++) if (vals[i] == WidgetUIGlobals::menuStep) stepIdx = i;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-        opt->AddOption("1", 0); opt->AddOption("5", 1); opt->AddOption("10", 2);
-        opt->AddOption("20", 3); opt->AddOption("50", 4); opt->AddOption("100", 5);
+        opt->AddOption(0, "1"); opt->AddOption(1, "5"); opt->AddOption(2, "10");
+        opt->AddOption(3, "20"); opt->AddOption(4, "50"); opt->AddOption(5, "100");
         opt->SetOptionIndex(stepIdx);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             int v = opt->GetCurrentOptionValue();
             int vals2[6] = {1, 5, 10, 20, 50, 100};
             if (v >= 0 && v < 6) WidgetUIGlobals::menuStep = vals2[v];
@@ -290,8 +285,7 @@ void PanelBackgroundSystem::OpenConfigMenu()
         });
     }
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
             SaveSettings();
             window->Close();
             TestWindow::OpenWidgetsMenu();

@@ -9,15 +9,15 @@
 
 void RadioConfigWindow::OpenWindow()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_radio_settings"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_radio_settings"), "");
 
     // 1) Som ao aceitar ocorrencia
     {
         auto options = window->AddOptions(GetTranslatedText("t_sound_on_accept_callout"));
-        options->AddOption(GetTranslatedText("t_no"), 0);
-        options->AddOption(GetTranslatedText("t_yes"), 1);
+        options->AddOption(0, GetTranslatedText("t_no"));
+        options->AddOption(1, GetTranslatedText("t_yes"));
         options->SetOptionIndex(RADIO_PLAY_ACCEPT_CALLOUT_SOUND ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_PLAY_ACCEPT_CALLOUT_SOUND = (options->GetCurrentOptionValue() == 1);
             modData->SaveSettings();
         });
@@ -30,12 +30,12 @@ void RadioConfigWindow::OpenWindow()
         int i = 0;
         for (int v = 10; v <= 1000; v += 10)
         {
-            options->AddOption(std::to_string(v), v);
+            options->AddOption(v, std::to_string(v));
             if (v == RADIO_CALLOUT_VOLUME) selectedIdx = i;
             i++;
         }
         options->SetOptionIndex(selectedIdx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_CALLOUT_VOLUME = options->GetCurrentOptionValue();
             modData->SaveSettings();
         });
@@ -53,12 +53,12 @@ void RadioConfigWindow::OpenWindow()
         if (cur < 5) cur = 5;
         for (int v = 5; v <= 100; v += 5)
         {
-            options->AddOption(std::to_string(v) + " m", v);
+            options->AddOption(v, std::to_string(v) + " m");
             if (v == cur) selectedIdx = i;
             i++;
         }
         options->SetOptionIndex(selectedIdx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_CALLOUT_DISTANCE = options->GetCurrentOptionValue();
             modData->SaveSettings();
         });
@@ -67,10 +67,10 @@ void RadioConfigWindow::OpenWindow()
     // 4) Radio de viaturas
     {
         auto options = window->AddOptions(GetTranslatedText("t_police_radio"));
-        options->AddOption(GetTranslatedText("t_no"), 0);
-        options->AddOption(GetTranslatedText("t_yes"), 1);
+        options->AddOption(0, GetTranslatedText("t_no"));
+        options->AddOption(1, GetTranslatedText("t_yes"));
         options->SetOptionIndex(RADIO_VEHICLE_RADIO_ENABLED ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_VEHICLE_RADIO_ENABLED = (options->GetCurrentOptionValue() == 1);
             modData->SaveSettings();
             if (!RADIO_VEHICLE_RADIO_ENABLED)
@@ -84,7 +84,7 @@ void RadioConfigWindow::OpenWindow()
         int count = RadioSounds::GetAudioCount();
         if (count <= 0)
         {
-            options->AddOption(GetTranslatedText("t_none"), 0);
+            options->AddOption(0, GetTranslatedText("t_none"));
             options->SetOptionIndex(0);
         }
         else
@@ -92,9 +92,9 @@ void RadioConfigWindow::OpenWindow()
             if (RADIO_SOUND_INDEX < 0) RADIO_SOUND_INDEX = 0;
             if (RADIO_SOUND_INDEX >= count) RADIO_SOUND_INDEX = count - 1;
             for (int i = 0; i < count; i++)
-                options->AddOption(std::to_string(i + 1), i);
+                options->AddOption(i, std::to_string(i + 1));
             options->SetOptionIndex(RADIO_SOUND_INDEX);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 RADIO_SOUND_INDEX = options->GetCurrentOptionValue();
                 modData->SaveSettings();
                 RadioSounds::PlaySelectedIndex();
@@ -109,12 +109,12 @@ void RadioConfigWindow::OpenWindow()
         int i = 0;
         for (int v = 10; v <= 1000; v += 10)
         {
-            options->AddOption(std::to_string(v), v);
+            options->AddOption(v, std::to_string(v));
             if (v == RADIO_SOUND_VOLUME) selectedIdx = i;
             i++;
         }
         options->SetOptionIndex(selectedIdx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_SOUND_VOLUME = options->GetCurrentOptionValue();
             modData->SaveSettings();
             RadioSounds::ApplyCurrentVolume();
@@ -133,12 +133,12 @@ void RadioConfigWindow::OpenWindow()
         if (cur < 5) cur = 5;
         for (int v = 5; v <= 100; v += 5)
         {
-            options->AddOption(std::to_string(v) + " m", v);
+            options->AddOption(v, std::to_string(v) + " m");
             if (v == cur) selectedIdx = i;
             i++;
         }
         options->SetOptionIndex(selectedIdx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_SOUND_DISTANCE = options->GetCurrentOptionValue();
             modData->SaveSettings();
         });
@@ -147,10 +147,10 @@ void RadioConfigWindow::OpenWindow()
     // 8) V222: Reduzir em primeira pessoa (padrao OFF). Dentro do veiculo, em 1a pessoa, usa os volumes abaixo.
     {
         auto options = window->AddOptions(GetTranslatedText("t_reduce_in_first_person"));
-        options->AddOption(GetTranslatedText("t_no"), 0);
-        options->AddOption(GetTranslatedText("t_yes"), 1);
+        options->AddOption(0, GetTranslatedText("t_no"));
+        options->AddOption(1, GetTranslatedText("t_yes"));
         options->SetOptionIndex(RADIO_FP_REDUCE_ENABLED ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_FP_REDUCE_ENABLED = (options->GetCurrentOptionValue() == 1);
             modData->SaveSettings();
             RadioSounds::ApplyCurrentVolume();
@@ -160,10 +160,10 @@ void RadioConfigWindow::OpenWindow()
     // 9) V222: tambem reduzir em primeira pessoa FORA do veiculo (padrao OFF; so vale com a opcao 8 ligada)
     {
         auto options = window->AddOptions(GetTranslatedText("t_reduce_first_person_outside_vehicle"));
-        options->AddOption(GetTranslatedText("t_no"), 0);
-        options->AddOption(GetTranslatedText("t_yes"), 1);
+        options->AddOption(0, GetTranslatedText("t_no"));
+        options->AddOption(1, GetTranslatedText("t_yes"));
         options->SetOptionIndex(RADIO_FP_REDUCE_OUTSIDE ? 1 : 0);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_FP_REDUCE_OUTSIDE = (options->GetCurrentOptionValue() == 1);
             modData->SaveSettings();
             RadioSounds::ApplyCurrentVolume();
@@ -181,12 +181,12 @@ void RadioConfigWindow::OpenWindow()
         cur = ((cur + 5) / 10) * 10; // arredonda pro multiplo de 10 mais proximo
         for (int v = 10; v <= 200; v += 10)
         {
-            options->AddOption(std::to_string(v), v);
+            options->AddOption(v, std::to_string(v));
             if (v == cur) selectedIdx = i;
             i++;
         }
         options->SetOptionIndex(selectedIdx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_FP_VOLUME_RADIO = options->GetCurrentOptionValue();
             modData->SaveSettings();
             RadioSounds::ApplyCurrentVolume();
@@ -204,12 +204,12 @@ void RadioConfigWindow::OpenWindow()
         cur = ((cur + 5) / 10) * 10;
         for (int v = 10; v <= 200; v += 10)
         {
-            options->AddOption(std::to_string(v), v);
+            options->AddOption(v, std::to_string(v));
             if (v == cur) selectedIdx = i;
             i++;
         }
         options->SetOptionIndex(selectedIdx);
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             RADIO_FP_VOLUME_CALLOUT = options->GetCurrentOptionValue();
             modData->SaveSettings();
             RadioSounds::ApplyCurrentVolume();
@@ -217,8 +217,7 @@ void RadioConfigWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_close_2"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_close_2"), [window]() {
             window->Close();
         });
     }

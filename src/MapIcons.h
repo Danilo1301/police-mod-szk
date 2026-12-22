@@ -39,18 +39,18 @@ namespace MapIcons
     }
 
     // Textura do icone escolhido; se vazio/invalido/nao carregar, devolve a padrao.
-    inline void* Get(const std::string& file, void* defaultTex)
+    inline mszk::ITexture* Get(const std::string& file, mszk::ITexture* defaultTex)
     {
         if (!IsSafeName(file)) return defaultTex;
-        static std::map<std::string, void*> cache;
+        static std::map<std::string, mszk::ITexture*> cache;
         auto it = cache.find(file);
         if (it != cache.end()) return it->second ? it->second : defaultTex;
 
-        void* tex = nullptr;
+        mszk::ITexture* tex = nullptr;
         std::error_code ec;
         std::string path = modData->GetFileFromAssets("map/" + file);
         if (menuSZK && std::filesystem::exists(path, ec))
-            tex = menuSZK->LoadTexture(path);
+            tex = ui::LoadTexture(path);
         cache[file] = tex;
         return tex ? tex : defaultTex;
     }

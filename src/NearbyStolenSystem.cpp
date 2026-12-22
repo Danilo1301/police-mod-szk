@@ -28,7 +28,6 @@ static float s_uiBlockTimerMs = 0.0f;
 
 extern bool g_onService;
 extern bool g_onACallout;
-extern void* textureBigCircle;
 
 void NearbyStolenSystem::Initialize()
 {
@@ -267,7 +266,7 @@ static void ActivateOnVehicle(Vehicle* v)
 
 void NearbyStolenSystem::Update()
 {
-    float dt = menuSZK ? (float)menuSZK->deltaTime : 50.0f;
+    float dt = menuSZK ? (float)g_deltaTime : 50.0f;
 
     // Modo resgate: nao gera nem mantem veiculo roubado proximo
     if (g_workMode == 1)
@@ -281,7 +280,7 @@ void NearbyStolenSystem::Update()
     if (s_showBigCircle && STOLEN_NEARBY_SHOW_BIG_CIRCLE == 1 && textureBigCircle != nullptr)
     {
         auto color = COLOR_CRIMINAL;
-        menuSZK->DrawTextureOnRadar(textureBigCircle, s_bigCirclePos, color, ApplyBlipSize(150.0f));
+        ui::DrawTextureOnRadar(textureBigCircle, s_bigCirclePos, color, ApplyBlipSize(150.0f));
         s_bigCircleRefreshMs -= dt;
         if (s_bigCircleRefreshMs <= 0.0f)
         {

@@ -9,18 +9,18 @@
 
 void CalloutConfigWindow::OpenWindow()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_callouts"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_callouts"), "");
 
     // Filtro de nivel: 0 = Todas | 1..5 = so aquele nivel
     // Cores: Todas ciano, 1 verde, 2 e 3 amarelo, 4 vermelho, 5 preto
     {
         auto options = window->AddOptions(GetTranslatedText("t_select_callouts"));
-        options->AddOption(GetTranslatedText("t_all"), 0);
-        options->AddOption(GetTranslatedText("t_level_1"), 1);
-        options->AddOption(GetTranslatedText("t_level_2"), 2);
-        options->AddOption(GetTranslatedText("t_level_3"), 3); // amarelo (nao roxo)
-        options->AddOption(GetTranslatedText("t_level_4"), 4);
-        options->AddOption(GetTranslatedText("t_level_5"), 5);
+        options->AddOption(0, GetTranslatedText("t_all"));
+        options->AddOption(1, GetTranslatedText("t_level_1"));
+        options->AddOption(2, GetTranslatedText("t_level_2"));
+        options->AddOption(3, GetTranslatedText("t_level_3")); // amarelo (nao roxo)
+        options->AddOption(4, GetTranslatedText("t_level_4"));
+        options->AddOption(5, GetTranslatedText("t_level_5"));
 
         int idx = CALLOUT_LEVEL_FILTER;
         if (idx < 0) idx = 0;
@@ -28,7 +28,7 @@ void CalloutConfigWindow::OpenWindow()
         options->SetOptionIndex(idx);
 
         // So aplica em memoria; grava ao Fechar
-        options->onOptionChange->Add([options]() {
+        options->onValueChange->Add([options]() {
             int v = options->GetCurrentOptionValue();
             if (v < 0) v = 0;
             if (v > 5) v = 5;
@@ -63,7 +63,7 @@ void CalloutConfigWindow::OpenWindow()
         // 5 .. 300 de 5 em 5
         for (int v = 5; v <= 300; v += 5)
         {
-            options->AddOption(std::to_string(v), v);
+            options->AddOption(v, std::to_string(v));
             if (v == currentVal) selectedIdx = i;
             i++;
         }
@@ -88,7 +88,7 @@ void CalloutConfigWindow::OpenWindow()
         }
         options->SetOptionIndex(selectedIdx);
 
-        options->onOptionChange->Add([options, intervalPtr]() {
+        options->onValueChange->Add([options, intervalPtr]() {
             int v = options->GetCurrentOptionValue();
             if (v < 5) v = 5;
             if (v > 300) v = 300;
@@ -98,16 +98,14 @@ void CalloutConfigWindow::OpenWindow()
 
     // Trabalho: botao abre submenu (Policial / Resgate / Cientifica / Bombeiros)
     {
-        auto button = window->AddButton(GetTranslatedText("t_choose_service"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_choose_service"), [window]() {
             WAIT(0, [window]() {
                 if (window) window->Close();
 
-                auto sub = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_choose_service"));
+                auto sub = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_choose_service"), "");
 
                 auto addMode = [sub](const char* labelKey, int mode, const char* color) {
-                    auto b = sub->AddButton(std::string(color) + GetTranslatedText(labelKey));
-                    b->onClick->Add([sub, mode]() {
+                    sub->AddButton(std::string(color) + GetTranslatedText(labelKey), [sub, mode]() {
                         g_workMode = mode;
                         g_receiveCalloutTimer = 0;
 
@@ -148,8 +146,7 @@ void CalloutConfigWindow::OpenWindow()
                 addMode("t_forensic_police", 2, "~y~");
                 addMode("t_firefighters", 3, "~r~");
 
-                auto back = sub->AddButton("~y~" + GetTranslatedText("close"));
-                back->onClick->Add([sub]() {
+                sub->AddButton("~y~" + GetTranslatedText("close"), [sub]() {
                     WAIT(0, [sub]() {
                         if (sub) sub->Close();
                         CalloutConfigWindow::OpenWindow();
@@ -160,8 +157,7 @@ void CalloutConfigWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             // Salva filtro + intervalo so ao fechar
             modData->SaveSettings();
 

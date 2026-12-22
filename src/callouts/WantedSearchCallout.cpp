@@ -273,7 +273,7 @@ void WantedSearchCallout::OnAccept()
                     return SCRIPT_KEEP_GOING;
                 }
 
-                int dt = menuSZK ? menuSZK->deltaTime : 50;
+                int dt = menuSZK ? g_deltaTime : 50;
 
                 if (!ACTOR_DEAD(pedRef) &&
                     !p->flags.hasSurrended &&

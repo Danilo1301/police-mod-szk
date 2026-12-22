@@ -1,23 +1,10 @@
 // Textos traduzidos pelo menuSZK_v2 (32 e 64 bits).
-#include <mod/amlmod.h>
-#include <cfloat>
-#include <string>
-
-// mesmos nomes da API antiga do MenuSZK; renomeia so dentro deste arquivo
-#define IEventListener M64_IEventListener
-#define HorizontalAlign M64_HorizontalAlign
-#define VerticalAlign M64_VerticalAlign
-#define IContainer M64_IContainer
-#define IWindow M64_IWindow
-#define IWidget M64_IWidget
-#define IAudio M64_IAudio
-#define IMenuSZK M64_IMenuSZK
-#include "menuSZK64/imenuSZK.h"
+#include "pch.h"
 
 std::string GetTranslatedText(const std::string& key)
 {
-    static M64_IMenuSZK* menu = nullptr;
-    if (!menu) menu = (M64_IMenuSZK*)GetInterface("menuSZK_v2");
-    if (!menu) return key; // sem o menuSZK_v2: mostra a propria key
-    return menu->GetLocalizationText(key);
+    // pode ser chamado antes do OnModLoad preencher o menuSZK
+    if (!menuSZK) menuSZK = (mszk::IMenuSZK*)GetInterface("menuSZK_v2");
+    if (!menuSZK) return key; // sem o menuSZK_v2: mostra a propria key
+    return menuSZK->GetLocalizationText(key);
 }

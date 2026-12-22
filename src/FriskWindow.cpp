@@ -94,19 +94,17 @@ void FriskWindow::OpenForPed(Ped* ped)
     // Menu classico (0 ou 2)
     if (style == 0 || style == 2)
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_frisk"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_frisk"), "");
 
         if (items.empty())
-            window->AddText(GetTranslatedText("t_nothing_here"));
+            window->AddItem(GetTranslatedText("t_nothing_here"));
 
         for (const auto& text : items)
         {
-            auto button = window->AddButton(text);
-            button->onClick->Add([](){});
+            window->AddButton(text, [](){});
         }
 
-        auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-        button->onClick->Add([window, pedRef, style]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window, pedRef, style]() {
             window->Close();
             // Se tem painel junto, so libera interacao/flags quando painel tambem sumir
             if (style == 0 || !FriskPanel::IsVisible())
@@ -165,19 +163,17 @@ void FriskWindow::OpenForVehicle(Vehicle* vehicle)
 
     if (style == 0 || style == 2)
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_vehicle_search"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_vehicle_search"), "");
 
         if (items.empty())
-            window->AddText(GetTranslatedText("t_nothing_in_vehicle"));
+            window->AddItem(GetTranslatedText("t_nothing_in_vehicle"));
 
         for (const auto& text : items)
         {
-            auto button = window->AddButton(text);
-            button->onClick->Add([](){});
+            window->AddButton(text, [](){});
         }
 
-        auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-        button->onClick->Add([window, style]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window, style]() {
             window->Close();
             if (style == 0 || !FriskPanel::IsVisible())
                 g_blockInteractions = false;
@@ -219,11 +215,11 @@ void FriskWindow::OpenSeizeForPed(Ped* ped)
     }
 
     int pedRef = ped->ref;
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_impound"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_impound"), "");
 
     if (rows.empty())
     {
-        window->AddText(GetTranslatedText("t_nothing_here"));
+        window->AddItem(GetTranslatedText("t_nothing_here"));
     }
     else
     {
@@ -232,8 +228,7 @@ void FriskWindow::OpenSeizeForPed(Ped* ped)
     }
 
     {
-        auto btn = window->AddButton(GetTranslatedText("t_impound"));
-        btn->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_impound"), [window, pedRef]() {
             int count = 0;
             auto p = Peds::GetPed(pedRef);
             if (p && Peds::IsValid(p))
@@ -254,8 +249,7 @@ void FriskWindow::OpenSeizeForPed(Ped* ped)
     }
 
     {
-        auto btn = window->AddButton("~y~" + GetTranslatedText("t_back"));
-        btn->onClick->Add([window, pedRef]() {
+        window->AddButton("~y~" + GetTranslatedText("t_back"), [window, pedRef]() {
             window->Close();
             auto p = Peds::GetPed(pedRef);
             if (p && Peds::IsValid(p))
@@ -283,10 +277,10 @@ void FriskWindow::OpenSeizeForVehicle(Vehicle* vehicle)
     }
 
     int vehRef = vehicle->ref;
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_impound"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_impound"), "");
 
     if (rows.empty())
-        window->AddText(GetTranslatedText("t_nothing_in_vehicle"));
+        window->AddItem(GetTranslatedText("t_nothing_in_vehicle"));
     else
     {
         for (size_t i = 0; i < rows.size(); i++)
@@ -294,8 +288,7 @@ void FriskWindow::OpenSeizeForVehicle(Vehicle* vehicle)
     }
 
     {
-        auto btn = window->AddButton(GetTranslatedText("t_impound"));
-        btn->onClick->Add([window, vehRef]() {
+        window->AddButton(GetTranslatedText("t_impound"), [window, vehRef]() {
             int count = 0;
             auto v = Vehicles::GetVehicle(vehRef);
             if (v && Vehicles::IsValid(v) && CAR_DEFINED(v->ref))
@@ -316,8 +309,7 @@ void FriskWindow::OpenSeizeForVehicle(Vehicle* vehicle)
     }
 
     {
-        auto btn = window->AddButton("~y~" + GetTranslatedText("t_back"));
-        btn->onClick->Add([window, vehRef]() {
+        window->AddButton("~y~" + GetTranslatedText("t_back"), [window, vehRef]() {
             window->Close();
             auto v = Vehicles::GetVehicle(vehRef);
             if (v && Vehicles::IsValid(v))

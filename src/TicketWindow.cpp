@@ -194,15 +194,15 @@ void TicketWindow::Open(Vehicle* vehicle)
         m_RolledFines.push_back(rolled);
     }
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_apply_ticket"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_apply_ticket"), "");
 
     if (m_RolledFines.empty())
     {
-        window->AddText(GetTranslatedText("t_no_irregularity_found"));
+        window->AddItem(GetTranslatedText("t_no_irregularity_found"));
     }
     else
     {
-        window->AddText(GetTranslatedText("t_irregularities_found"));
+        window->AddItem(GetTranslatedText("t_irregularities_found"));
 
         for (size_t i = 0; i < m_RolledFines.size(); i++)
         {
@@ -214,16 +214,14 @@ void TicketWindow::Open(Vehicle* vehicle)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_apply_the_ticket"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_apply_the_ticket"), [window]() {
             window->Close();
             ApplySelectedFines();
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_back"), [window, vehicle]() {
             window->Close();
             m_Vehicle = nullptr;
 

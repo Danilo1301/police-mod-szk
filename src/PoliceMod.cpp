@@ -59,68 +59,46 @@ void PoliceMod::OnModPreLoad()
 {
 }
 
-#ifdef AML64
-void Credits64_Show();
-void Credits64_OnMenuFrame();
-#endif
-
 void PoliceMod::OnModLoad()
 {
     fileLog->Log("PoliceMod::OnModLoad: registrando eventos");
-    menuSZK->onPedAdded->Add(
-        [](int ref)
-        {
-            auto ptr = menuSZK->GetCPedFromRef(ref);
-            Peds::AddPed(ref, ptr);
-        });
+    // g_deltaTime: registrados primeiro, para os demais ouvintes ja lerem o valor do frame
+    menuSZK->onMenuProcess->Add([](unsigned int dt) { g_deltaTime = (int)dt; });
+    menuSZK->onScriptProcess->Add([](unsigned int dt) { g_deltaTime = (int)dt; });
+
+    menuSZK->onPedAdded->Add([](mszk::GameEntity e) { Peds::AddPed(e.ref, e.ptr); });
 
     menuSZK->onPedRemoved->Add(
-        [](int ref)
+        [](mszk::GameEntity e)
         {
             fileLog->Log("onPedRemoved()");
 
-            Peds::RemovePed(ref);
+            Peds::RemovePed(e.ref);
         });
 
-    menuSZK->onVehicleAdded->Add(
-        [](int ref)
-        {
-            auto ptr = menuSZK->GetCVehicleFromRef(ref);
-            Vehicles::AddVehicle(ref, ptr);
-        });
+    menuSZK->onVehicleAdded->Add([](mszk::GameEntity e) { Vehicles::AddVehicle(e.ref, e.ptr); });
 
     menuSZK->onVehicleRemoved->Add(
-        [](int ref)
+        [](mszk::GameEntity e)
         {
             fileLog->Log("onVehicleRemoved()");
 
-            g_onVehicleDestroy->Emit(ref);
-            GasolineSystem::OnVehicleRemoved(ref);
-            MotorSystem::OnVehicleRemoved(ref);
+            g_onVehicleDestroy.Emit(e.ref);
+            GasolineSystem::OnVehicleRemoved(e.ref);
+            MotorSystem::OnVehicleRemoved(e.ref);
 
-            Vehicles::RemoveVehicle(ref);
+            Vehicles::RemoveVehicle(e.ref);
         });
 
-    menuSZK->onGameUpdate->Add([this]() { OnGameUpdate(); });
+    menuSZK->onScriptProcess->Add([this](unsigned int) { OnGameUpdate(); });
 
-    menuSZK->onGamePlayerReady->Add([this]() { OnPlayerReady(); });
-
-#ifdef AML64
-    // Creditos tambem na tela inicial: o loop do menu roda antes do jogo comecar
-    menuSZK->onBeforeMenuUpdate->Add([]() { Credits64_OnMenuFrame(); });
-#endif
-
-#ifdef AML32
-    fileLog->Log("We are 32");
-#else
-    fileLog->Log("We are 64");
-#endif
+    menuSZK->onPlayerReady->Add([this]() { OnPlayerReady(); });
 
     fileLog->Log("PoliceMod::OnModLoad: carregando texturas");
 
     // Loga antes e depois de cada textura: se o jogo crashar, a ultima linha do log mostra qual foi.
     // PNG que nao existe nao e carregado (LoadTexture de arquivo inexistente crasha).
-    auto loadTexture = [](const std::string& path) -> void*
+    auto loadTexture = [](const std::string& path) -> mszk::ITexture*
     {
         if (!file_exists(path))
         {
@@ -128,7 +106,7 @@ void PoliceMod::OnModLoad()
             return nullptr;
         }
         fileLog->Log("carregando textura: " + path);
-        void* texture = menuSZK->LoadTexture(path);
+        mszk::ITexture* texture = ui::LoadTexture(path);
         fileLog->Log(std::string(texture ? "textura ok: " : "LoadTexture retornou null: ") + path);
         return texture;
     };
@@ -166,7 +144,7 @@ void PoliceMod::OnModLoad()
 
     fileLog->Log("PoliceMod::OnModLoad: registrando eventos de desenho");
     menuSZK->onDrawBeforeMenu->Add(
-        []()
+        [](unsigned int)
         {
             auto peds = Peds::GetPedsMap();
             for (auto pair : peds)
@@ -189,7 +167,7 @@ void PoliceMod::OnModLoad()
                 auto position = ped->GetPosition();
                 position.z += 1.8f;
 
-                menuSZK->DrawTextureOnWorld(textureBlip, position, ped->flags.blipColor, CVector2D(100, 100));
+                ui::DrawTextureOnWorld(textureBlip, position, ped->flags.blipColor, CVector2D(100, 100));
             }
 
             auto vehicles = Vehicles::GetVehiclesMap();
@@ -212,7 +190,7 @@ void PoliceMod::OnModLoad()
                 auto position = vehicle->GetPosition();
                 position.z += 2.2f;
 
-                menuSZK->DrawTextureOnWorld(textureBlip, position, vehicle->GetBlipColor(), CVector2D(100, 100));
+                ui::DrawTextureOnWorld(textureBlip, position, vehicle->GetBlipColor(), CVector2D(100, 100));
             }
 
             PoliceBases::OnDraw();
@@ -220,7 +198,7 @@ void PoliceMod::OnModLoad()
             Hospital::OnDraw();
         });
 
-    menuSZK->onBeforeMenuUpdate->Add([]() { UpdateWorldWidgets(); });
+    menuSZK->onMenuProcess->Add([](unsigned int) { UpdateWorldWidgets(); });
 
     menuSZK->onPostDrawRadar->Add(
         []()
@@ -244,7 +222,7 @@ void PoliceMod::OnModLoad()
 
                 auto position = ped->GetPosition();
 
-                menuSZK->DrawTextureOnRadar(textureCircle, position, ped->flags.blipColor, ApplyBlipSize(14.0f));
+                ui::DrawTextureOnRadar(textureCircle, position, ped->flags.blipColor, ApplyBlipSize(14.0f));
             }
 
             auto vehicles = Vehicles::GetVehiclesMap();
@@ -266,7 +244,7 @@ void PoliceMod::OnModLoad()
 
                 auto position = vehicle->GetPosition();
 
-                menuSZK->DrawTextureOnRadar(textureCircle, position, vehicle->GetBlipColor(), ApplyBlipSize(20.0f));
+                ui::DrawTextureOnRadar(textureCircle, position, vehicle->GetBlipColor(), ApplyBlipSize(20.0f));
             }
 
             PoliceBases::OnPostDrawRadar();
@@ -279,122 +257,14 @@ void PoliceMod::OnModLoad()
             {
                 auto color = COLOR_CRIMINAL;
                 color.a = 100;
-                menuSZK->DrawTextureOnRadar(textureBigCircle, g_kidnapRegionPos, color, ApplyBlipSize(150.0f));
+                ui::DrawTextureOnRadar(textureBigCircle, g_kidnapRegionPos, color, ApplyBlipSize(150.0f));
             }
         });
 }
 
-#ifdef AML64
-// ---------------------------------------------------------------------------
-// Creditos do mod (somente 64 bits): texto fixo no lado esquerdo, no meio da tela.
-// Na tela de login do jogo (antes de entrar) ficam FIXOS, sem sumir. Ao entrar no
-// jogo valem CREDITS_TIME_MS (10 s) e depois somem.
-// Titulos em amarelo, nomes em vermelho. Para ajustar, mude so as constantes abaixo.
-// ---------------------------------------------------------------------------
-namespace
-{
-const float CREDITS_X = 20.0f;        // distancia da borda esquerda
-const float CREDITS_LINE_H = 34.0f;   // altura de cada linha
-const float CREDITS_FONT_SIZE = 1.6f; // tamanho da letra
-const int CREDITS_TIME_MS = 10000;    // tempo na tela (milissegundos)
-
-const CRGBA CREDITS_COLOR_TITLE = CRGBA(255, 255, 0, 255); // amarelo
-const CRGBA CREDITS_COLOR_NAME = CRGBA(255, 0, 0, 255);    // vermelho
-
-std::vector<IContainer*> g_creditsLines;
-int g_creditsElapsed = 0;
-bool g_creditsHidden = true;
-bool g_creditsTitleShown = false;
-bool g_creditsInGame = false; // so conta os 10 s depois que o jogo comecou
-
-struct CreditsLine
-{
-    const char* text;
-    bool isName;
-};
-
-void Credits64_Create()
-{
-    if (!g_creditsLines.empty()) return;
-
-    const CreditsLine lines[] = { { "PoliceModSZK 64 bits", false },
-        { "Author:", false },
-        { "DaniloSZK", true },
-        { "Editores:", false },
-        { "CapTwilight007", true },
-        { "SAPMMODS", true },
-        { "CORINGAHACKERTVOFICIAL", true },
-        { "mglmagalhaesyt", true } };
-    const int count = (int)(sizeof(lines) / sizeof(lines[0]));
-
-    auto root = menuSZK->GetRootContainer();
-    if (!root) return;
-
-    for (int i = 0; i < count; i++)
-    {
-        auto c = menuSZK->CreateContainer(std::string("creditsLine") + std::to_string(i));
-        c->horizontalAlign = HorizontalAlign::Left;
-        c->verticalAlign = VerticalAlign::Middle;
-        c->size = CVector2D(600, CREDITS_LINE_H);
-        // centraliza o bloco inteiro na altura do meio da tela
-        c->localOffset = CVector2D(CREDITS_X, (i - (count - 1) / 2.0f) * CREDITS_LINE_H);
-        c->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
-        c->drawBackground = false;
-
-        c->text = lines[i].text;
-        c->textHorizontalAlign = HorizontalAlign::Left;
-        c->textVerticalAlign = VerticalAlign::Middle;
-        c->textFont.fontSize = CREDITS_FONT_SIZE;
-        c->textFont.align = eFontAlignment::ALIGN_LEFT;
-        c->textFont.style = eFontStyle::FONT_SUBTITLES; // letra normal (legendas do jogo)
-        c->textFont.color = lines[i].isName ? CREDITS_COLOR_NAME : CREDITS_COLOR_TITLE;
-
-        root->AddChild(c);
-        g_creditsLines.push_back(c);
-    }
-}
-} // namespace
-
-// Chamado ao entrar no jogo: (re)comeca a contar CREDITS_TIME_MS
-void Credits64_Show()
-{
-    Credits64_Create();
-    if (g_creditsLines.empty()) return;
-
-    g_creditsInGame = true;
-    g_creditsElapsed = 0;
-    g_creditsHidden = false;
-    for (auto c : g_creditsLines) c->isVisible = true;
-}
-
-// roda todo frame do menu (inclusive na tela inicial)
-void Credits64_OnMenuFrame()
-{
-    // Tela de login: mostra fixo, sem tempo
-    if (!g_creditsTitleShown && !g_creditsInGame)
-    {
-        Credits64_Create();
-        if (g_creditsLines.empty()) return;
-        g_creditsTitleShown = true;
-        g_creditsHidden = false;
-        for (auto c : g_creditsLines) c->isVisible = true;
-    }
-
-    // Antes de o jogo comecar nao conta tempo
-    if (!g_creditsInGame || g_creditsHidden || g_creditsLines.empty()) return;
-
-    g_creditsElapsed += (int)menuSZK->deltaTime;
-    if (g_creditsElapsed >= CREDITS_TIME_MS)
-    {
-        for (auto c : g_creditsLines) c->isVisible = false;
-        g_creditsHidden = true;
-    }
-}
-#endif
-
 void PoliceMod::OnGameUpdate()
 {
-    fileLog->debugEnabled = menuSZK->debug->enabled;
+    fileLog->debugEnabled = g_debugEnabled;
 
     // check
 
@@ -425,7 +295,7 @@ void PoliceMod::OnGameUpdate()
         OnFirstUpdate();
     }
 
-    if (menuSZK->debug->enabled)
+    if (g_debugEnabled)
     {
         if (PLAYER_DEFINED(0))
         {
@@ -453,7 +323,7 @@ void PoliceMod::OnGameUpdate()
 
     Chase::Update();
     BackupUnits::Update();
-    DualPatrol::Update(menuSZK->deltaTime);
+    DualPatrol::Update(g_deltaTime);
 
     DeepLog("Update systems [4]");
 
@@ -464,12 +334,12 @@ void PoliceMod::OnGameUpdate()
 
     PoliceBases::Update();
     Hospital::Update();
-    GasolineSystem::Update((float)menuSZK->deltaTime);
-    SeatbeltSystem::Update((float)menuSZK->deltaTime);
-    ExtraFunc1System::Update((float)menuSZK->deltaTime);
-    PanelBackgroundSystem::Update((float)menuSZK->deltaTime);
-    LightsLockDoorSystem::Update((float)menuSZK->deltaTime);
-    MotorSystem::Update((float)menuSZK->deltaTime);
+    GasolineSystem::Update((float)g_deltaTime);
+    SeatbeltSystem::Update((float)g_deltaTime);
+    ExtraFunc1System::Update((float)g_deltaTime);
+    PanelBackgroundSystem::Update((float)g_deltaTime);
+    LightsLockDoorSystem::Update((float)g_deltaTime);
+    MotorSystem::Update((float)g_deltaTime);
     Checkpoints::Update();
 
     DeepLog("Update systems [6]");
@@ -479,9 +349,9 @@ void PoliceMod::OnGameUpdate()
     RandomEventsSystem::Update();
     TrafficControl::Update();
     Partners::Update();
-    GpsAutoRoute::Update(menuSZK ? menuSZK->deltaTime : 50);
-    PartnersWidgetSystem::Update(menuSZK ? menuSZK->deltaTime : 50);
-    BoardComputer::Update(menuSZK ? (float)menuSZK->deltaTime : 50.0f);
+    GpsAutoRoute::Update(menuSZK ? g_deltaTime : 50);
+    PartnersWidgetSystem::Update(menuSZK ? g_deltaTime : 50);
+    BoardComputer::Update(menuSZK ? (float)g_deltaTime : 50.0f);
     AudioSequence::ProcessAudios();
     RadioSounds::Update();
 
@@ -505,14 +375,14 @@ void PoliceMod::OnGameUpdate()
 
     DeepLog("Finished updating systems");
 
-    CleoFunctions::Update(menuSZK->deltaTime);
+    CleoFunctions::Update(g_deltaTime);
 
     DeepLog("Finished updating cleo functions");
 }
 
 void PoliceMod::OnFirstUpdate()
 {
-    menuDebug->AddLine("mod polica: first update");
+    menuSZK->AddLogMessage("mod polica: first update");
 
     LOAD_ANIMATION("GANGS");
     LOAD_ANIMATION("POLICE");
@@ -531,9 +401,7 @@ void PoliceMod::OnFirstUpdate()
     DispatchPanel::Initialize();
     FriskPanel::Initialize();
     TopMessage::Initialize();
-#ifdef AML64
-    Credits64_Show();
-#endif
+
     RadioWindow::Initialize();
     BackupUnits::Initialize();
     DualPatrol::Initialize();
@@ -572,7 +440,7 @@ void PoliceMod::OnPlayerReady()
     widget->onClick->Add(
         [this, widget]()
         {
-            widget->Close();
+            widget->Destroy();
 
             g_onService = true; // liga servico (ocorrencias) - sessao apenas
             TestWindow::TestEquip();
@@ -582,8 +450,8 @@ void PoliceMod::OnPlayerReady()
         });
 }
 
-static IWidget* s_widgetPullover = nullptr;
-static IWidget* s_widgetRadio = nullptr;
+static mszk::IWidget* s_widgetPullover = nullptr;
+static mszk::IWidget* s_widgetRadio = nullptr;
 
 void PoliceMod::CreateWidgets()
 {
@@ -620,12 +488,12 @@ void PoliceMod::RecreateWidgets()
 
     if (s_widgetPullover)
     {
-        s_widgetPullover->Close();
+        s_widgetPullover->Destroy();
         s_widgetPullover = nullptr;
     }
     if (s_widgetRadio)
     {
-        s_widgetRadio->Close();
+        s_widgetRadio->Destroy();
         s_widgetRadio = nullptr;
     }
 

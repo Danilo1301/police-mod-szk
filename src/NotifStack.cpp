@@ -25,7 +25,7 @@ float NotifStack::GetOffsetY(int slot)
     if (slot < 0 || slot >= SLOT_COUNT || !s_active[slot])
         return 0.0f;
 
-    // Empilha com VerticalAlign::Top (Y cresce pra baixo):
+    // Empilha com ui::VerticalAlign::Top (Y cresce pra baixo):
     // - dispatch no topo, na posicao configurada (offset 0)
     // - extras abaixo dele; EXTRA_BASE = mais novo = base
     // Nenhum painel sobe acima de CALLOUT_UI_POS_Y.

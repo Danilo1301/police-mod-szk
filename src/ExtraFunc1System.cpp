@@ -27,7 +27,7 @@ static float s_widgetY = 50.0f;
 static float s_widgetSize = 150.0f;
 static int s_menuStep = 1;
 static std::vector<int> s_vehicleIds;
-static IContainer* s_widget = nullptr;
+static ui::Box* s_widget = nullptr;
 static float s_createdSize = -1.0f;
 static std::unordered_map<int, int> s_paintByCar;
 
@@ -191,7 +191,7 @@ static void DestroyWidget()
 {
     if (s_widget && menuSZK)
     {
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (root) root->RemoveChild(s_widget, true);
         s_widget = nullptr;
     }
@@ -216,12 +216,12 @@ void ExtraFunc1System::RecreateWidget()
     const std::string bg = useInv ? invisiblePath : modData->GetFileFromMenuSZK("assets/widget_background1.png");
     const std::string path = useInv ? invisiblePath : normalPath;
     {
-        auto* root = menuSZK->GetRootContainer();
-        s_widget = menuSZK->CreateContainer("extraf1_widget");
+        auto* root = ui::Box::Root();
+        s_widget = ui::Box::Create("extraf1_widget");
         s_widget->localOffset = CVector2D(s_widgetX, s_widgetY);
         s_widget->size = CVector2D(s_widgetSize, s_widgetSize);
-        s_widget->horizontalAlign = HorizontalAlign::Left;
-        s_widget->verticalAlign = VerticalAlign::Top;
+        s_widget->horizontalAlign = ui::HorizontalAlign::Left;
+        s_widget->verticalAlign = ui::VerticalAlign::Top;
         // Igual aos outros widgets (MakeDragIcon): sem fundo solido, so a imagem.
         // Antes: fundo branco 255,255,255 aparecia atras do PNG/transparencia.
         s_widget->drawBackground = false;
@@ -302,7 +302,7 @@ void ExtraFunc1System::Update(float)
 void ExtraFunc1System::OpenConfigMenu()
 {
     LoadSettings();
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_widget_extraf1"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_widget_extraf1"), "");
 
 
     auto stepApply = [](int* value, int* last) {
@@ -318,10 +318,10 @@ void ExtraFunc1System::OpenConfigMenu()
         static int en = 0;
         en = s_enabled ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_extraf1_enable"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(en);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_enabled = (opt->GetCurrentOptionValue() == 1);
             ExtraFunc1System::SaveSettings();
             ExtraFunc1System::RecreateWidget();
@@ -332,10 +332,10 @@ void ExtraFunc1System::OpenConfigMenu()
         static int inv = 0;
         inv = s_widgetInvisible ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_extraf1_widget_invisible"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(inv);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             s_widgetInvisible = (opt->GetCurrentOptionValue() == 1);
             ExtraFunc1System::SaveSettings();
             ExtraFunc1System::RecreateWidget();
@@ -347,25 +347,22 @@ void ExtraFunc1System::OpenConfigMenu()
         x = (int)s_widgetX; y = (int)s_widgetY; sz = (int)s_widgetSize;
         lx = x; ly = y; lsz = sz;
 
-        auto ix = window->AddIntRange("X", &x, -2000, 4000);
-        ix->addBy = 1;
-        ix->onOptionChange->Add([stepApply]() {
+        auto ix = window->AddIntOptions("X", &x, -2000, 4000, 1);
+        ix->onValueChange->Add([stepApply]() {
             stepApply(&x, &lx);
             s_widgetX = (float)x;
             ExtraFunc1System::RecreateWidget();
         });
 
-        auto iy = window->AddIntRange("Y", &y, -2000, 4000);
-        iy->addBy = 1;
-        iy->onOptionChange->Add([stepApply]() {
+        auto iy = window->AddIntOptions("Y", &y, -2000, 4000, 1);
+        iy->onValueChange->Add([stepApply]() {
             stepApply(&y, &ly);
             s_widgetY = (float)y;
             ExtraFunc1System::RecreateWidget();
         });
 
-        auto isz = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_size"), &sz, 40, 400);
-        isz->addBy = 1;
-        isz->onOptionChange->Add([stepApply]() {
+        auto isz = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_size"), &sz, 40, 400, 1);
+        isz->onValueChange->Add([stepApply]() {
             stepApply(&sz, &lsz);
             if (sz < 40) sz = 40;
             if (sz > 400) sz = 400;
@@ -377,10 +374,10 @@ void ExtraFunc1System::OpenConfigMenu()
     {
         static int drag = 0; drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto dopt = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        dopt->AddOption(GetTranslatedText("t_off"), 0);
-        dopt->AddOption(GetTranslatedText("t_on"), 1);
+        dopt->AddOption(0, GetTranslatedText("t_off"));
+        dopt->AddOption(1, GetTranslatedText("t_on"));
         dopt->SetOptionIndex(drag);
-        dopt->onOptionChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
+        dopt->onValueChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
     }
     {
         static int stepIdx = 0;
@@ -388,14 +385,14 @@ void ExtraFunc1System::OpenConfigMenu()
         stepIdx = 0;
         for (int i = 0; i < 6; i++) if (vals[i] == WidgetUIGlobals::menuStep) stepIdx = i;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-        opt->AddOption("1", 0);
-        opt->AddOption("5", 1);
-        opt->AddOption("10", 2);
-        opt->AddOption("20", 3);
-        opt->AddOption("50", 4);
-        opt->AddOption("100", 5);
+        opt->AddOption(0, "1");
+        opt->AddOption(1, "5");
+        opt->AddOption(2, "10");
+        opt->AddOption(3, "20");
+        opt->AddOption(4, "50");
+        opt->AddOption(5, "100");
         opt->SetOptionIndex(stepIdx);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             int v = opt->GetCurrentOptionValue();
             int vals2[6] = {1, 5, 10, 20, 50, 100};
             if (v >= 0 && v < 6) { s_menuStep = vals2[v]; WidgetUIGlobals::menuStep = vals2[v]; }
@@ -405,9 +402,8 @@ void ExtraFunc1System::OpenConfigMenu()
     {
         static int dist = 5, lastDist = 5;
         dist = (int)EXTRAF1_VEHICLE_DISTANCE; lastDist = dist;
-        auto item = window->AddIntRange(GetTranslatedText("t_extraf1_vehicle_distance"), &dist, 0, 1000);
-        item->addBy = 1;
-        item->onOptionChange->Add([&]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_extraf1_vehicle_distance"), &dist, 0, 1000, 1);
+        item->onValueChange->Add([&]() {
             stepApply(&dist, &lastDist);
             if (dist < 0) dist = 0;
             if (dist > 1000) dist = 1000;
@@ -417,8 +413,7 @@ void ExtraFunc1System::OpenConfigMenu()
     }
 
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             ExtraFunc1System::SaveSettings();
             ExtraFunc1System::RecreateWidget();
             window->Close();

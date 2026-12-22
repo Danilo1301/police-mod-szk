@@ -106,7 +106,7 @@ static void TickHold(float& holdMs, Checkpoint* cp, CVector currentPosition, Veh
 
     if (cp->IsInRange(currentPosition))
     {
-        float dt = menuSZK ? (float)menuSZK->deltaTime : 50.0f;
+        float dt = menuSZK ? (float)g_deltaTime : 50.0f;
         holdMs += dt;
         if (holdMs >= HospitalHoldMs())
         {
@@ -187,10 +187,10 @@ void HospitalBase::Update()
 void HospitalBase::OnPostDrawRadar()
 {
     if (IsZero(basePosition)) return;
-    void* tex = MapIcons::Get(iconFile, textureHospitalDP);
+    mszk::ITexture* tex = MapIcons::Get(iconFile, textureHospitalDP);
     if (tex == nullptr) return;
     if (!ShouldDrawRadarIcon(basePosition, LOCATION_BLIP_MAX_DIST)) return;
-    menuSZK->DrawTextureOnRadar(tex, basePosition, CRGBA(255, 255, 255), ApplyBlipSize(50.0f));
+    ui::DrawTextureOnRadar(tex, basePosition, CRGBA(255, 255, 255), ApplyBlipSize(50.0f));
 }
 
 void HospitalBase::OnDraw()

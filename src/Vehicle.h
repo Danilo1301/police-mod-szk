@@ -66,7 +66,7 @@ public:
 
     eVehicleFlags flags;
 
-    IWidget* widgetOptions = nullptr;
+    mszk::IWidget* widgetOptions = nullptr;
 
     VehicleDocInfo originalDoc;
     VehicleDocInfo currentDoc;

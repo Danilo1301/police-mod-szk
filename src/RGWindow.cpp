@@ -2,6 +2,7 @@
 #include "BottomMessage.h"
 #include "CleoFunctions.h"
 #include "DocsWindow.h"
+#include "FriskPanel.h"
 
 RGWindow::RGWindow(Ped* ped) : DocumentWindow("RG", ped)
 {
@@ -20,19 +21,19 @@ void RGWindow::MakeWindow()
     {
         auto item = window->AddCustomItem("item", 600);
 
-        auto rgContainer = menuSZK->CreateContainer("rgContainer");
+        auto rgContainer = ui::Box::Create("rgContainer");
         rgContainer->fillHorizontal = true;
         rgContainer->fillVertical = true;
         rgContainer->SetBackgroundImage(modData->GetFileFromAssets("rg.png"));
 
-        item->container->AddChild(rgContainer);
+        ui::Box::WrapWindowItem(window, item)->AddChild(rgContainer);
         
-        auto createRGLabel = [rgContainer]() -> IContainer* {
+        auto createRGLabel = [rgContainer]() -> ui::Box* {
 
-            auto label = menuSZK->CreateContainer("label");
+            auto label = ui::Box::Create("label");
             label->text = "This is a text Label";
-            label->textHorizontalAlign = HorizontalAlign::Left;
-            label->textVerticalAlign = VerticalAlign::Middle;
+            label->textHorizontalAlign = ui::HorizontalAlign::Left;
+            label->textVerticalAlign = ui::VerticalAlign::Middle;
             label->size = CVector2D(200, 50);
             label->drawBackground = false;
 
@@ -83,19 +84,21 @@ void RGWindow::MakeWindow()
             auto label = createRGLabel();
             label->textFont.align = eFontAlignment::ALIGN_RIGHT;
             label->text = std::to_string(ped->ref);
-            label->textHorizontalAlign = HorizontalAlign::Right;
+            label->textHorizontalAlign = ui::HorizontalAlign::Right;
             label->localOffset = CVector2D(590, 90);
         }
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_query"));
-        button->onClick->Add([this]() {
+        window->AddButton(GetTranslatedText("t_query"), [this]() {
             window->Close();
 
             BottomMessage::SetMessage(GetTranslatedText("checking_id"), 5000);
 
             WAIT(5000, [this]() {
+                // modo "ambos": a voz (nome + mandado) sai aqui, na consulta
+                if (FriskPanel::UsePanel())
+                    DocsWindow::PlayRGVoice(ped);
                 DocsWindow::ShowRGResults(ped);
             });
         });
@@ -105,8 +108,7 @@ void RGWindow::MakeWindow()
     {
         auto self = this;
 
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([self, this]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [self, this]() {
             window->Close();
 
             auto fn = onClose;

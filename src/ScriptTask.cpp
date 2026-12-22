@@ -16,13 +16,13 @@ ScriptTask::ScriptTask(std::string name)
 
 void ScriptTask::Start()
 {
-    menuDebug->AddLine("task : " + name + " : start");
+    menuSZK->AddLogMessage("task : " + name + " : start");
 
     if(onBegin) onBegin();
 
     CleoFunctions::AddWaitForFunction(name, [this]() {
-        timePassedToTimeout += menuSZK->deltaTime;
-        totalTimeElapsed += menuSZK->deltaTime;
+        timePassedToTimeout += g_deltaTime;
+        totalTimeElapsed += g_deltaTime;
         
         if(timeout > 0)
         {
@@ -46,7 +46,7 @@ void ScriptTask::Start()
         auto fn_onComplete = onComplete;
         auto fn_onCancel = onCancel;
 
-        menuDebug->AddLine("task : " + name + " : completed");
+        menuSZK->AddLogMessage("task : " + name + " : completed");
 
         if(deleteOnComplete)
             delete this;
@@ -102,7 +102,7 @@ void ScriptTask::DriveAwayFast(int vehicleRef, int forceRemoveAfterMs)
     };
     t->onExecute = [vehicleRef, pickDestination, elapsed, slow, forceRemove, forceRemoveAfterMs]() -> int {
         if (!CAR_DEFINED(vehicleRef)) return SCRIPT_SUCCESS;
-        int dt = menuSZK ? menuSZK->deltaTime : 50;
+        int dt = menuSZK ? g_deltaTime : 50;
         *elapsed += dt;
 
         if (CAR_SPEED(vehicleRef) < 2.0f) *slow += dt; else *slow = 0;
@@ -164,7 +164,7 @@ void ScriptTask::CreateTest()
             
     //         auto distance = DistanceFromPed(pedRef, targetPosition);
 
-    //         menuDebug->AddLine("distance to " + CVectorToString(targetPosition) + " is " + std::to_string(distance));
+    //         menuSZK->AddLogMessage("distance to " + CVectorToString(targetPosition) + " is " + std::to_string(distance));
 
     //         if(distance > 3.0f)
     //         {

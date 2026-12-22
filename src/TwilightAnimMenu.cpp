@@ -524,13 +524,13 @@ namespace
 
     void OpenWidgetMenu()
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, "Widget");
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, "Widget", "");
 
         auto opt = window->AddOptions(GetTranslatedText("t_show_widget"));
-        opt->AddOption("OFF", 0);
-        opt->AddOption("ON", 1);
+        opt->AddOption(0, "OFF");
+        opt->AddOption(1, "ON");
         opt->SetOptionIndex(g_edit.showWidget ? 1 : 0);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             g_edit.showWidget = (opt->GetCurrentOptionValue() != 0);
             SaveCfg(g_edit);
         });
@@ -546,10 +546,10 @@ namespace
             auto* optStep = window->AddOptions(GetTranslatedText("t_step"));
             for (int i = 0; i < 6; i++) {
                 char buf[16]; snprintf(buf, sizeof(buf), "%d", kSteps[i]);
-                optStep->AddOption(buf, kSteps[i]);
+                optStep->AddOption(kSteps[i], buf);
             }
             optStep->SetOptionIndex(cur);
-            optStep->onOptionChange->Add([optStep]() {
+            optStep->onValueChange->Add([optStep]() {
                 g_edit.widgetStep = optStep->GetCurrentOptionValue();
                 if (g_edit.widgetStep < 1) g_edit.widgetStep = 10;
                 SaveCfg(g_edit);
@@ -567,25 +567,24 @@ namespace
             *last = *value;
         };
 
-        auto ix = window->AddIntRange(GetTranslatedText("t_position_x"), &g_edit.widgetX, -99999, 99999);
-        if (ix) ix->onOptionChange->Add([stepApply]() {
+        auto ix = window->AddIntOptions(GetTranslatedText("t_position_x"), &g_edit.widgetX, -99999, 99999, 1);
+        if (ix) ix->onValueChange->Add([stepApply]() {
             stepApply(&g_edit.widgetX, &lastX);
             SaveCfg(g_edit);
         });
-        auto iy = window->AddIntRange(GetTranslatedText("t_position_y"), &g_edit.widgetY, -99999, 99999);
-        if (iy) iy->onOptionChange->Add([stepApply]() {
+        auto iy = window->AddIntOptions(GetTranslatedText("t_position_y"), &g_edit.widgetY, -99999, 99999, 1);
+        if (iy) iy->onValueChange->Add([stepApply]() {
             stepApply(&g_edit.widgetY, &lastY);
             SaveCfg(g_edit);
         });
-        auto isz = window->AddIntRange(GetTranslatedText("t_size"), &g_edit.widgetSize, 1, 99999);
-        if (isz) isz->onOptionChange->Add([stepApply]() {
+        auto isz = window->AddIntOptions(GetTranslatedText("t_size"), &g_edit.widgetSize, 1, 99999, 1);
+        if (isz) isz->onValueChange->Add([stepApply]() {
             stepApply(&g_edit.widgetSize, &lastSz);
             if (g_edit.widgetSize < 1) g_edit.widgetSize = 1;
             SaveCfg(g_edit);
         });
 
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window]() {
             SaveCfg(g_edit);
             window->Close();
             OpenMainTwilightMenu();
@@ -598,45 +597,40 @@ namespace
         g_edit = LoadCfg();
         // Menu sempre em portugues (sem depender de idioma do policia)
         auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900,
-                                            "Animacao Twilight");
+                                            "Animacao Twilight", "");
 
         auto optMaster = window->AddOptions(GetTranslatedText("t_modified_animation"));
-        optMaster->AddOption("OFF", 0);
-        optMaster->AddOption("ON", 1);
+        optMaster->AddOption(0, "OFF");
+        optMaster->AddOption(1, "ON");
         optMaster->SetOptionIndex(g_edit.master ? 1 : 0);
-        optMaster->onOptionChange->Add([optMaster]() {
+        optMaster->onValueChange->Add([optMaster]() {
             g_edit.master = (optMaster->GetCurrentOptionValue() != 0);
             SaveCfg(g_edit);
         });
 
-        auto bCar = window->AddButton(GetTranslatedText("t_cars"));
-        bCar->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_cars"), [window]() {
             SaveCfg(g_edit);
             window->Close();
             OpenCarCategoryMenu();
         });
-        auto bBike = window->AddButton(GetTranslatedText("t_bikes"));
-        bBike->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_bikes"), [window]() {
             SaveCfg(g_edit);
             window->Close();
             OpenBikeCategoryMenu();
         });
-        auto bHeli = window->AddButton(GetTranslatedText("t_helicopters"));
-        bHeli->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_helicopters"), [window]() {
             SaveCfg(g_edit);
             window->Close();
             OpenHeliCategoryMenu();
         });
 
-        auto bWidget = window->AddButton("Widget");
-        bWidget->onClick->Add([window]() {
+        window->AddButton("Widget", [window]() {
             SaveCfg(g_edit);
             window->Close();
             OpenWidgetMenu();
         });
 
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window]() {
             SaveCfg(g_edit);
             SetMenuOpenFlag(false);
             window->Close();
@@ -646,34 +640,30 @@ namespace
     void OpenCarCategoryMenu()
     {
         auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900,
-                                            "Carros");
+                                            "Carros", "");
         auto optEn = window->AddOptions(GetTranslatedText("t_use_modified_animation"));
-        optEn->AddOption("OFF", 0);
-        optEn->AddOption("ON", 1);
+        optEn->AddOption(0, "OFF");
+        optEn->AddOption(1, "ON");
         optEn->SetOptionIndex(g_edit.carEnabled ? 1 : 0);
-        optEn->onOptionChange->Add([optEn]() {
+        optEn->onValueChange->Add([optEn]() {
             g_edit.carEnabled = (optEn->GetCurrentOptionValue() != 0);
             SaveCfg(g_edit);
         });
-        auto b2 = window->AddButton(GetTranslatedText("t_car_seat_p2"));
-        b2->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(2); });
-        auto b3 = window->AddButton(GetTranslatedText("t_car_seat_p3"));
-        b3->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(3); });
-        auto b4 = window->AddButton(GetTranslatedText("t_car_seat_p4"));
-        b4->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(4); });
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenMainTwilightMenu(); });
+        window->AddButton(GetTranslatedText("t_car_seat_p2"), [window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(2); });
+        window->AddButton(GetTranslatedText("t_car_seat_p3"), [window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(3); });
+        window->AddButton(GetTranslatedText("t_car_seat_p4"), [window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(4); });
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window]() { SaveCfg(g_edit); window->Close(); OpenMainTwilightMenu(); });
     }
 
     void OpenBikeCategoryMenu()
     {
         auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900,
-                                            "Motos");
+                                            "Motos", "");
         auto optEn = window->AddOptions(GetTranslatedText("t_use_modified_animation"));
-        optEn->AddOption("OFF", 0);
-        optEn->AddOption("ON", 1);
+        optEn->AddOption(0, "OFF");
+        optEn->AddOption(1, "ON");
         optEn->SetOptionIndex(g_edit.bikeEnabled ? 1 : 0);
-        optEn->onOptionChange->Add([optEn]() {
+        optEn->onValueChange->Add([optEn]() {
             g_edit.bikeEnabled = (optEn->GetCurrentOptionValue() != 0);
             if (!g_edit.bikeEnabled)
                 g_edit.bikeP = false;
@@ -681,37 +671,31 @@ namespace
                 g_edit.bikeP = true;
             SaveCfg(g_edit);
         });
-        auto bP = window->AddButton(std::string(GetTranslatedText("t_bike_passenger")));
-        bP->onClick->Add([window]() {
+        window->AddButton(std::string(GetTranslatedText("t_bike_passenger")), [window]() {
             SaveCfg(g_edit);
             window->Close();
             // Reusa OpenSeatMenu com seat=12 como codigo interno da moto
             OpenSeatMenu(12);
         });
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenMainTwilightMenu(); });
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window]() { SaveCfg(g_edit); window->Close(); OpenMainTwilightMenu(); });
     }
 
     void OpenHeliCategoryMenu()
     {
         auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900,
-                                            "Helicopteros");
+                                            "Helicopteros", "");
         auto optEn = window->AddOptions(GetTranslatedText("t_use_modified_animation"));
-        optEn->AddOption("OFF", 0);
-        optEn->AddOption("ON", 1);
+        optEn->AddOption(0, "OFF");
+        optEn->AddOption(1, "ON");
         optEn->SetOptionIndex(g_edit.heliEnabled ? 1 : 0);
-        optEn->onOptionChange->Add([optEn]() {
+        optEn->onValueChange->Add([optEn]() {
             g_edit.heliEnabled = (optEn->GetCurrentOptionValue() != 0);
             SaveCfg(g_edit);
         });
-        auto b2 = window->AddButton("Heli P2");
-        b2->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(22); });
-        auto b3 = window->AddButton("Heli P3");
-        b3->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(23); });
-        auto b4 = window->AddButton("Heli P4");
-        b4->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(24); });
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window]() { SaveCfg(g_edit); window->Close(); OpenMainTwilightMenu(); });
+        window->AddButton("Heli P2", [window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(22); });
+        window->AddButton("Heli P3", [window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(23); });
+        window->AddButton("Heli P4", [window]() { SaveCfg(g_edit); window->Close(); OpenSeatMenu(24); });
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window]() { SaveCfg(g_edit); window->Close(); OpenMainTwilightMenu(); });
     }
 
     void OpenSeatMenu(int seat)
@@ -723,19 +707,18 @@ namespace
             snprintf(title, sizeof(title), "Heli P%d", seat - 20);
         else
             snprintf(title, sizeof(title), "P%d da viatura", seat);
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, title);
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, title, "");
 
         auto optEn = window->AddOptions(GetTranslatedText("t_use_modified_animation"));
-        optEn->AddOption("OFF", 0);
-        optEn->AddOption("ON", 1);
+        optEn->AddOption(0, "OFF");
+        optEn->AddOption(1, "ON");
         optEn->SetOptionIndex(SeatEnabled(seat) ? 1 : 0);
-        optEn->onOptionChange->Add([optEn, seat]() {
+        optEn->onValueChange->Add([optEn, seat]() {
             SeatEnabled(seat) = (optEn->GetCurrentOptionValue() != 0);
             SaveCfg(g_edit);
         });
 
-        auto pick = window->AddButton(GetTranslatedText("t_animation_to_use"));
-        pick->onClick->Add([window, seat]() {
+        window->AddButton(GetTranslatedText("t_animation_to_use"), [window, seat]() {
             SaveCfg(g_edit);
             window->Close();
             OpenAnimListMenu(seat);
@@ -749,24 +732,23 @@ namespace
             if (rot > 0 && rot % 10 != 0) rot = (rot / 10) * 10;
 
             auto optRot = window->AddOptions(GetTranslatedText("t_switch_time_seconds"));
-            optRot->AddOption("0", 0);
+            optRot->AddOption(0, "0");
             for (int s = 10; s <= 500; s += 10)
             {
                 char buf[16];
                 snprintf(buf, sizeof(buf), "%d", s);
-                optRot->AddOption(buf, s);
+                optRot->AddOption(s, buf);
             }
             int idx = (rot <= 0) ? 0 : (rot / 10);
             if (idx > 50) idx = 50;
             optRot->SetOptionIndex(idx);
-            optRot->onOptionChange->Add([optRot, seat]() {
+            optRot->onValueChange->Add([optRot, seat]() {
                 SeatRot(seat) = optRot->GetCurrentOptionValue();
                 SaveCfg(g_edit);
             });
         }
 
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window, seat]() {
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window, seat]() {
             SaveCfg(g_edit);
             window->Close();
             if (seat == 12) OpenBikeCategoryMenu();
@@ -780,7 +762,7 @@ namespace
     {
         char title[64];
         snprintf(title, sizeof(title), "Animacao a usar P%d", seat);
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, title);
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, title, "");
 
         bool* sel = SeatSel(seat);
 
@@ -788,9 +770,8 @@ namespace
         {
             std::string label = VariantLabel(seat, idx);
             if (sel[idx]) label = "~g~" + label;
-            auto btn = window->AddButton(label);
             int captured = idx;
-            btn->onClick->Add([window, seat, captured]() {
+            window->AddButton(label, [window, seat, captured]() {
                 SaveCfg(g_edit);
                 window->Close();
                 OpenAnimDetailMenu(seat, captured);
@@ -800,16 +781,14 @@ namespace
         {
             std::string label = VariantLabel(seat, kIfpIndex);
             if (sel[kIfpIndex]) label = "~g~" + label;
-            auto btn = window->AddButton(label);
-            btn->onClick->Add([window, seat]() {
+            window->AddButton(label, [window, seat]() {
                 SaveCfg(g_edit);
                 window->Close();
                 OpenAnimDetailMenu(seat, kIfpIndex);
             });
         }
 
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window, seat]() {
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window, seat]() {
             SaveCfg(g_edit);
             window->Close();
             OpenSeatMenu(seat);
@@ -821,17 +800,17 @@ namespace
         char title[64];
         std::string name = VariantLabel(seat, variantIdx);
         snprintf(title, sizeof(title), "%s", name.c_str());
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, title);
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 900, title, "");
 
         bool* sel = SeatSel(seat);
         int* items = SeatItems(seat);
 
         // Ativar/desativar esta animacao
         auto optUse = window->AddOptions(GetTranslatedText("t_use_this_animation"));
-        optUse->AddOption("OFF", 0);
-        optUse->AddOption("ON", 1);
+        optUse->AddOption(0, "OFF");
+        optUse->AddOption(1, "ON");
         optUse->SetOptionIndex(sel[variantIdx] ? 1 : 0);
-        optUse->onOptionChange->Add([optUse, seat, variantIdx]() {
+        optUse->onValueChange->Add([optUse, seat, variantIdx]() {
             SeatSel(seat)[variantIdx] = (optUse->GetCurrentOptionValue() != 0);
             SaveCfg(g_edit);
         });
@@ -839,11 +818,11 @@ namespace
         // Item / arma na mao
         {
             auto opt = window->AddOptions(GetTranslatedText("t_item_in_hand"));
-            opt->AddOption(GetTranslatedText("t_none"), 0);
-            opt->AddOption("Radio", 10);
-            opt->AddOption(GetTranslatedText("t_clipboard"), 11); // prancheta = weapon id 11
+            opt->AddOption(0, GetTranslatedText("t_none"));
+            opt->AddOption(10, "Radio");
+            opt->AddOption(11, GetTranslatedText("t_clipboard")); // prancheta = weapon id 11
             for (size_t i = 0; i < g_weaponList.size(); i++)
-                opt->AddOption(g_weaponList[i].name, g_weaponList[i].weaponId);
+                opt->AddOption(g_weaponList[i].weaponId, g_weaponList[i].name);
 
             int cur = items[variantIdx];
             int setIdx = 0;
@@ -861,22 +840,20 @@ namespace
                 }
             }
             opt->SetOptionIndex(matchIdx);
-            opt->onOptionChange->Add([opt, seat, variantIdx]() {
+            opt->onValueChange->Add([opt, seat, variantIdx]() {
                 SeatItems(seat)[variantIdx] = opt->GetCurrentOptionValue();
                 SaveCfg(g_edit);
             });
         }
 
-        auto apply = window->AddButton(GetTranslatedText("t_apply_green"));
-        apply->onClick->Add([window, seat]() {
+        window->AddButton(GetTranslatedText("t_apply_green"), [window, seat]() {
             SaveCfg(g_edit);
             BottomMessage::SetMessage(GetTranslatedText("t_apply"), 1500);
             window->Close();
             OpenAnimListMenu(seat);
         });
 
-        auto back = window->AddButton(GetTranslatedText("t_back_yellow"));
-        back->onClick->Add([window, seat]() {
+        window->AddButton(GetTranslatedText("t_back_yellow"), [window, seat]() {
             SaveCfg(g_edit);
             window->Close();
             OpenAnimListMenu(seat);

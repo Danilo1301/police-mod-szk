@@ -14,7 +14,7 @@ AIHelicopterCop::~AIHelicopterCop()
 
 void AIHelicopterCop::Start()
 {
-    menuDebug->AddLine("AIHelicopterCop started");
+    menuSZK->AddLogMessage("AIHelicopterCop started");
 
     FindTarget();
     DoAction();
@@ -25,7 +25,7 @@ void AIHelicopterCop::Update()
     if(isLeaving) return;
     if(!ACTOR_DEFINED(pedRef)) return;
 
-    timer_findTarget += menuSZK->deltaTime;
+    timer_findTarget += g_deltaTime;
 
     if(timer_findTarget > 3000)
     {
@@ -104,7 +104,7 @@ void AIHelicopterCop::DoAction()
     
     auto copVehicle = Vehicles::GetVehicle(cop->previousVehicle);
     
-    menuDebug->AddLine("~b~cop do action");
+    menuSZK->AddLogMessage("~b~cop do action");
 
     if(targetCriminal > 0)
     {
@@ -168,7 +168,7 @@ void AIHelicopterCop::DoAction()
 
                     // ~8s para completar a saida gradual (progress 0->1)
                     const float durationMs = 8000.0f;
-                    int dt = menuSZK ? menuSZK->deltaTime : 50;
+                    int dt = menuSZK ? g_deltaTime : 50;
                     st->progress += (float)dt / durationMs;
                     if (st->progress > 1.0f) st->progress = 1.0f;
 

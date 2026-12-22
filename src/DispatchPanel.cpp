@@ -7,18 +7,18 @@
 // Anim: 0=off 1=cima 2=baixo 3=esquerda 4=direita 5=fade
 // ---------------------------------------------------------------------------
 
-static IContainer* s_root = nullptr;
-static IContainer* s_badge = nullptr;
-static IContainer* s_title1 = nullptr;
-static IContainer* s_title2 = nullptr;
-static IContainer* s_callLine1 = nullptr;
-static IContainer* s_callLine2 = nullptr;
-static IContainer* s_callLine3 = nullptr;
-static IContainer* s_locationLabel = nullptr;
-static IContainer* s_instructionLine1 = nullptr;
-static IContainer* s_instructionLine2 = nullptr;
-static IContainer* s_sep = nullptr;
-static IContainer* s_infoHeader = nullptr;
+static ui::Box* s_root = nullptr;
+static ui::Box* s_badge = nullptr;
+static ui::Box* s_title1 = nullptr;
+static ui::Box* s_title2 = nullptr;
+static ui::Box* s_callLine1 = nullptr;
+static ui::Box* s_callLine2 = nullptr;
+static ui::Box* s_callLine3 = nullptr;
+static ui::Box* s_locationLabel = nullptr;
+static ui::Box* s_instructionLine1 = nullptr;
+static ui::Box* s_instructionLine2 = nullptr;
+static ui::Box* s_sep = nullptr;
+static ui::Box* s_infoHeader = nullptr;
 
 static int s_timer = 0;
 static int s_duration = 0;
@@ -35,15 +35,15 @@ static const int MAX_CHARS_PER_LINE = 34;
 static const float SLIDE_DIST = 280.0f;
 static const unsigned char BASE_BG_A = 210;
 
-static IContainer* MakeLabel(IContainer* parent, const std::string& tag, float fontSize, CRGBA color, CVector2D size)
+static ui::Box* MakeLabel(ui::Box* parent, const std::string& tag, float fontSize, CRGBA color, CVector2D size)
 {
-    auto label = menuSZK->CreateContainer(tag);
+    auto label = ui::Box::Create(tag);
     label->drawBackground = false;
     label->size = size;
     label->text = "";
-    label->textHorizontalAlign = HorizontalAlign::Left;
-    label->textVerticalAlign = VerticalAlign::Middle;
-    label->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    label->textHorizontalAlign = ui::HorizontalAlign::Left;
+    label->textVerticalAlign = ui::VerticalAlign::Middle;
+    label->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
 
     auto font = &label->textFont;
     font->fontSize = fontSize;
@@ -165,7 +165,7 @@ static void SetPanelAlpha(float a)
     unsigned char ba = (unsigned char)(BASE_BG_A * a);
     s_root->backgroundColor = CRGBA(15, 18, 25, ba);
 
-    auto setFontA = [a](IContainer* c) {
+    auto setFontA = [a](ui::Box* c) {
         if (!c) return;
         auto col = c->textFont.color;
         col.a = (unsigned char)(255 * a);
@@ -281,29 +281,29 @@ void DispatchPanel::ApplyLayout()
 
 void DispatchPanel::Initialize()
 {
-    auto root = menuSZK->CreateContainer("dispatchPanel");
-    root->horizontalAlign = HorizontalAlign::Left;
-    root->verticalAlign = VerticalAlign::Top;
+    auto root = ui::Box::Create("dispatchPanel");
+    root->horizontalAlign = ui::HorizontalAlign::Left;
+    root->verticalAlign = ui::VerticalAlign::Top;
     root->localOffset = CVector2D((float)CALLOUT_UI_POS_X, (float)CALLOUT_UI_POS_Y);
     root->size = CVector2D(BASE_PANEL_W, BASE_PANEL_H);
     root->drawBackground = true;
     root->backgroundColor = CRGBA(15, 18, 25, BASE_BG_A);
-    root->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    root->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     root->isVisible = false;
     root->hideWhenPauseGame = true;
 
-    menuSZK->GetRootContainer()->AddChild(root);
+    ui::Box::Root()->AddChild(root);
     s_root = root;
 
-    auto badge = menuSZK->CreateContainer("badge911");
+    auto badge = ui::Box::Create("badge911");
     badge->size = CVector2D(44, 26);
     badge->localOffset = CVector2D(10, 10);
     badge->drawBackground = true;
     badge->backgroundColor = CRGBA(200, 30, 30, 255);
     badge->text = GetCalloutBadgeText();
-    badge->textHorizontalAlign = HorizontalAlign::Middle;
-    badge->textVerticalAlign = VerticalAlign::Middle;
-    badge->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    badge->textHorizontalAlign = ui::HorizontalAlign::Middle;
+    badge->textVerticalAlign = ui::VerticalAlign::Middle;
+    badge->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     {
         auto font = &badge->textFont;
         font->fontSize = 1.35f;
@@ -339,12 +339,12 @@ void DispatchPanel::Initialize()
     s_instructionLine2 = MakeLabel(root, "inst2", 1.1f, CRGBA(200, 200, 200), CVector2D(BASE_TEXT_W, 18));
     s_instructionLine2->localOffset = CVector2D(12, 164);
 
-    auto sep = menuSZK->CreateContainer("sep");
+    auto sep = ui::Box::Create("sep");
     sep->size = CVector2D(BASE_TEXT_W, 2);
     sep->localOffset = CVector2D(12, 192);
     sep->drawBackground = true;
     sep->backgroundColor = CRGBA(80, 90, 110, 140);
-    sep->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    sep->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     root->AddChild(sep);
     s_sep = sep;
 
@@ -371,7 +371,7 @@ void DispatchPanel::Update()
     // Animacao de entrada / saida
     if (CALLOUT_UI_ANIM != 0 && (s_animPhase == 1 || s_animPhase == 2))
     {
-        s_animT += (float)menuSZK->deltaTime / (float)animMs;
+        s_animT += (float)g_deltaTime / (float)animMs;
         if (s_animT >= 1.0f)
         {
             s_animT = 1.0f;
@@ -395,7 +395,7 @@ void DispatchPanel::Update()
         }
     }
 
-    s_timer += menuSZK->deltaTime;
+    s_timer += g_deltaTime;
 
     // Dispara saida um pouco antes do fim (se anim ligada)
     if (s_animPhase == 0 && CALLOUT_UI_ANIM != 0)

@@ -26,10 +26,10 @@ AIMedic::~AIMedic()
 void AIMedic::Start()
 {
     fileLog->Log("AIMedic: Start");
-    menuDebug->AddLine("AIMedic started");
+    menuSZK->AddLogMessage("AIMedic started");
 
     // Leave: so uma vez por medic (evita spam DoAction / CLEO com handle morto)
-    g_onPedLeaveVehicle->Add([this, alive = this->alive](int leftPedRef) {
+    g_onPedLeaveVehicle.Add([this, alive = this->alive](int leftPedRef) {
         if (!*alive) return; // IA ja destruida: ouvinte antigo, ignora
         if (leftPedRef != this->pedRef) return;
         if (leftOnce) return;
@@ -38,7 +38,7 @@ void AIMedic::Start()
         DoAction();
     });
 
-    g_onPedEnterVehicle->Add([this, alive = this->alive](int enteredPedRef) {
+    g_onPedEnterVehicle.Add([this, alive = this->alive](int enteredPedRef) {
         if (!*alive) return; // IA ja destruida: ouvinte antigo, ignora
         if (enteredPedRef != this->pedRef) return;
         if (!SafeActor(this->pedRef)) return;
@@ -78,7 +78,7 @@ void AIMedic::Start()
                 return SCRIPT_SUCCESS;
             }
 
-            *pDriveReissue += menuSZK ? menuSZK->deltaTime : 50;
+            *pDriveReissue += menuSZK ? g_deltaTime : 50;
             if (*pDriveReissue >= 2000)
             {
                 *pDriveReissue = 0;
@@ -113,7 +113,7 @@ void AIMedic::Update()
     // Rebusca corpos a cada 2s (leve) se a pe e livre
     if (!medic->IsInAnyCar() && !medic->flags.hasDoneWork && medic->flags.targetPed <= 0)
     {
-        idleCheckTimer += menuSZK ? menuSZK->deltaTime : 50;
+        idleCheckTimer += menuSZK ? g_deltaTime : 50;
         if (idleCheckTimer >= 2000)
         {
             idleCheckTimer = 0;

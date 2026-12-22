@@ -6,16 +6,16 @@
 #include <algorithm>
 #include <cmath>
 
-#include "menucompat/MenuCompat.h"
+#include "ui/Draw.h"
 
-static void PlaceWidget(IWidget* widget, const CVector& worldPos)
+static void PlaceWidget(mszk::IWidget* widget, const CVector& worldPos)
 {
     if (!widget) return;
     // Igual a referencia: tamanho fixo do widget, centralizado no ponto do ped/veiculo
     // (antes o 64 bits redimensionava por distancia e a mao ficava afastada do personagem).
-    auto screenPos = menuSZK->ConvertWorldPositionToScreenPosition(worldPos);
-    auto size = widget->GetSize();
-    widget->SetPosition(screenPos.x - size.x / 2, screenPos.y - size.y / 2);
+    auto screenPos = menuSZK->ConvertWorldToScreenCoords(worldPos, true);
+    float size = widget->GetSize();
+    widget->SetPosition(screenPos.x - size / 2, screenPos.y - size / 2);
 }
 
 void UpdateWorldWidgets()

@@ -83,7 +83,7 @@ void Chase::Update()
 {
     auto playerPos = GetPlayerPosition();
     static int s_reissueAccum = 0;
-    int dt = menuSZK ? menuSZK->deltaTime : 50;
+    int dt = menuSZK ? g_deltaTime : 50;
     s_reissueAccum += dt;
 
     UpdateAuxChaseJoin(dt);

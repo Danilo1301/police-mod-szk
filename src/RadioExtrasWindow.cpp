@@ -22,11 +22,10 @@ extern bool g_kidnapRegionActive;
 
 static void OpenAbortConfirmWindow()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_abort_everyone_2"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_abort_everyone_2"), "");
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_abort"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_abort"), [window]() {
             // Fecha menu antes de limpar (evita SIGILL)
             WAIT(0, [window]() {
                 if (window) window->Close();
@@ -182,8 +181,7 @@ static void OpenAbortConfirmWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back_2"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back_2"), [window]() {
             WAIT(0, [window]() {
                 if (window) window->Close();
                 RadioExtrasWindow::OpenWindow();
@@ -194,11 +192,10 @@ static void OpenAbortConfirmWindow()
 
 void RadioExtrasWindow::OpenWindow()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_extra_options"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_extra_options"), "");
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_stop_or_release_traffic"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_stop_or_release_traffic"), [window]() {
             bool on = !TrafficControl::IsEnabled();
             TrafficControl::SetEnabled(on);
             if (on)
@@ -213,8 +210,7 @@ void RadioExtrasWindow::OpenWindow()
 
     // V198: Reduzir velocidade (embaixo de "Parar/Liberar transito")
     {
-        auto button = window->AddButton(GetTranslatedText("t_reduce_speed"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_reduce_speed"), [window]() {
             bool on = !TrafficControl::IsSlowEnabled();
             TrafficControl::SetSlowEnabled(on);
             if (on)
@@ -228,8 +224,7 @@ void RadioExtrasWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_abort_everyone"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_abort_everyone"), [window]() {
             WAIT(0, [window]() {
                 if (window) window->Close();
                 OpenAbortConfirmWindow();
@@ -238,8 +233,7 @@ void RadioExtrasWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_close_2"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_close_2"), [window]() {
             WAIT(0, [window]() {
                 if (window) window->Close();
             });

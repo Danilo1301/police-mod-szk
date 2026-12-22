@@ -53,8 +53,8 @@ float GasolineSystem::s_creditosPosX = 100.0f;
 float GasolineSystem::s_creditosPosY = 100.0f;
 float GasolineSystem::s_creditosSize = 128.0f;
 int   GasolineSystem::s_creditosMenuStep = 1;
-void* GasolineSystem::s_creditosTexture = nullptr;
-IContainer* GasolineSystem::s_creditosHud = nullptr;
+mszk::ITexture* GasolineSystem::s_creditosTexture = nullptr;
+ui::Box* GasolineSystem::s_creditosHud = nullptr;
 float GasolineSystem::s_litersPer1000m = 8.0f;
 float GasolineSystem::s_tankCapacity = 60.0f;
 float GasolineSystem::s_secondsPer10Liters = 3.0f;
@@ -64,17 +64,17 @@ bool GasolineSystem::s_showBorder = true;
 bool GasolineSystem::s_showIcon = true;
 bool GasolineSystem::s_showWorldBlip = false;
 
-void* GasolineSystem::s_barTexture = nullptr;
-void* GasolineSystem::s_fillTexture = nullptr;
-void* GasolineSystem::s_iconTexture = nullptr;
-void* GasolineSystem::s_mapIconTexture = nullptr;
-void* GasolineSystem::s_reserveIconTexture = nullptr;
+mszk::ITexture* GasolineSystem::s_barTexture = nullptr;
+mszk::ITexture* GasolineSystem::s_fillTexture = nullptr;
+mszk::ITexture* GasolineSystem::s_iconTexture = nullptr;
+mszk::ITexture* GasolineSystem::s_mapIconTexture = nullptr;
+mszk::ITexture* GasolineSystem::s_reserveIconTexture = nullptr;
 
-IContainer* GasolineSystem::s_barBg = nullptr;
-IContainer* GasolineSystem::s_barFill = nullptr;
-IContainer* GasolineSystem::s_barMask = nullptr;
-IContainer* GasolineSystem::s_iconHud = nullptr;
-IContainer* GasolineSystem::s_reserveIconHud = nullptr;
+ui::Box* GasolineSystem::s_barBg = nullptr;
+ui::Box* GasolineSystem::s_barFill = nullptr;
+ui::Box* GasolineSystem::s_barMask = nullptr;
+ui::Box* GasolineSystem::s_iconHud = nullptr;
+ui::Box* GasolineSystem::s_reserveIconHud = nullptr;
 bool GasolineSystem::s_reserveIconTestMode = false;
 std::map<int, bool> GasolineSystem::s_lowFuelWarned;
 std::map<int, bool> GasolineSystem::s_aircraftReserveSoundWarned;
@@ -91,8 +91,8 @@ bool GasolineSystem::s_isRefueling = false;
 bool GasolineSystem::s_refuelDismissed = false;
 bool GasolineSystem::s_forceRefuel = false;
 bool GasolineSystem::s_wasAtPump = false;
-IWindow* GasolineSystem::s_refuelWindow = nullptr;
-IWidget* GasolineSystem::s_refuelWidget = nullptr;
+mszk::IWindow* GasolineSystem::s_refuelWindow = nullptr;
+mszk::IWidget* GasolineSystem::s_refuelWidget = nullptr;
 int GasolineSystem::s_refuelWidgetVehicle = 0;
 
 float GasolineSystem::s_hudPct = 0.0f;
@@ -419,18 +419,18 @@ void GasolineSystem::SaveStation(GasStation* st)
 void GasolineSystem::CreateBarUI()
 {
     if (s_uiCreated || !menuSZK) return;
-    auto root = menuSZK->GetRootContainer();
+    auto root = ui::Box::Root();
     if (!root) return;
 
     // Ícone (pode ativar/desativar no menu)
-    s_iconHud = menuSZK->CreateContainer("gasoline_icon");
+    s_iconHud = ui::Box::Create("gasoline_icon");
     if (s_iconHud)
     {
         s_iconHud->localOffset = CVector2D(s_iconPosX, s_iconPosY);
         s_iconHud->size = CVector2D(s_iconSize * s_iconScaleX, s_iconSize * s_iconScaleY);
         s_iconHud->drawBackground = false;
         s_iconHud->backgroundColor = CRGBA(0, 0, 0, 0);
-        s_iconHud->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        s_iconHud->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         s_iconHud->hideWhenPauseGame = true;
         s_iconHud->isVisible = false;
         if (s_iconTexture) s_iconHud->SetBackgroundImage(s_iconTexture);
@@ -438,14 +438,14 @@ void GasolineSystem::CreateBarUI()
     }
 
     // Ícone de reserva (reservegas.png) — separado para carro/aeronave
-    s_reserveIconHud = menuSZK->CreateContainer("gasoline_reserve_icon");
+    s_reserveIconHud = ui::Box::Create("gasoline_reserve_icon");
     if (s_reserveIconHud)
     {
         s_reserveIconHud->localOffset = CVector2D(s_reservePosX, s_reservePosY);
         s_reserveIconHud->size = CVector2D(32.0f * s_reserveScaleX, 32.0f * s_reserveScaleY);
         s_reserveIconHud->drawBackground = false;
         s_reserveIconHud->backgroundColor = CRGBA(0, 0, 0, 0);
-        s_reserveIconHud->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        s_reserveIconHud->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         s_reserveIconHud->hideWhenPauseGame = true;
         s_reserveIconHud->isVisible = false;
         if (s_reserveIconTexture) s_reserveIconHud->SetBackgroundImage(s_reserveIconTexture);
@@ -453,46 +453,46 @@ void GasolineSystem::CreateBarUI()
     }
 
     // FUNDO (gasoline1) — escala própria (bgScale)
-    s_barBg = menuSZK->CreateContainer("gasoline_bar_bg");
+    s_barBg = ui::Box::Create("gasoline_bar_bg");
     if (!s_barBg) return;
     s_barBg->localOffset = CVector2D(s_barPosX, s_barPosY);
     s_barBg->size = CVector2D(s_barWidth, s_barHeight);
     s_barBg->drawBackground = true;
     s_barBg->backgroundColor = CRGBA(20, 20, 20, 220);
-    s_barBg->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    s_barBg->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     s_barBg->hideWhenPauseGame = true;
-    s_barBg->horizontalAlign = HorizontalAlign::Left;
-    s_barBg->verticalAlign = VerticalAlign::Top;
+    s_barBg->horizontalAlign = ui::HorizontalAlign::Left;
+    s_barBg->verticalAlign = ui::VerticalAlign::Top;
     s_barBg->isVisible = false;
     if (s_barTexture) s_barBg->SetBackgroundImage(s_barTexture);
     root->AddChild(s_barBg);
 
     // FILL colorido no ROOT — posição independente do fundo, esquerda fixa ao encolher
-    s_barFill = menuSZK->CreateContainer("gasoline_bar_fill");
+    s_barFill = ui::Box::Create("gasoline_bar_fill");
     if (s_barFill)
     {
         s_barFill->localOffset = CVector2D(s_fillPosX, s_fillPosY);
         s_barFill->size = CVector2D(s_barWidth, s_barHeight);
         s_barFill->drawBackground = true;
         s_barFill->backgroundColor = CRGBA(50, 200, 50, 255);
-        s_barFill->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        s_barFill->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         s_barFill->hideWhenPauseGame = true;
-        s_barFill->horizontalAlign = HorizontalAlign::Left;
-        s_barFill->verticalAlign = VerticalAlign::Top;
+        s_barFill->horizontalAlign = ui::HorizontalAlign::Left;
+        s_barFill->verticalAlign = ui::VerticalAlign::Top;
         s_barFill->isVisible = false;
         s_barFill->SetBackgroundImage(nullptr);
         root->AddChild(s_barFill);
     }
 
     // Créditos (creditos.png) — off por padrão, sem crash se PNG faltar
-    s_creditosHud = menuSZK->CreateContainer("creditos_hud");
+    s_creditosHud = ui::Box::Create("creditos_hud");
     if (s_creditosHud)
     {
         s_creditosHud->localOffset = CVector2D(s_creditosPosX, s_creditosPosY);
         s_creditosHud->size = CVector2D(s_creditosSize, s_creditosSize);
         s_creditosHud->drawBackground = false;
         s_creditosHud->backgroundColor = CRGBA(0, 0, 0, 0);
-        s_creditosHud->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        s_creditosHud->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         s_creditosHud->hideWhenPauseGame = true;
         s_creditosHud->isVisible = false;
         if (s_creditosTexture) s_creditosHud->SetBackgroundImage(s_creditosTexture);
@@ -595,8 +595,8 @@ void GasolineSystem::UpdateBarUI(float percent, bool inVehicle, int displayVehic
         s_barBg->isVisible = show && !extHud;
         s_barBg->localOffset = CVector2D(s_barPosX, s_barPosY);
         s_barBg->size = CVector2D(bgW, bgH);
-        s_barBg->horizontalAlign = HorizontalAlign::Left;
-        s_barBg->verticalAlign = VerticalAlign::Top;
+        s_barBg->horizontalAlign = ui::HorizontalAlign::Left;
+        s_barBg->verticalAlign = ui::VerticalAlign::Top;
         s_barBg->hideWhenPauseGame = true;
         s_barBg->drawBackground = true;
         if (s_barTexture)
@@ -620,8 +620,8 @@ void GasolineSystem::UpdateBarUI(float percent, bool inVehicle, int displayVehic
         s_barFill->isVisible = show && !extHud && (pct > 0.001f);
         s_barFill->localOffset = CVector2D(s_fillPosX, s_fillPosY);
         s_barFill->size = CVector2D(fillW, fillFullH);
-        s_barFill->horizontalAlign = HorizontalAlign::Left;
-        s_barFill->verticalAlign = VerticalAlign::Top;
+        s_barFill->horizontalAlign = ui::HorizontalAlign::Left;
+        s_barFill->verticalAlign = ui::VerticalAlign::Top;
         s_barFill->hideWhenPauseGame = true;
         s_barFill->drawBackground = true;
         s_barFill->SetBackgroundImage(nullptr);
@@ -662,10 +662,10 @@ void GasolineSystem::Initialize()
     if (s_initialized) return;
     LoadConfig();
 
-    auto loadTex = [](const char* rel, void*& out, const char* tag) {
+    auto loadTex = [](const char* rel, mszk::ITexture*& out, const char* tag) {
         std::string path = modData->GetFileFromAssets(rel);
         if (menuSZK && std::filesystem::exists(path)) {
-            out = menuSZK->LoadTexture(path);
+            out = ui::LoadTexture(path);
             fileLog->Log((std::string("GasolineSystem: ") + tag + " LOADED").c_str());
         } else
             fileLog->Log((std::string("GasolineSystem: ") + tag + " NOT found").c_str());
@@ -680,7 +680,7 @@ void GasolineSystem::Initialize()
     {
         std::string cpath = modData->GetFileFromAssets("creditos.png");
         if (menuSZK && SZKFileExists(cpath)) {
-            s_creditosTexture = menuSZK->LoadTexture(cpath);
+            s_creditosTexture = ui::LoadTexture(cpath);
             fileLog->Log("GasolineSystem: creditos.png LOADED");
         } else {
             s_creditosTexture = nullptr;
@@ -968,7 +968,7 @@ void GasolineSystem::CreateRefuelWidget()
     s_refuelWidget = menuSZK->CreateWidget(0.0f, 0.0f, 120.0f, bg, icon);
     if (!s_refuelWidget) return;
 
-    s_refuelWidget->visible = false;
+    s_refuelWidget->SetVisible(false);
     s_refuelWidget->onClick->Add([]() {
         if (s_refuelTargetVehicle <= 0) return;
         s_refuelDismissed = false;
@@ -978,7 +978,7 @@ void GasolineSystem::CreateRefuelWidget()
 
 void GasolineSystem::HideRefuelWidget()
 {
-    if (s_refuelWidget) s_refuelWidget->visible = false;
+    if (s_refuelWidget) s_refuelWidget->SetVisible(false);
     s_refuelWidgetVehicle = 0;
 }
 
@@ -999,11 +999,11 @@ void GasolineSystem::UpdateRefuelWidget(int targetVehicle, bool available)
     }
 
     CVector worldPos = GetCarPosition(targetVehicle);
-    CVector2D screenPos = menuSZK->ConvertWorldPositionToScreenPosition(worldPos);
-    CVector2D size = s_refuelWidget->GetSize();
-    s_refuelWidget->SetPosition(screenPos.x - size.x / 2.0f, screenPos.y - size.y / 2.0f);
+    CVector2D screenPos = menuSZK->ConvertWorldToScreenCoords(worldPos, true);
+    float size = s_refuelWidget->GetSize();
+    s_refuelWidget->SetPosition(screenPos.x - size / 2.0f, screenPos.y - size / 2.0f);
     s_refuelWidgetVehicle = targetVehicle;
-    s_refuelWidget->visible = true;
+    s_refuelWidget->SetVisible(true);
 }
 
 void GasolineSystem::CloseRefuelMenu(bool dismissedByUser)
@@ -1078,24 +1078,28 @@ void GasolineSystem::OpenRefuelMenu(bool refueling)
     if (s_refuelMenuOpen || !menuSZK) return;
     HideRefuelWidget();
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 500, (s_refuelTargetVehicle > 0 && IsAircraft(s_refuelTargetVehicle)) ? GetTranslatedText("t_refuel_aircraft_title") : GetTranslatedText("t_refuel"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 500, (s_refuelTargetVehicle > 0 && IsAircraft(s_refuelTargetVehicle)) ? GetTranslatedText("t_refuel_aircraft_title") : GetTranslatedText("t_refuel"), "");
     s_refuelWindow = window;
+    window->onClose->Add(
+        [window]()
+        {
+            if (s_refuelWindow != window) return;
+            s_refuelWindow = nullptr;
+            s_refuelMenuOpen = false;
+        });
     s_refuelMenuOpen = true;
 
     if (refueling)
     {
-        auto btn = window->AddButton(GetTranslatedText("t_stop_refueling"));
-        btn->onClick->Add([]() { StopRefueling(); });
+        window->AddButton(GetTranslatedText("t_stop_refueling"), []() { StopRefueling(); });
     }
     else
     {
-        auto btn = window->AddButton(GetTranslatedText("t_refuel"));
-        btn->onClick->Add([]() { StartRefueling(); });
+        window->AddButton(GetTranslatedText("t_refuel"), []() { StartRefueling(); });
     }
 
     {
-        auto btn = window->AddButton(GetTranslatedText("t_close_2"));
-        btn->onClick->Add([]() { CloseRefuelMenu(true); });
+        window->AddButton(GetTranslatedText("t_close_2"), []() { CloseRefuelMenu(true); });
     }
 }
 
@@ -1359,11 +1363,11 @@ void GasolineSystem::OnPostDrawRadar()
         const CVector& bp = station->basePosition;
         if (bp.x == 0.0f && bp.y == 0.0f && bp.z == 0.0f) continue;
         if (!ShouldDrawRadarIcon(bp, LOCATION_BLIP_MAX_DIST)) continue;
-        void* tex = MapIcons::Get(station->iconFile, s_mapIconTexture);
+        mszk::ITexture* tex = MapIcons::Get(station->iconFile, s_mapIconTexture);
         if (tex)
-            menuSZK->DrawTextureOnRadar(tex, bp, CRGBA(255, 255, 255), ApplyBlipSize(50.0f));
+            ui::DrawTextureOnRadar(tex, bp, CRGBA(255, 255, 255), ApplyBlipSize(50.0f));
         else if (textureCircle)
-            menuSZK->DrawTextureOnRadar(textureCircle, bp, CRGBA(255, 180, 0, 255), ApplyBlipSize(18.0f));
+            ui::DrawTextureOnRadar(textureCircle, bp, CRGBA(255, 180, 0, 255), ApplyBlipSize(18.0f));
     }
 }
 
@@ -1384,7 +1388,7 @@ void GasolineSystem::OpenCreditosMenu()
     for (int i = 0; i < 5; ++i)
         if (stepValues[i] == CREDITOS_MENU_STEP) { cStepIdx = i; break; }
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 640, GetTranslatedText("t_credits_adjust"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 640, GetTranslatedText("t_credits_adjust"), "");
 
     auto applyAll = []() {
         CREDITOS_POS_X = (float)cX;
@@ -1408,31 +1412,27 @@ void GasolineSystem::OpenCreditosMenu()
     };
 
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_enable_credits"), &cOn, 0, 1);
-        item->onOptionChange->Add([applyAll]() { applyAll(); });
+        auto item = window->AddIntOptions(GetTranslatedText("t_enable_credits"), &cOn, 0, 1, 1);
+        item->onValueChange->Add([applyAll]() { applyAll(); });
     }
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_movement_step"), &cStepIdx, 0, 4);
-        item->onOptionChange->Add([applyAll]() { applyAll(); });
+        auto item = window->AddIntOptions(GetTranslatedText("t_movement_step"), &cStepIdx, 0, 4, 1);
+        item->onValueChange->Add([applyAll]() { applyAll(); });
     }
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_pos_x"), &cX, -2000, 4000);
-        item->addBy = 1;
-        item->onOptionChange->Add([applyStep, applyAll]() { applyStep(&cX, &lastCX); applyAll(); });
+        auto item = window->AddIntOptions(GetTranslatedText("t_pos_x"), &cX, -2000, 4000, 1);
+        item->onValueChange->Add([applyStep, applyAll]() { applyStep(&cX, &lastCX); applyAll(); });
     }
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_pos_y"), &cY, -2000, 4000);
-        item->addBy = 1;
-        item->onOptionChange->Add([applyStep, applyAll]() { applyStep(&cY, &lastCY); applyAll(); });
+        auto item = window->AddIntOptions(GetTranslatedText("t_pos_y"), &cY, -2000, 4000, 1);
+        item->onValueChange->Add([applyStep, applyAll]() { applyStep(&cY, &lastCY); applyAll(); });
     }
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_size"), &cSize, 8, 1024);
-        item->addBy = 1;
-        item->onOptionChange->Add([applyStep, applyAll]() { applyStep(&cSize, &lastCSize); applyAll(); });
+        auto item = window->AddIntOptions(GetTranslatedText("t_size"), &cSize, 8, 1024, 1);
+        item->onValueChange->Add([applyStep, applyAll]() { applyStep(&cSize, &lastCSize); applyAll(); });
     }
     {
-        auto btn = window->AddButton(GetTranslatedText("t_close_2"));
-        btn->onClick->Add([window, applyAll]() {
+        window->AddButton(GetTranslatedText("t_close_2"), [window, applyAll]() {
             applyAll();
             modData->SaveSettings();
             window->Close();
@@ -1446,7 +1446,7 @@ void GasolineSystem::OpenTestMenu()
     s_reserveIconTestMode = true;
 
     auto save = [](){ modData->SaveSettings(); };
-    auto closeTest = [](IWindow* w){ s_reserveIconTestMode = false; w->Close(); modData->SaveSettings(); };
+    auto closeTest = [](mszk::IWindow* w){ s_reserveIconTestMode = false; w->Close(); modData->SaveSettings(); };
 
     auto makeStep = [](){ int v = GASOLINE_MENU_STEP; if(v!=1&&v!=5&&v!=10&&v!=20&&v!=50)v=1; return v; };
     auto stepApply = [](int* value, int* last){ int step=GASOLINE_MENU_STEP; if(step!=1&&step!=5&&step!=10&&step!=20&&step!=50)step=1; int cur=*value; if(cur==*last+1)*value=*last+step; else if(cur==*last-1)*value=*last-step; *last=*value; };
@@ -1456,41 +1456,41 @@ void GasolineSystem::OpenTestMenu()
         x=(int)GASOLINE_BAR_POS_X; y=(int)GASOLINE_BAR_POS_Y; sx=(int)(GASOLINE_BG_SCALE_X*100); sy=(int)(GASOLINE_BG_SCALE_Y*100);
         lastX=x;lastY=y;lastSX=sx;lastSY=sy; step=0;
         int vals[5]={1,5,10,20,50}; for(int i=0;i<5;i++)if(vals[i]==GASOLINE_MENU_STEP)step=i;
-        auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_gasoline1_gas_bar"));
+        auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_gasoline1_gas_bar"), "");
         auto a=[save](){modData->SaveSettings();};
-        auto ix=w->AddIntRange(GetTranslatedText("t_position_x"),&x,-2000,4000); ix->addBy=1; ix->onOptionChange->Add([stepApply,a](){stepApply(&x,&lastX);GASOLINE_BAR_POS_X=(float)x;a();});
-        auto iy=w->AddIntRange(GetTranslatedText("t_position_y"),&y,-2000,4000); iy->addBy=1; iy->onOptionChange->Add([stepApply,a](){stepApply(&y,&lastY);GASOLINE_BAR_POS_Y=(float)y;a();});
-        auto isx=w->AddIntRange(GetTranslatedText("t_scale_x"),&sx,10,300); isx->addBy=1; isx->onOptionChange->Add([stepApply,a](){stepApply(&sx,&lastSX);GASOLINE_BG_SCALE_X=sx/100.0f;a();});
-        auto isy=w->AddIntRange(GetTranslatedText("t_scale_y"),&sy,10,300); isy->addBy=1; isy->onOptionChange->Add([stepApply,a](){stepApply(&sy,&lastSY);GASOLINE_BG_SCALE_Y=sy/100.0f;a();});
-        auto st=w->AddIntRange(GetTranslatedText("t_step"),&step,0,4); st->onOptionChange->Add([a](){int v[5]={1,5,10,20,50}; GASOLINE_MENU_STEP=v[step];a();});
-        auto back=w->AddButton(GetTranslatedText("t_back_2")); back->onClick->Add([w](){w->Close();OpenTestMenu();});
+        auto ix=w->AddIntOptions(GetTranslatedText("t_position_x"),&x,-2000,4000, 1); ix->onValueChange->Add([stepApply,a](){stepApply(&x,&lastX);GASOLINE_BAR_POS_X=(float)x;a();});
+        auto iy=w->AddIntOptions(GetTranslatedText("t_position_y"),&y,-2000,4000, 1); iy->onValueChange->Add([stepApply,a](){stepApply(&y,&lastY);GASOLINE_BAR_POS_Y=(float)y;a();});
+        auto isx=w->AddIntOptions(GetTranslatedText("t_scale_x"),&sx,10,300, 1); isx->onValueChange->Add([stepApply,a](){stepApply(&sx,&lastSX);GASOLINE_BG_SCALE_X=sx/100.0f;a();});
+        auto isy=w->AddIntOptions(GetTranslatedText("t_scale_y"),&sy,10,300, 1); isy->onValueChange->Add([stepApply,a](){stepApply(&sy,&lastSY);GASOLINE_BG_SCALE_Y=sy/100.0f;a();});
+        auto st=w->AddIntOptions(GetTranslatedText("t_step"),&step,0,4, 1); st->onValueChange->Add([a](){int v[5]={1,5,10,20,50}; GASOLINE_MENU_STEP=v[step];a();});
+         w->AddButton(GetTranslatedText("t_back_2"), [w](){w->Close();OpenTestMenu();});
     };
 
     auto openIcon = [save, stepApply]() {
         static int x,y,sx,sy,step,show,lastX,lastY,lastSX,lastSY;
         x=(int)GASOLINE_ICON_POS_X;y=(int)GASOLINE_ICON_POS_Y;sx=(int)(GASOLINE_ICON_SCALE_X*100);sy=(int)(GASOLINE_ICON_SCALE_Y*100);show=GASOLINE_SHOW_ICON?1:0;
         lastX=x;lastY=y;lastSX=sx;lastSY=sy;step=0;int vals[5]={1,5,10,20,50};for(int i=0;i<5;i++)if(vals[i]==GASOLINE_MENU_STEP)step=i;
-        auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_icongasoline")); auto a=[save](){modData->SaveSettings();};
-        auto en=w->AddIntRange("ON/OFF",&show,0,1);en->onOptionChange->Add([a](){GASOLINE_SHOW_ICON=show!=0;a();});
-        auto ix=w->AddIntRange(GetTranslatedText("t_position_x"),&x,-2000,4000);ix->addBy=1;ix->onOptionChange->Add([stepApply,a](){stepApply(&x,&lastX);GASOLINE_ICON_POS_X=(float)x;a();});
-        auto iy=w->AddIntRange(GetTranslatedText("t_position_y"),&y,-2000,4000);iy->addBy=1;iy->onOptionChange->Add([stepApply,a](){stepApply(&y,&lastY);GASOLINE_ICON_POS_Y=(float)y;a();});
-        auto isx=w->AddIntRange(GetTranslatedText("t_scale_x"),&sx,10,300);isx->addBy=1;isx->onOptionChange->Add([stepApply,a](){stepApply(&sx,&lastSX);GASOLINE_ICON_SCALE_X=sx/100.0f;a();});
-        auto isy=w->AddIntRange(GetTranslatedText("t_scale_y"),&sy,10,300);isy->addBy=1;isy->onOptionChange->Add([stepApply,a](){stepApply(&sy,&lastSY);GASOLINE_ICON_SCALE_Y=sy/100.0f;a();});
-        auto st=w->AddIntRange(GetTranslatedText("t_step"),&step,0,4);st->onOptionChange->Add([a](){int v[5]={1,5,10,20,50};GASOLINE_MENU_STEP=v[step];a();});
-        auto back=w->AddButton(GetTranslatedText("t_back_2"));back->onClick->Add([w](){w->Close();OpenTestMenu();});
+        auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_icongasoline"), ""); auto a=[save](){modData->SaveSettings();};
+        auto en=w->AddIntOptions("ON/OFF",&show,0,1, 1);en->onValueChange->Add([a](){GASOLINE_SHOW_ICON=show!=0;a();});
+        auto ix=w->AddIntOptions(GetTranslatedText("t_position_x"),&x,-2000,4000, 1);ix->onValueChange->Add([stepApply,a](){stepApply(&x,&lastX);GASOLINE_ICON_POS_X=(float)x;a();});
+        auto iy=w->AddIntOptions(GetTranslatedText("t_position_y"),&y,-2000,4000, 1);iy->onValueChange->Add([stepApply,a](){stepApply(&y,&lastY);GASOLINE_ICON_POS_Y=(float)y;a();});
+        auto isx=w->AddIntOptions(GetTranslatedText("t_scale_x"),&sx,10,300, 1);isx->onValueChange->Add([stepApply,a](){stepApply(&sx,&lastSX);GASOLINE_ICON_SCALE_X=sx/100.0f;a();});
+        auto isy=w->AddIntOptions(GetTranslatedText("t_scale_y"),&sy,10,300, 1);isy->onValueChange->Add([stepApply,a](){stepApply(&sy,&lastSY);GASOLINE_ICON_SCALE_Y=sy/100.0f;a();});
+        auto st=w->AddIntOptions(GetTranslatedText("t_step"),&step,0,4, 1);st->onValueChange->Add([a](){int v[5]={1,5,10,20,50};GASOLINE_MENU_STEP=v[step];a();});
+        w->AddButton(GetTranslatedText("t_back_2"), [w](){w->Close();OpenTestMenu();});
     };
 
     auto openFill = [save, stepApply]() {
         static int x,y,sx,sy,lastX,lastY,lastSX,lastSY;
         x=(int)GASOLINE_FILL_POS_X;y=(int)GASOLINE_FILL_POS_Y;sx=(int)(GASOLINE_FILL_SCALE_X*100);sy=(int)(GASOLINE_FILL_SCALE_Y*100);lastX=x;lastY=y;lastSX=sx;lastSY=sy;
-        auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_colored_bar"));auto a=[save](){modData->SaveSettings();};
-        auto ix=w->AddIntRange(GetTranslatedText("t_position_x"),&x,-2000,4000);ix->addBy=1;ix->onOptionChange->Add([stepApply,a](){stepApply(&x,&lastX);GASOLINE_FILL_POS_X=(float)x;a();});
-        auto iy=w->AddIntRange(GetTranslatedText("t_position_y"),&y,-2000,4000);iy->addBy=1;iy->onOptionChange->Add([stepApply,a](){stepApply(&y,&lastY);GASOLINE_FILL_POS_Y=(float)y;a();});
-        auto isx=w->AddIntRange(GetTranslatedText("t_scale_x"),&sx,10,300);isx->addBy=1;isx->onOptionChange->Add([stepApply,a](){stepApply(&sx,&lastSX);GASOLINE_FILL_SCALE_X=sx/100.0f;a();});
-        auto isy=w->AddIntRange(GetTranslatedText("t_scale_y"),&sy,10,300);isy->addBy=1;isy->onOptionChange->Add([stepApply,a](){stepApply(&sy,&lastSY);GASOLINE_FILL_SCALE_Y=sy/100.0f;a();});
+        auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_colored_bar"), "");auto a=[save](){modData->SaveSettings();};
+        auto ix=w->AddIntOptions(GetTranslatedText("t_position_x"),&x,-2000,4000, 1);ix->onValueChange->Add([stepApply,a](){stepApply(&x,&lastX);GASOLINE_FILL_POS_X=(float)x;a();});
+        auto iy=w->AddIntOptions(GetTranslatedText("t_position_y"),&y,-2000,4000, 1);iy->onValueChange->Add([stepApply,a](){stepApply(&y,&lastY);GASOLINE_FILL_POS_Y=(float)y;a();});
+        auto isx=w->AddIntOptions(GetTranslatedText("t_scale_x"),&sx,10,300, 1);isx->onValueChange->Add([stepApply,a](){stepApply(&sx,&lastSX);GASOLINE_FILL_SCALE_X=sx/100.0f;a();});
+        auto isy=w->AddIntOptions(GetTranslatedText("t_scale_y"),&sy,10,300, 1);isy->onValueChange->Add([stepApply,a](){stepApply(&sy,&lastSY);GASOLINE_FILL_SCALE_Y=sy/100.0f;a();});
         static int fillStep; fillStep=0; int stepVals[5]={1,5,10,20,50}; for(int i=0;i<5;i++)if(stepVals[i]==GASOLINE_MENU_STEP)fillStep=i;
-        auto st=w->AddIntRange(GetTranslatedText("t_step"),&fillStep,0,4);st->onOptionChange->Add([a](){int v[5]={1,5,10,20,50};GASOLINE_MENU_STEP=v[fillStep];a();});
-        auto back=w->AddButton(GetTranslatedText("t_back_2"));back->onClick->Add([w](){w->Close();OpenTestMenu();});
+        auto st=w->AddIntOptions(GetTranslatedText("t_step"),&fillStep,0,4, 1);st->onValueChange->Add([a](){int v[5]={1,5,10,20,50};GASOLINE_MENU_STEP=v[fillStep];a();});
+        w->AddButton(GetTranslatedText("t_back_2"), [w](){w->Close();OpenTestMenu();});
     };
 
     auto openReserve = [save, stepApply]() {
@@ -1517,11 +1517,11 @@ void GasolineSystem::OpenTestMenu()
         lastPct=pct; lastX=x; lastY=y; lastSX=sx; lastSY=sy;
         lastHPct=hpct; lastHX=hx; lastHY=hy; lastHSX=hsx; lastHSY=hsy;
 
-        auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,760,GetTranslatedText("t_reserve_gas"));
+        auto w = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,760,GetTranslatedText("t_reserve_gas"), "");
         auto a = [save](){ modData->SaveSettings(); };
 
-        auto st = w->AddIntRange(GetTranslatedText("t_step"), &step, 0, 4);
-        st->onOptionChange->Add([a](){
+        auto st = w->AddIntOptions(GetTranslatedText("t_step"), &step, 0, 4, 1);
+        st->onValueChange->Add([a](){
             int v[5] = {1,5,10,20,50};
             if (step < 0) step = 0;
             if (step > 4) step = 4;
@@ -1529,63 +1529,52 @@ void GasolineSystem::OpenTestMenu()
             a();
         });
 
-        w->AddText(GetTranslatedText("t_car"));
-        auto en=w->AddIntRange("ON/OFF",&on,0,1);
-        en->onOptionChange->Add([a](){ GASOLINE_RESERVE_ICON_ENABLED=on!=0; a(); });
-        auto ep=w->AddIntRange(GetTranslatedText("t_reserve_percent"),&pct,0,100);
-        ep->addBy=1;
-        ep->onOptionChange->Add([stepApply,a](){ stepApply(&pct,&lastPct); GASOLINE_RESERVE_ICON_PERCENT=(float)pct; a(); });
-        auto ix=w->AddIntRange(GetTranslatedText("t_position_x"),&x,-2000,4000);
-        ix->addBy=1;
-        ix->onOptionChange->Add([stepApply,a](){ stepApply(&x,&lastX); GASOLINE_RESERVE_ICON_POS_X=(float)x; a(); });
-        auto iy=w->AddIntRange(GetTranslatedText("t_position_y"),&y,-2000,4000);
-        iy->addBy=1;
-        iy->onOptionChange->Add([stepApply,a](){ stepApply(&y,&lastY); GASOLINE_RESERVE_ICON_POS_Y=(float)y; a(); });
-        auto isx=w->AddIntRange(GetTranslatedText("t_scale_x"),&sx,10,300);
-        isx->addBy=1;
-        isx->onOptionChange->Add([stepApply,a](){ stepApply(&sx,&lastSX); GASOLINE_RESERVE_ICON_SCALE_X=sx/100.0f; a(); });
-        auto isy=w->AddIntRange(GetTranslatedText("t_scale_y"),&sy,10,300);
-        isy->addBy=1;
-        isy->onOptionChange->Add([stepApply,a](){ stepApply(&sy,&lastSY); GASOLINE_RESERVE_ICON_SCALE_Y=sy/100.0f; a(); });
+        w->AddItem(GetTranslatedText("t_car"));
+        auto en=w->AddIntOptions("ON/OFF",&on,0,1, 1);
+        en->onValueChange->Add([a](){ GASOLINE_RESERVE_ICON_ENABLED=on!=0; a(); });
+        auto ep=w->AddIntOptions(GetTranslatedText("t_reserve_percent"),&pct,0,100, 1);
+        ep->onValueChange->Add([stepApply,a](){ stepApply(&pct,&lastPct); GASOLINE_RESERVE_ICON_PERCENT=(float)pct; a(); });
+        auto ix=w->AddIntOptions(GetTranslatedText("t_position_x"),&x,-2000,4000, 1);
+        ix->onValueChange->Add([stepApply,a](){ stepApply(&x,&lastX); GASOLINE_RESERVE_ICON_POS_X=(float)x; a(); });
+        auto iy=w->AddIntOptions(GetTranslatedText("t_position_y"),&y,-2000,4000, 1);
+        iy->onValueChange->Add([stepApply,a](){ stepApply(&y,&lastY); GASOLINE_RESERVE_ICON_POS_Y=(float)y; a(); });
+        auto isx=w->AddIntOptions(GetTranslatedText("t_scale_x"),&sx,10,300, 1);
+        isx->onValueChange->Add([stepApply,a](){ stepApply(&sx,&lastSX); GASOLINE_RESERVE_ICON_SCALE_X=sx/100.0f; a(); });
+        auto isy=w->AddIntOptions(GetTranslatedText("t_scale_y"),&sy,10,300, 1);
+        isy->onValueChange->Add([stepApply,a](){ stepApply(&sy,&lastSY); GASOLINE_RESERVE_ICON_SCALE_Y=sy/100.0f; a(); });
 
-        w->AddText(GetTranslatedText("t_aircraft"));
-        auto hen=w->AddIntRange(GetTranslatedText("t_aircraft_on_off"),&hon,0,1);
-        hen->onOptionChange->Add([a](){ GASOLINE_HELI_RESERVE_ICON_ENABLED=hon!=0; a(); });
-        auto hep=w->AddIntRange(GetTranslatedText("t_aircraft_reserve_percent"),&hpct,0,100);
-        hep->addBy=1;
-        hep->onOptionChange->Add([stepApply,a](){ stepApply(&hpct,&lastHPct); GASOLINE_HELI_RESERVE_ICON_PERCENT=(float)hpct; a(); });
-        auto hix=w->AddIntRange(GetTranslatedText("t_aircraft_position_x"),&hx,-2000,4000);
-        hix->addBy=1;
-        hix->onOptionChange->Add([stepApply,a](){ stepApply(&hx,&lastHX); GASOLINE_HELI_RESERVE_ICON_POS_X=(float)hx; a(); });
-        auto hiy=w->AddIntRange(GetTranslatedText("t_aircraft_position_y"),&hy,-2000,4000);
-        hiy->addBy=1;
-        hiy->onOptionChange->Add([stepApply,a](){ stepApply(&hy,&lastHY); GASOLINE_HELI_RESERVE_ICON_POS_Y=(float)hy; a(); });
-        auto hisx=w->AddIntRange(GetTranslatedText("t_aircraft_scale_x"),&hsx,10,300);
-        hisx->addBy=1;
-        hisx->onOptionChange->Add([stepApply,a](){ stepApply(&hsx,&lastHSX); GASOLINE_HELI_RESERVE_ICON_SCALE_X=hsx/100.0f; a(); });
-        auto hisy=w->AddIntRange(GetTranslatedText("t_aircraft_scale_y"),&hsy,10,300);
-        hisy->addBy=1;
-        hisy->onOptionChange->Add([stepApply,a](){ stepApply(&hsy,&lastHSY); GASOLINE_HELI_RESERVE_ICON_SCALE_Y=hsy/100.0f; a(); });
+        w->AddItem(GetTranslatedText("t_aircraft"));
+        auto hen=w->AddIntOptions(GetTranslatedText("t_aircraft_on_off"),&hon,0,1, 1);
+        hen->onValueChange->Add([a](){ GASOLINE_HELI_RESERVE_ICON_ENABLED=hon!=0; a(); });
+        auto hep=w->AddIntOptions(GetTranslatedText("t_aircraft_reserve_percent"),&hpct,0,100, 1);
+        hep->onValueChange->Add([stepApply,a](){ stepApply(&hpct,&lastHPct); GASOLINE_HELI_RESERVE_ICON_PERCENT=(float)hpct; a(); });
+        auto hix=w->AddIntOptions(GetTranslatedText("t_aircraft_position_x"),&hx,-2000,4000, 1);
+        hix->onValueChange->Add([stepApply,a](){ stepApply(&hx,&lastHX); GASOLINE_HELI_RESERVE_ICON_POS_X=(float)hx; a(); });
+        auto hiy=w->AddIntOptions(GetTranslatedText("t_aircraft_position_y"),&hy,-2000,4000, 1);
+        hiy->onValueChange->Add([stepApply,a](){ stepApply(&hy,&lastHY); GASOLINE_HELI_RESERVE_ICON_POS_Y=(float)hy; a(); });
+        auto hisx=w->AddIntOptions(GetTranslatedText("t_aircraft_scale_x"),&hsx,10,300, 1);
+        hisx->onValueChange->Add([stepApply,a](){ stepApply(&hsx,&lastHSX); GASOLINE_HELI_RESERVE_ICON_SCALE_X=hsx/100.0f; a(); });
+        auto hisy=w->AddIntOptions(GetTranslatedText("t_aircraft_scale_y"),&hsy,10,300, 1);
+        hisy->onValueChange->Add([stepApply,a](){ stepApply(&hsy,&lastHSY); GASOLINE_HELI_RESERVE_ICON_SCALE_Y=hsy/100.0f; a(); });
 
-        auto back=w->AddButton(GetTranslatedText("t_back_2"));
-        back->onClick->Add([w](){ w->Close(); OpenTestMenu(); });
+        w->AddButton(GetTranslatedText("t_back_2"), [w](){ w->Close(); OpenTestMenu(); });
     };
 
     static int enabled, world, custom, marker, low, lowPct, heliLow, heliPct;
     enabled=GASOLINE_ENABLED?1:0; world=GASOLINE_SHOW_WORLD_BLIP?1:0; custom=GASOLINE_USE_CUSTOM_COLOR?1:0; marker=GASOLINE_SHOW_REFUEL_MARKER?1:0;
     low=GASOLINE_LOW_FUEL_WARNING?1:0; lowPct=(int)GASOLINE_LOW_FUEL_PERCENT; heliLow=GASOLINE_HELI_LOW_FUEL_WARNING?1:0; heliPct=(int)GASOLINE_HELI_LOW_FUEL_PERCENT;
-    auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_gas_adjust"));
-    auto en=w->AddIntRange(GetTranslatedText("t_gas_system_on_off"),&enabled,0,1);en->onOptionChange->Add([](){GASOLINE_ENABLED=enabled!=0;SyncConfigFromGlobals();});
-    auto b=w->AddButton(GetTranslatedText("t_gasoline1_gas_bar"));b->onClick->Add([w,openBar](){w->Close();openBar();});
-    auto i=w->AddButton(GetTranslatedText("t_icongasoline"));i->onClick->Add([w,openIcon](){w->Close();openIcon();});
-    auto f=w->AddButton(GetTranslatedText("t_colored_bar"));f->onClick->Add([w,openFill](){w->Close();openFill();});
-    auto r=w->AddButton(GetTranslatedText("t_reserve_gas"));r->onClick->Add([w,openReserve](){w->Close();openReserve();});
-    auto m=w->AddIntRange(GetTranslatedText("t_refuel_marker"),&marker,0,1);m->onOptionChange->Add([save](){GASOLINE_SHOW_REFUEL_MARKER=marker!=0;save();});
-    auto wb=w->AddIntRange(GetTranslatedText("t_world_blip"),&world,0,1);wb->onOptionChange->Add([save](){GASOLINE_SHOW_WORLD_BLIP=world!=0;save();});
-    auto cc=w->AddIntRange(GetTranslatedText("t_custom_color"),&custom,0,1);cc->onOptionChange->Add([save](){GASOLINE_USE_CUSTOM_COLOR=custom!=0;save();});
-    auto lw=w->AddIntRange(GetTranslatedText("t_low_fuel_warning"),&low,0,1);lw->onOptionChange->Add([save](){GASOLINE_LOW_FUEL_WARNING=low!=0;save();});
-    auto lp=w->AddIntRange(GetTranslatedText("t_car_warning_percent"),&lowPct,0,100);lp->onOptionChange->Add([save](){GASOLINE_LOW_FUEL_PERCENT=(float)lowPct;save();});
-    auto hl=w->AddIntRange(GetTranslatedText("t_aircraft_warning"),&heliLow,0,1);hl->onOptionChange->Add([save](){GASOLINE_HELI_LOW_FUEL_WARNING=heliLow!=0;save();});
-    auto hp=w->AddIntRange(GetTranslatedText("t_aircraft_warning_percent"),&heliPct,0,100);hp->onOptionChange->Add([save](){GASOLINE_HELI_LOW_FUEL_PERCENT=(float)heliPct;save();});
-    auto close=w->AddButton(GetTranslatedText("t_close_2"));close->onClick->Add([w,closeTest](){closeTest(w);});
+    auto w=menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,720,GetTranslatedText("t_gas_adjust"), "");
+    auto en=w->AddIntOptions(GetTranslatedText("t_gas_system_on_off"),&enabled,0,1, 1);en->onValueChange->Add([](){GASOLINE_ENABLED=enabled!=0;SyncConfigFromGlobals();});
+    w->AddButton(GetTranslatedText("t_gasoline1_gas_bar"), [w,openBar](){w->Close();openBar();});
+    w->AddButton(GetTranslatedText("t_icongasoline"), [w,openIcon](){w->Close();openIcon();});
+    w->AddButton(GetTranslatedText("t_colored_bar"), [w,openFill](){w->Close();openFill();});
+    w->AddButton(GetTranslatedText("t_reserve_gas"), [w,openReserve](){w->Close();openReserve();});
+    auto m=w->AddIntOptions(GetTranslatedText("t_refuel_marker"),&marker,0,1, 1);m->onValueChange->Add([save](){GASOLINE_SHOW_REFUEL_MARKER=marker!=0;save();});
+    auto wb=w->AddIntOptions(GetTranslatedText("t_world_blip"),&world,0,1, 1);wb->onValueChange->Add([save](){GASOLINE_SHOW_WORLD_BLIP=world!=0;save();});
+    auto cc=w->AddIntOptions(GetTranslatedText("t_custom_color"),&custom,0,1, 1);cc->onValueChange->Add([save](){GASOLINE_USE_CUSTOM_COLOR=custom!=0;save();});
+    auto lw=w->AddIntOptions(GetTranslatedText("t_low_fuel_warning"),&low,0,1, 1);lw->onValueChange->Add([save](){GASOLINE_LOW_FUEL_WARNING=low!=0;save();});
+    auto lp=w->AddIntOptions(GetTranslatedText("t_car_warning_percent"),&lowPct,0,100, 1);lp->onValueChange->Add([save](){GASOLINE_LOW_FUEL_PERCENT=(float)lowPct;save();});
+    auto hl=w->AddIntOptions(GetTranslatedText("t_aircraft_warning"),&heliLow,0,1, 1);hl->onValueChange->Add([save](){GASOLINE_HELI_LOW_FUEL_WARNING=heliLow!=0;save();});
+    auto hp=w->AddIntOptions(GetTranslatedText("t_aircraft_warning_percent"),&heliPct,0,100, 1);hp->onValueChange->Add([save](){GASOLINE_HELI_LOW_FUEL_PERCENT=(float)heliPct;save();});
+    w->AddButton(GetTranslatedText("t_close_2"), [w,closeTest](){closeTest(w);});
 }

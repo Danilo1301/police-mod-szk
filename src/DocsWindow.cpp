@@ -9,7 +9,6 @@
 #include "AudioSequence.h"
 #include "RadioSounds.h"
 #include "RadioWindow.h"
-#include "menuSZK/IAudio.h"
 #include "FriskPanel.h"
 #include "Names.h"
 #include "VoiceSettings.h"
@@ -36,7 +35,14 @@ void DocsWindow::ShowRG(Ped* ped)
             ShowRGResults(p);
         });
     }
-        // -- VOZ RG: 1) NOME  2) apos 3s MANDADO --
+    PlayRGVoice(ped);
+}
+
+void DocsWindow::PlayRGVoice(Ped* ped)
+{
+    if (!ped) return;
+
+    // -- VOZ RG: 1) NOME  2) apos 3s MANDADO --
     // Log: Group not find N87 = wavs Nxx nao carregados (corrigido no AudioCollection)
     if (VoiceSettings::Id())
     {
@@ -84,37 +90,6 @@ void DocsWindow::ShowRG(Ped* ped)
             WAIT(1000, [playWarrant]() { playWarrant(); });
         }
     }
-
-    if (FriskPanel::UseClassic())
-    {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_id"));
-
-        window->AddText(GetTranslatedText("t_label_name") +  ped->name);
-        window->AddText(GetTranslatedText("t_label_id") +  std::to_string(ped->ref));
-        window->AddText(GetTranslatedText("t_label_id_card") +  ped->rg);
-        window->AddText(GetTranslatedText("t_label_tax_id") +  ped->cpf);
-        window->AddText(GetTranslatedText("t_label_birth_date") +  ped->birthDate);
-
-        {
-            auto button = window->AddButton(GetTranslatedText("check_id"));
-            button->onClick->Add([window, pedRef]() {
-                window->Close();
-                BottomMessage::SetMessage(GetTranslatedText("checking_id"), 5000);
-                WAIT(5000, [pedRef]() {
-                    auto p = Peds::GetPed(pedRef);
-                    if (!p || !Peds::IsValid(p)) return;
-                    ShowRGResults(p);
-                });
-            });
-        }
-
-        {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
-                window->Close();
-            });
-        }
-    }
 }
 
 void DocsWindow::ShowRGResults(Ped* ped)
@@ -135,16 +110,15 @@ void DocsWindow::ShowRGResults(Ped* ped)
 
     if (FriskPanel::UseClassic())
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_id_results"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_id_results"), "");
 
         if (ped->flags.wantedByJustice)
-            window->AddText(GetTranslatedText("suspect_with_warrant"));
+            window->AddItem(GetTranslatedText("suspect_with_warrant"));
         else
-            window->AddText(GetTranslatedText("suspect_with_no_warrant"));
+            window->AddItem(GetTranslatedText("suspect_with_no_warrant"));
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 window->Close();
             });
         }
@@ -193,14 +167,13 @@ void DocsWindow::ShowVehicleVisualInfo(Vehicle* vehicle)
 
     if (FriskPanel::UseClassic())
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle"), "");
 
-        window->AddText(GetTranslatedText("t_label_plate") +  vehicle->currentDoc.plate);
-        window->AddText(GetTranslatedText("t_color"));
+        window->AddItem(GetTranslatedText("t_label_plate") +  vehicle->currentDoc.plate);
+        window->AddItem(GetTranslatedText("t_color"));
 
         {
-            auto button = window->AddButton(GetTranslatedText("check_vehicle_by_plate"));
-            button->onClick->Add([window, vehicle]() {
+            window->AddButton(GetTranslatedText("check_vehicle_by_plate"), [window, vehicle]() {
                 window->Close();
                 if (!vehicle || !Vehicles::IsValid(vehicle)) return;
                 BottomMessage::SetMessage(GetTranslatedText("checking_plate"), 5000);
@@ -230,8 +203,7 @@ void DocsWindow::ShowVehicleVisualInfo(Vehicle* vehicle)
         }
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 window->Close();
             });
         }
@@ -335,28 +307,27 @@ void DocsWindow::ShowVehicleResults(Vehicle* vehicle, bool byPlate, bool autoCha
 
     if (FriskPanel::UseClassic())
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle_results"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle_results"), "");
 
-        window->AddText(GetTranslatedText("t_label_plate") +  doc.plate);
-        window->AddText(GetTranslatedText("t_label_chassis_number") +  doc.chassis);
+        window->AddItem(GetTranslatedText("t_label_plate") +  doc.plate);
+        window->AddItem(GetTranslatedText("t_label_chassis_number") +  doc.chassis);
 
         if (doc.isStolen)
-            window->AddText("- " + GetTranslatedText("vehicle_stolen"));
+            window->AddItem("- " + GetTranslatedText("vehicle_stolen"));
         else
-            window->AddText("- " + GetTranslatedText("vehicle_not_stolen"));
+            window->AddItem("- " + GetTranslatedText("vehicle_not_stolen"));
 
         if (doc.isDocumentExpired)
-            window->AddText("- " + GetTranslatedText("vehicle_doc_expired"));
+            window->AddItem("- " + GetTranslatedText("vehicle_doc_expired"));
         else
-            window->AddText("- " + GetTranslatedText("vehicle_doc_ok"));
+            window->AddItem("- " + GetTranslatedText("vehicle_doc_ok"));
 
         if (vehicle->flags.swappedPlate)
         {
-            window->AddText("- ~r~" + GetTranslatedText("vehicle_caracteristics_not_ok"));
+            window->AddItem("- ~r~" + GetTranslatedText("vehicle_caracteristics_not_ok"));
             if (byPlate)
             {
-                auto button = window->AddButton(GetTranslatedText("check_vehicle_by_chassis"));
-                button->onClick->Add([window, vehicle]() {
+                window->AddButton(GetTranslatedText("check_vehicle_by_chassis"), [window, vehicle]() {
                     window->Close();
                     BottomMessage::SetMessage(GetTranslatedText("checking_chassis"), 5000);
                     WAIT(5000, [vehicle]() {
@@ -367,12 +338,11 @@ void DocsWindow::ShowVehicleResults(Vehicle* vehicle, bool byPlate, bool autoCha
         }
         else
         {
-            window->AddText("- " + GetTranslatedText("vehicle_caracteristics_ok"));
+            window->AddItem("- " + GetTranslatedText("vehicle_caracteristics_ok"));
         }
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 window->Close();
             });
         }
@@ -400,16 +370,15 @@ void DocsWindow::ShowCRLV(Ped* ped, Vehicle* vehicle)
 
     if (FriskPanel::UseClassic())
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle_results"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle_results"), "");
 
-        window->AddText(GetTranslatedText("t_label_plate_2") +  vehicle->originalDoc.plate);
-        window->AddText(GetTranslatedText("t_label_vehicle_registry") +  vehicle->originalDoc.renavam);
-        window->AddText(GetTranslatedText("t_label_chassis_2") +  vehicle->originalDoc.chassis);
-        window->AddText(GetTranslatedText("t_label_tax_id_2") +  ped->cpf);
+        window->AddItem(GetTranslatedText("t_label_plate_2") +  vehicle->originalDoc.plate);
+        window->AddItem(GetTranslatedText("t_label_vehicle_registry") +  vehicle->originalDoc.renavam);
+        window->AddItem(GetTranslatedText("t_label_chassis_2") +  vehicle->originalDoc.chassis);
+        window->AddItem(GetTranslatedText("t_label_tax_id_2") +  ped->cpf);
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 window->Close();
             });
         }
@@ -437,21 +406,20 @@ void DocsWindow::ShowCNH(Ped* ped)
 
     if (FriskPanel::UseClassic())
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_license"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_license"), "");
 
-        window->AddText(GetTranslatedText("t_label_name") +  ped->name);
-        window->AddText(GetTranslatedText("t_label_tax_id") +  ped->cpf);
-        window->AddText(GetTranslatedText("t_label_birth_date") +  ped->birthDate);
+        window->AddItem(GetTranslatedText("t_label_name") +  ped->name);
+        window->AddItem(GetTranslatedText("t_label_tax_id") +  ped->cpf);
+        window->AddItem(GetTranslatedText("t_label_birth_date") +  ped->birthDate);
         if (ped->catHab.length() > 0)
-            window->AddText("- " + GetTranslatedText("license_category") + ped->catHab);
+            window->AddItem("- " + GetTranslatedText("license_category") + ped->catHab);
         else
-            window->AddText("- " + GetTranslatedText("with_no_license"));
+            window->AddItem("- " + GetTranslatedText("with_no_license"));
         if (ped->cnhExpireDate.length() > 0)
-            window->AddText(GetTranslatedText("t_label_expiry") +  ped->cnhExpireDate);
+            window->AddItem(GetTranslatedText("t_label_expiry") +  ped->cnhExpireDate);
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 window->Close();
             });
         }
@@ -471,16 +439,15 @@ void DocsWindow::ShowChassisResult(Vehicle* vehicle)
 
     if (FriskPanel::UseClassic())
     {
-        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle_results"));
+        auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_vehicle_results"), "");
 
         if (vehicle->flags.chassisErased)
-            window->AddText(GetTranslatedText("t_chassis_removed"));
+            window->AddItem(GetTranslatedText("t_chassis_removed"));
         else
-            window->AddText(GetTranslatedText("t_label_chassis_field") +  vehicle->originalDoc.chassis);
+            window->AddItem(GetTranslatedText("t_label_chassis_field") +  vehicle->originalDoc.chassis);
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 window->Close();
             });
         }

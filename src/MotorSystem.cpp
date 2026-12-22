@@ -34,9 +34,9 @@ namespace
     float stateSize = kDefaultStateSize;
     int menuStep = 5;
 
-    IContainer* widget = nullptr;
-    IContainer* stateOn = nullptr;
-    IContainer* stateOff = nullptr;
+    ui::Box* widget = nullptr;
+    ui::Box* stateOn = nullptr;
+    ui::Box* stateOff = nullptr;
     std::unordered_map<int, bool> engineByCar;
 
     std::string ExtraIniPath() { return modData->GetFile("settingsextra.ini"); }
@@ -64,10 +64,10 @@ namespace
         return ACTOR_DEFINED(player) && IS_CHAR_IN_ANY_CAR(player);
     }
 
-    void DestroyContainer(IContainer*& c)
+    void DestroyContainer(ui::Box*& c)
     {
         if (!c || !menuSZK) { c = nullptr; return; }
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (root) root->RemoveChild(c, true);
         c = nullptr;
     }
@@ -79,20 +79,20 @@ namespace
         DestroyContainer(stateOff);
     }
 
-    void MakeIconContainer(IContainer*& out, const char* tag, float x, float y, float sz,
+    void MakeIconContainer(ui::Box*& out, const char* tag, float x, float y, float sz,
                            const std::string& imagePath, bool invisible)
     {
         if (!menuSZK) return;
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (!root) return;
-        out = menuSZK->CreateContainer(tag);
+        out = ui::Box::Create(tag);
         out->localOffset = CVector2D(x, y);
         out->size = CVector2D(sz, sz);
-        out->horizontalAlign = HorizontalAlign::Left;
-        out->verticalAlign = VerticalAlign::Top;
+        out->horizontalAlign = ui::HorizontalAlign::Left;
+        out->verticalAlign = ui::VerticalAlign::Top;
         out->drawBackground = false;
         out->backgroundColor = CRGBA(0, 0, 0, 0);
-        out->clickThroughMode = ClickThroughMode::CantClickThrough;
+        out->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         out->canBeDragged = WidgetUIGlobals::dragMode;
         // Igual gasolina: some no mapa/radar e nao aceita toque
         out->hideWhenPauseGame = true;
@@ -107,7 +107,7 @@ namespace
         root->AddChild(out);
     }
 
-    bool SyncDragFromContainer(IContainer* c, float& x, float& y)
+    bool SyncDragFromContainer(ui::Box* c, float& x, float& y)
     {
         if (!c || !WidgetUIGlobals::dragMode) return false;
         float nx = c->localOffset.x;
@@ -359,35 +359,35 @@ void MotorSystem::Update(float)
 void MotorSystem::OpenMenu()
 {
     LoadSettings();
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_motor_title"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_motor_title"), "");
 
     auto en = window->AddOptions(GetTranslatedText("t_motor_enable"));
-    en->AddOption(GetTranslatedText("t_off"), 0); en->AddOption(GetTranslatedText("t_on"), 1); en->SetOptionIndex(enabled ? 1 : 0);
-    en->onOptionChange->Add([en](){ enabled = en->GetCurrentOptionValue() == 1; SaveSettings(); Recreate(); });
+    en->AddOption(0, GetTranslatedText("t_off")); en->AddOption(1, GetTranslatedText("t_on")); en->SetOptionIndex(enabled ? 1 : 0);
+    en->onValueChange->Add([en](){ enabled = en->GetCurrentOptionValue() == 1; SaveSettings(); Recreate(); });
 
     auto inv = window->AddOptions(GetTranslatedText("t_motor_widget_invisible"));
-    inv->AddOption(GetTranslatedText("t_off"), 0); inv->AddOption(GetTranslatedText("t_on"), 1); inv->SetOptionIndex(widgetInvisible ? 1 : 0);
-    inv->onOptionChange->Add([inv](){ widgetInvisible = inv->GetCurrentOptionValue() == 1; SaveSettings(); Recreate(); });
+    inv->AddOption(0, GetTranslatedText("t_off")); inv->AddOption(1, GetTranslatedText("t_on")); inv->SetOptionIndex(widgetInvisible ? 1 : 0);
+    inv->onValueChange->Add([inv](){ widgetInvisible = inv->GetCurrentOptionValue() == 1; SaveSettings(); Recreate(); });
 
     static int wx, wy, ws, swx, swy, sws;
     wx=(int)widgetX; wy=(int)widgetY; ws=(int)widgetSize; swx=wx; swy=wy; sws=ws;
-    auto ix=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"), &wx, -2000, 4000); ix->addBy=1; ix->onOptionChange->Add([](){ StepApply(&wx,&swx); widgetX=(float)wx; Recreate(); });
-    auto iy=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"), &wy, -2000, 4000); iy->addBy=1; iy->onOptionChange->Add([](){ StepApply(&wy,&swy); widgetY=(float)wy; Recreate(); });
-    auto is=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_size"), &ws, 40, 400); is->addBy=1; is->onOptionChange->Add([](){ StepApply(&ws,&sws); widgetSize=(float)std::clamp(ws,40,400); Recreate(); });
+    auto ix=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"), &wx, -2000, 4000, 1); ix->onValueChange->Add([](){ StepApply(&wx,&swx); widgetX=(float)wx; Recreate(); });
+    auto iy=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"), &wy, -2000, 4000, 1); iy->onValueChange->Add([](){ StepApply(&wy,&swy); widgetY=(float)wy; Recreate(); });
+    auto is=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_size"), &ws, 40, 400, 1); is->onValueChange->Add([](){ StepApply(&ws,&sws); widgetSize=(float)std::clamp(ws,40,400); Recreate(); });
 
     static int sx, sy, ss, lsx, lsy, lss;
     sx=(int)stateX; sy=(int)stateY; ss=(int)stateSize; lsx=sx; lsy=sy; lss=ss;
-    auto ix2=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_state_x"), &sx, -2000, 4000); ix2->addBy=1; ix2->onOptionChange->Add([](){ StepApply(&sx,&lsx); stateX=(float)sx; Recreate(); });
-    auto iy2=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_state_y"), &sy, -2000, 4000); iy2->addBy=1; iy2->onOptionChange->Add([](){ StepApply(&sy,&lsy); stateY=(float)sy; Recreate(); });
-    auto is2=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_state_size"), &ss, 20, 400); is2->addBy=1; is2->onOptionChange->Add([](){ StepApply(&ss,&lss); stateSize=(float)std::clamp(ss,20,400); Recreate(); });
+    auto ix2=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_state_x"), &sx, -2000, 4000, 1); ix2->onValueChange->Add([](){ StepApply(&sx,&lsx); stateX=(float)sx; Recreate(); });
+    auto iy2=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_state_y"), &sy, -2000, 4000, 1); iy2->onValueChange->Add([](){ StepApply(&sy,&lsy); stateY=(float)sy; Recreate(); });
+    auto is2=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_state_size"), &ss, 20, 400, 1); is2->onValueChange->Add([](){ StepApply(&ss,&lss); stateSize=(float)std::clamp(ss,20,400); Recreate(); });
 
     {
         static int drag = 0; drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(drag);
-        opt->onOptionChange->Add([opt](){
+        opt->onValueChange->Add([opt](){
             WidgetUIGlobals::dragMode = opt->GetCurrentOptionValue() == 1;
             SaveSettings();
         });
@@ -397,11 +397,11 @@ void MotorSystem::OpenMenu()
     menuStep = WidgetUIGlobals::menuStep;
     stepIdx=0; for(int i=0;i<6;i++) if(vals[i]==WidgetUIGlobals::menuStep) stepIdx=i;
     auto step=window->AddOptions(GetTranslatedText("t_vehicle_widgets_step"));
-    step->AddOption("1",0); step->AddOption("5",1); step->AddOption("10",2); step->AddOption("20",3); step->AddOption("50",4); step->AddOption("100",5);
+    step->AddOption(0, "1"); step->AddOption(1, "5"); step->AddOption(2, "10"); step->AddOption(3, "20"); step->AddOption(4, "50"); step->AddOption(5, "100");
     step->SetOptionIndex(stepIdx);
-    step->onOptionChange->Add([step](){ const int vals2[6]={1,5,10,20,50,100}; int v=step->GetCurrentOptionValue(); if(v>=0&&v<6){ WidgetUIGlobals::menuStep=vals2[v]; menuStep=vals2[v]; } SaveSettings(); });
+    step->onValueChange->Add([step](){ const int vals2[6]={1,5,10,20,50,100}; int v=step->GetCurrentOptionValue(); if(v>=0&&v<6){ WidgetUIGlobals::menuStep=vals2[v]; menuStep=vals2[v]; } SaveSettings(); });
 
-    auto back=window->AddButton("~y~"+GetTranslatedText("close")); back->onClick->Add([window](){ SaveSettings(); Recreate(); window->Close(); TestWindow::OpenWidgetsMenu(); });
+     window->AddButton("~y~"+GetTranslatedText("close"), [window](){ SaveSettings(); Recreate(); window->Close(); TestWindow::OpenWidgetsMenu(); });
 }
 
 // Mover ICONE de estado do motor, NAO o widget

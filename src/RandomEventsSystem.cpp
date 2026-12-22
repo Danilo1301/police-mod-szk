@@ -557,7 +557,7 @@ void RandomEventsSystem::ClearActive(bool silent)
 
 void RandomEventsSystem::Update()
 {
-    float dt = menuSZK ? (float)menuSZK->deltaTime : 50.0f;
+    float dt = menuSZK ? (float)g_deltaTime : 50.0f;
 
     // Fora de servico / modo resgate: nada de eventos
     if (g_workMode != 0 || !g_onService)

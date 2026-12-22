@@ -4,7 +4,7 @@
 
 struct RadioScreen
 {
-    void* texture = nullptr;
+    mszk::ITexture* texture = nullptr;
 };
 
 struct RadioScreenGroup
@@ -15,8 +15,8 @@ struct RadioScreenGroup
 
 class RadioWindow {
 public:
-    static IContainer* MainContainer;
-    static IContainer* ScreenContainer;
+    static ui::Box* MainContainer;
+    static ui::Box* ScreenContainer;
 
     static bool m_cancelServices;
 
@@ -44,13 +44,13 @@ public:
     static void AddScreen(const std::string& groupId, const std::string& screenId, const std::string& textureName)
     {
         std::string textureSrc = modData->GetFileFromAssets("radio/screens/" + textureName);
-        void* texture = nullptr;
+        mszk::ITexture* texture = nullptr;
         // Evita LoadTexture de arquivo inexistente (crash CSprite2d)
         FILE* f = fopen(textureSrc.c_str(), "rb");
         if (f)
         {
             fclose(f);
-            texture = menuSZK->LoadTexture(textureSrc);
+            texture = ui::LoadTexture(textureSrc);
         }
         auto& group = groups[groupId];
         group.screens.emplace_back(screenId, RadioScreen{ texture });

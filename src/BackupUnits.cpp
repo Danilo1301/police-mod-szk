@@ -136,7 +136,7 @@ void BackupUnits::UpdateQTHBurst()
         return;
     }
 
-    const int dt = menuSZK ? menuSZK->deltaTime : 50;
+    const int dt = menuSZK ? g_deltaTime : 50;
     g_qthBurstTimer -= dt;
     if (g_qthBurstTimer > 0) return;
 
@@ -231,7 +231,7 @@ void BackupUnits::InitializeRoads()
 
         g_roads.push_back(road);
 
-        menuDebug->AddLine("Road loaded: " + audioFile);
+        menuSZK->AddLogMessage("Road loaded: " + audioFile);
     }
 
     file.close();
@@ -286,7 +286,7 @@ void BackupUnits::Update()
     {
         if(criminalsCount > 0 && backupVehicles.size() < 5)
         {
-            g_spawnUnitTimer += menuSZK->deltaTime;
+            g_spawnUnitTimer += g_deltaTime;
 
             if(g_spawnUnitTimer >= 8000)
             {
@@ -330,7 +330,7 @@ void BackupUnits::OnPostDrawRadar()
     auto color = COLOR_POLICE;
     color.a = alpha;
 
-    menuSZK->DrawTextureOnRadar(textureBigCircle, playerPosition, color, ApplyBlipSize(150.0f));
+    ui::DrawTextureOnRadar(textureBigCircle, playerPosition, color, ApplyBlipSize(150.0f));
 }
 
 void BackupUnits::CheckIfVehiclesAreValid()
@@ -637,38 +637,34 @@ PoliceVehicleData* BackupUnits::GetRandomUnitByChance(std::vector<PoliceVehicleD
 void BackupUnits::OpenSpawnBackupMenu()
 {
     // V223: primeiro escolhe a categoria (Viatura / Aereo), depois a lista so dessa categoria
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_spawn_backup"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_spawn_backup"), "");
 
-    auto btnGround = window->AddButton(GetTranslatedText("t_backup_police_cars"));
-    btnGround->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_backup_police_cars"), [window]() {
         window->Close();
         OpenSpawnBackupList(false);
     });
 
-    auto btnAerial = window->AddButton(GetTranslatedText("t_backup_air_units"));
-    btnAerial->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_backup_air_units"), [window]() {
         window->Close();
         OpenSpawnBackupList(true);
     });
 
-    auto btnClose = window->AddButton("~y~" + GetTranslatedText("close"));
-    btnClose->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
         window->Close();
     });
 }
 
 void BackupUnits::OpenSpawnBackupList(bool aerial)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText(aerial ? "t_backup_air_units" : "t_backup_police_cars"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText(aerial ? "t_backup_air_units" : "t_backup_police_cars"), "");
 
     // LAÇO DINÂMICO - VIATURAS TERRESTRES (so quando a categoria e Viaturas)
     if (!aerial)
     for (auto& unit : PoliceVehicles::vehicles)
     {
         PoliceVehicleData unitCopy = unit;
-        auto button = window->AddButton(unit.name);
 
-        button->onClick->Add([window, unitCopy]() mutable {
+        window->AddButton(unit.name, [window, unitCopy]() mutable {
             window->Close();
             BoardComputer::OnPlayerBackupRequested(0);   // chat
 
@@ -752,9 +748,8 @@ void BackupUnits::OpenSpawnBackupList(bool aerial)
     for (auto& unit : PoliceVehicles::helicopters)
     {
         PoliceVehicleData unitCopy = unit;
-        auto button = window->AddButton(unit.name);
 
-        button->onClick->Add([window, unitCopy]() mutable {
+        window->AddButton(unit.name, [window, unitCopy]() mutable {
             window->Close();
             BoardComputer::OnPlayerBackupRequested(1);   // chat (Aguia)
 
@@ -782,14 +777,12 @@ void BackupUnits::OpenSpawnBackupList(bool aerial)
         });
     }
 
-    auto btnBack = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    btnBack->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         OpenSpawnBackupMenu();
     });
 
-    auto btnClose = window->AddButton("~y~" + GetTranslatedText("close"));
-    btnClose->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
         window->Close();
     });
 }
@@ -832,19 +825,18 @@ void BackupUnits::SpawnMedicUnit(CVector position)
 
 void BackupUnits::OpenIMLSelectMenu()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_call_morgue"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_call_morgue"), "");
 
     if (PoliceVehicles::imlVehicles.empty())
     {
-        window->AddText(GetTranslatedText("t_no_coroner_vehicle_in_folder"));
+        window->AddItem(GetTranslatedText("t_no_coroner_vehicle_in_folder"));
     }
     else
     {
         for (size_t i = 0; i < PoliceVehicles::imlVehicles.size(); i++)
         {
             PoliceVehicleData* unit = &PoliceVehicles::imlVehicles[i];
-            auto button = window->AddButton(unit->name.empty() ? ("IML " + std::to_string(unit->vehicleModelId)) : unit->name);
-            button->onClick->Add([window, unit]() {
+            window->AddButton(unit->name.empty() ? ("IML " + std::to_string(unit->vehicleModelId)) : unit->name, [window, unit]() {
                 window->Close();
                 // Audio opcional
                 if (audioRequestIML)
@@ -864,8 +856,7 @@ void BackupUnits::OpenIMLSelectMenu()
         }
     }
 
-    auto btnClose = window->AddButton("~y~" + GetTranslatedText("close"));
-    btnClose->onClick->Add([window]() { window->Close(); });
+    window->AddButton("~y~" + GetTranslatedText("close"), [window]() { window->Close(); });
 }
 
 void BackupUnits::SpawnIMLUnit(CVector position)
@@ -1092,7 +1083,7 @@ void BackupUnits::UpdateGiroflexOnlyCars()
     if (g_giroflexOnlyCars.empty()) return;
     // Nao todo frame: ~4x/s basta pro GiroflexVSL nao zerar o bit (menos custo de FPS)
     static int s_acc = 0;
-    int dt = menuSZK ? menuSZK->deltaTime : 50;
+    int dt = menuSZK ? g_deltaTime : 50;
     s_acc += dt;
     if (s_acc < 250) return;
     s_acc = 0;
@@ -1389,7 +1380,7 @@ void BackupUnits::DismissStaticEmergency()
                 auto* veh = Vehicles::GetVehicle(carRef);
                 if (!veh || !Vehicles::IsValid(veh)) return true;
 
-                int dt = menuSZK ? menuSZK->deltaTime : 50;
+                int dt = menuSZK ? g_deltaTime : 50;
                 *elapsed += dt;
                 *retryTimer += dt;
 

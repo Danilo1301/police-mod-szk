@@ -590,7 +590,7 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
     vehicle->trunkOffset = data->trunkOffset;
     g_trunkEditingVehicleRef = vehicleRef;
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_customize_trunk"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_customize_trunk"), "");
     if (!window)
     {
         g_trunkEditingVehicleRef = -1;
@@ -601,26 +601,25 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
     // (e se criar nova edicao, zera a anterior no inicio desta funcao)
 
     {
-        auto item = window->AddFloatRange(GetTranslatedText("t_seat_x"), &data->trunkSeatPosition.x);
+        auto item = window->AddFloatOptions(GetTranslatedText("t_seat_x"), &data->trunkSeatPosition.x, -100000.0f, 100000.0f, 0.05f);
         if (!item) return;
-        item->addBy = 0.05f;
-        if (item) item->onOptionChange->Add([vehicle]() {
+        if (item) item->onValueChange->Add([vehicle]() {
             if (vehicle && vehicle->trunk)
                 vehicle->trunk->UpdatePreviewPeds();
         });
     }
     {
-        auto item = window->AddFloatRange(GetTranslatedText("t_seat_y"), &data->trunkSeatPosition.y);
-        if (item) item->addBy = 0.05f;
-        if (item) item->onOptionChange->Add([vehicle]() {
+        auto item = window->AddFloatOptions(GetTranslatedText("t_seat_y"), &data->trunkSeatPosition.y, -100000.0f, 100000.0f, 0.05f);
+        if (item) 
+        if (item) item->onValueChange->Add([vehicle]() {
             if (vehicle && vehicle->trunk)
                 vehicle->trunk->UpdatePreviewPeds();
         });
     }
     {
-        auto item = window->AddFloatRange(GetTranslatedText("t_seat_z"), &data->trunkSeatPosition.z);
-        if (item) item->addBy = 0.05f;
-        if (item) item->onOptionChange->Add([vehicle]() {
+        auto item = window->AddFloatOptions(GetTranslatedText("t_seat_z"), &data->trunkSeatPosition.z, -100000.0f, 100000.0f, 0.05f);
+        if (item) 
+        if (item) item->onValueChange->Add([vehicle]() {
             if (vehicle && vehicle->trunk)
                 vehicle->trunk->UpdatePreviewPeds();
         });
@@ -628,25 +627,25 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
 
     // Marcacao vermelha (mesmo offset usado ao carregar alguem)
     {
-        auto item = window->AddFloatRange(GetTranslatedText("t_marker_x"), &data->trunkOffset.x);
-        if (item) item->addBy = 0.2f;
-        if (item) item->onOptionChange->Add([vehicle, data]() {
+        auto item = window->AddFloatOptions(GetTranslatedText("t_marker_x"), &data->trunkOffset.x, -100000.0f, 100000.0f, 0.2f);
+        if (item) 
+        if (item) item->onValueChange->Add([vehicle, data]() {
             if (vehicle && data)
                 vehicle->trunkOffset = data->trunkOffset;
         });
     }
     {
-        auto item = window->AddFloatRange(GetTranslatedText("t_marker_y"), &data->trunkOffset.y);
-        if (item) item->addBy = 0.2f;
-        if (item) item->onOptionChange->Add([vehicle, data]() {
+        auto item = window->AddFloatOptions(GetTranslatedText("t_marker_y"), &data->trunkOffset.y, -100000.0f, 100000.0f, 0.2f);
+        if (item) 
+        if (item) item->onValueChange->Add([vehicle, data]() {
             if (vehicle && data)
                 vehicle->trunkOffset = data->trunkOffset;
         });
     }
     {
-        auto item = window->AddFloatRange(GetTranslatedText("t_marker_z"), &data->trunkOffset.z);
-        if (item) item->addBy = 0.2f;
-        if (item) item->onOptionChange->Add([vehicle, data]() {
+        auto item = window->AddFloatOptions(GetTranslatedText("t_marker_z"), &data->trunkOffset.z, -100000.0f, 100000.0f, 0.2f);
+        if (item) 
+        if (item) item->onValueChange->Add([vehicle, data]() {
             if (vehicle && data)
                 vehicle->trunkOffset = data->trunkOffset;
         });
@@ -656,13 +655,13 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
     {
         auto opt = window->AddOptions(GetTranslatedText("t_trunk_rotation"));
         for (int d = 0; d < 360; d += 30)
-            opt->AddOption(std::to_string(d), d);
+            opt->AddOption(d, std::to_string(d));
         int cur = (int)Trunk_SnapRot30(data->trunkSeatRotation);
         int idx = cur / 30;
         if (idx < 0) idx = 0;
         if (idx > 11) idx = 11;
         opt->SetOptionIndex(idx);
-        opt->onOptionChange->Add([opt, data, vehicle]() {
+        opt->onValueChange->Add([opt, data, vehicle]() {
             if (!data) return;
             int v = opt->GetCurrentOptionValue(); // 0, 30, 60, ... 330
             if (v < 0) v = 0;
@@ -686,11 +685,11 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
         int curIdx = 0;
         for (int i = 0; i < (int)anims.size(); ++i)
         {
-            opt->AddOption(i == 0 ? GetTranslatedText("t_trunk_anim_default") : anims[i], i);
+            opt->AddOption(i, i == 0 ? GetTranslatedText("t_trunk_anim_default") : anims[i]);
             if (anims[i] == data->trunkAnim) curIdx = i;
         }
         opt->SetOptionIndex(curIdx);
-        opt->onOptionChange->Add([opt, data, vehicle, anims]() {
+        opt->onValueChange->Add([opt, data, vehicle, anims]() {
             if (!data) return;
             int i = opt->GetCurrentOptionValue();
             if (i < 0 || i >= (int)anims.size()) i = 0;
@@ -705,10 +704,10 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
     // Apenas um ocupante: so a posicao principal (1 vaga)
     {
         auto opt = window->AddOptions(GetTranslatedText("t_trunk_one_occupant"));
-        opt->AddOption("OFF", 0);
-        opt->AddOption("ON", 1);
+        opt->AddOption(0, "OFF");
+        opt->AddOption(1, "ON");
         opt->SetOptionIndex(data->trunkSingleOccupant ? 1 : 0);
-        opt->onOptionChange->Add([opt, data, vehicle, vehicleRef]() {
+        opt->onValueChange->Add([opt, data, vehicle, vehicleRef]() {
             if (!data) return;
             data->trunkSingleOccupant = (opt->GetCurrentOptionValue() != 0);
             if (data->trunkSingleOccupant)
@@ -721,10 +720,10 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
     // Inverter: 2o individuo olha lado oposto (sem efeito em "apenas um ocupante")
     {
         auto opt = window->AddOptions(GetTranslatedText("t_trunk_flip"));
-        opt->AddOption("OFF", 0);
-        opt->AddOption("ON", 1);
+        opt->AddOption(0, "OFF");
+        opt->AddOption(1, "ON");
         opt->SetOptionIndex(data->trunkInvert ? 1 : 0);
-        opt->onOptionChange->Add([opt, data, vehicle]() {
+        opt->onValueChange->Add([opt, data, vehicle]() {
             if (!data) return;
             data->trunkInvert = (opt->GetCurrentOptionValue() != 0);
             if (vehicle && vehicle->trunk) {
@@ -735,8 +734,7 @@ void Trunk::OpenCustomizeMenu(int vehicleRef)
     }
 
     {
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([window, data, vehicleRef]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [window, data, vehicleRef]() {
             if (window) window->Close();
             auto vehicle = Vehicles::GetVehicle(vehicleRef);
             if (vehicle && data)

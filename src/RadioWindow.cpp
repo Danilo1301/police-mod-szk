@@ -22,8 +22,8 @@
 #include "AudioCollection.h"
 #include <filesystem>
 
-IContainer* RadioWindow::MainContainer = nullptr;
-IContainer* RadioWindow::ScreenContainer = nullptr;
+ui::Box* RadioWindow::MainContainer = nullptr;
+ui::Box* RadioWindow::ScreenContainer = nullptr;
 
 bool RadioWindow::m_cancelServices = false;
 
@@ -34,10 +34,10 @@ std::string RadioWindow::currentGroupId;
 int RadioWindow::currentScreenIndex = 0;
 
 bool g_isWaitingForRadio = false;
-static IContainer* g_acceptButton = nullptr;
+static ui::Box* g_acceptButton = nullptr;
 
 
-static void SafeSetBg(IContainer* c, const std::string& relativePath)
+static void SafeSetBg(ui::Box* c, const std::string& relativePath)
 {
     if (!c) return;
     std::string path = modData->GetFileFromAssets(relativePath);
@@ -56,24 +56,24 @@ static void SafeSetBg(IContainer* c, const std::string& relativePath)
 
 void RadioWindow::Initialize()
 {
-    auto container = menuSZK->CreateContainer("radio");
+    auto container = ui::Box::Create("radio");
     container->localOffset = CVector2D(400, 170);
     container->size = CVector2D(600, 1000);
-    container->horizontalAlign = HorizontalAlign::Left;
-    container->verticalAlign = VerticalAlign::Bottom;
+    container->horizontalAlign = ui::HorizontalAlign::Left;
+    container->verticalAlign = ui::VerticalAlign::Bottom;
     container->drawBackground = false;
-    container->clickThroughMode = ClickThroughMode::ClickThroughThisOnly;
+    container->clickThroughMode = ui::ClickThroughMode::ClickThroughThisOnly;
     SafeSetBg(container, "radio/radio.png");
-    menuSZK->GetRootContainer()->AddChild(container);
+    ui::Box::Root()->AddChild(container);
 
     MainContainer = container;
 
     {
-        auto container = menuSZK->CreateContainer("up");
+        auto container = ui::Box::Create("up");
         container->localOffset = CVector2D(450, 450);
         container->size = CVector2D(100, 100);
-        container->horizontalAlign = HorizontalAlign::Left;
-        container->verticalAlign = VerticalAlign::Top;
+        container->horizontalAlign = ui::HorizontalAlign::Left;
+        container->verticalAlign = ui::VerticalAlign::Top;
         container->drawBackground = false;
         SafeSetBg(container, "radio/button_up.png");
         MainContainer->AddChild(container);
@@ -84,11 +84,11 @@ void RadioWindow::Initialize()
     }
 
     {
-        auto container = menuSZK->CreateContainer("down");
+        auto container = ui::Box::Create("down");
         container->localOffset = CVector2D(450, 570);
         container->size = CVector2D(100, 100);
-        container->horizontalAlign = HorizontalAlign::Left;
-        container->verticalAlign = VerticalAlign::Top;
+        container->horizontalAlign = ui::HorizontalAlign::Left;
+        container->verticalAlign = ui::VerticalAlign::Top;
         container->drawBackground = false;
         SafeSetBg(container, "radio/button_down.png");
         MainContainer->AddChild(container);
@@ -100,11 +100,11 @@ void RadioWindow::Initialize()
 
     // Botao aceitar ocorrencia (abaixo do down, mesmo espacamento vertical 120)
     {
-        auto container = menuSZK->CreateContainer("accept_callout");
+        auto container = ui::Box::Create("accept_callout");
         container->localOffset = CVector2D(450, 690);
         container->size = CVector2D(100, 100);
-        container->horizontalAlign = HorizontalAlign::Left;
-        container->verticalAlign = VerticalAlign::Top;
+        container->horizontalAlign = ui::HorizontalAlign::Left;
+        container->verticalAlign = ui::VerticalAlign::Top;
         container->drawBackground = false;
         SafeSetBg(container, "radio/button_accept.png");
         container->isVisible = false; // so aparece quando houver callout para aceitar
@@ -122,11 +122,11 @@ void RadioWindow::Initialize()
     }
 
     {
-        auto container = menuSZK->CreateContainer("select");
+        auto container = ui::Box::Create("select");
         container->localOffset = CVector2D(20, 530);
         container->size = CVector2D(100, 100);
-        container->horizontalAlign = HorizontalAlign::Left;
-        container->verticalAlign = VerticalAlign::Top;
+        container->horizontalAlign = ui::HorizontalAlign::Left;
+        container->verticalAlign = ui::VerticalAlign::Top;
         container->drawBackground = false;
         SafeSetBg(container, "radio/button_select.png");
         MainContainer->AddChild(container);
@@ -137,11 +137,11 @@ void RadioWindow::Initialize()
     }
 
     {
-        auto container = menuSZK->CreateContainer("close");
+        auto container = ui::Box::Create("close");
         container->localOffset = CVector2D(20, 720);
         container->size = CVector2D(100, 100);
-        container->horizontalAlign = HorizontalAlign::Left;
-        container->verticalAlign = VerticalAlign::Top;
+        container->horizontalAlign = ui::HorizontalAlign::Left;
+        container->verticalAlign = ui::VerticalAlign::Top;
         container->drawBackground = false;
         SafeSetBg(container, "radio/button_close.png");
         MainContainer->AddChild(container);
@@ -152,11 +152,11 @@ void RadioWindow::Initialize()
     }
 
     {
-        auto container = menuSZK->CreateContainer("radio_image");
+        auto container = ui::Box::Create("radio_image");
         container->localOffset = CVector2D(198, 576);
         container->size = CVector2D(180, 170);  
-        container->horizontalAlign = HorizontalAlign::Left;
-        container->verticalAlign = VerticalAlign::Top;
+        container->horizontalAlign = ui::HorizontalAlign::Left;
+        container->verticalAlign = ui::VerticalAlign::Top;
         container->drawBackground = true;
         MainContainer->AddChild(container);
 

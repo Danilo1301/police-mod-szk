@@ -8,7 +8,7 @@
 #include "BottomMessage.h"
 #include "TestWindow.h"
 #include "RadioWindow.h"
-#include "menucompat/MenuCompat.h"   // V131: teclado na tela (MenuSZK 2.x)
+#include "ui/Draw.h"
 
 #include <cstring>
 #include <utility>
@@ -4458,12 +4458,12 @@ namespace
     const int   kRows = 5;
     const float kPanelW = 760.f, kPanelH = 670.f;   // V131: +50 para a barra de digitar do chat
 
-    IContainer* s_widget = nullptr;
-    IContainer* s_notif = nullptr;       // bolinha vermelha de "nova ocorrencia"
-    IContainer* s_root = nullptr;        // moldura preta
-    IContainer* s_screen = nullptr;      // tela azul marinho
+    ui::Box* s_widget = nullptr;
+    ui::Box* s_notif = nullptr;       // bolinha vermelha de "nova ocorrencia"
+    ui::Box* s_root = nullptr;        // moldura preta
+    ui::Box* s_screen = nullptr;      // tela azul marinho
 
-    struct Btn { IContainer* c = nullptr; IContainer* lbl = nullptr; };
+    struct Btn { ui::Box* c = nullptr; ui::Box* lbl = nullptr; };
     const int kTabCount = 5;
     Btn s_tab[5];                        // TODAS | ATIVAS | HISTORICO | CHAT | APOIO
 
@@ -4479,30 +4479,30 @@ namespace
         { "BOMBEIROS",             "call_firemen",    false },
     };
     Btn s_sup[6];
-    IContainer* s_supHint = nullptr;
+    ui::Box* s_supHint = nullptr;
     int s_supCdMs = 0;                   // anti-spam: nao deixa pedir o mesmo apoio varias vezes seguidas
     Btn s_prev, s_next, s_back, s_close;
     Btn s_accept, s_acceptD, s_cancelD, s_szMinus, s_szPlus;
-    IContainer* s_handle = nullptr;      // alca de arrastar (topo do painel)
-    IContainer* s_badge = nullptr;       // brasao (quadrado do topo esquerdo)
+    ui::Box* s_handle = nullptr;      // alca de arrastar (topo do painel)
+    ui::Box* s_badge = nullptr;       // brasao (quadrado do topo esquerdo)
     bool s_lastCanAccept = false;
     bool s_moveSavePending = false;
-    IContainer* s_statusBar = nullptr;
-    IContainer* s_statusLbl = nullptr;
-    IContainer* s_pageLbl = nullptr;
-    IContainer* s_emptyLbl = nullptr;
-    IContainer* s_subtitle = nullptr;
-    IContainer* s_title = nullptr;
-    IContainer* s_footerL = nullptr;
-    IContainer* s_footerR = nullptr;
+    ui::Box* s_statusBar = nullptr;
+    ui::Box* s_statusLbl = nullptr;
+    ui::Box* s_pageLbl = nullptr;
+    ui::Box* s_emptyLbl = nullptr;
+    ui::Box* s_subtitle = nullptr;
+    ui::Box* s_title = nullptr;
+    ui::Box* s_footerL = nullptr;
+    ui::Box* s_footerR = nullptr;
 
-    struct Row { IContainer* c = nullptr; IContainer* l1 = nullptr; IContainer* l2 = nullptr; IContainer* st = nullptr; int entryId = -1; };
+    struct Row { ui::Box* c = nullptr; ui::Box* l1 = nullptr; ui::Box* l2 = nullptr; ui::Box* st = nullptr; int entryId = -1; };
     Row s_rows[5];
 
-    struct ChatRow { IContainer* c = nullptr; IContainer* hd = nullptr; IContainer* tm = nullptr;
-                     IContainer* t1 = nullptr; IContainer* t2 = nullptr; };
+    struct ChatRow { ui::Box* c = nullptr; ui::Box* hd = nullptr; ui::Box* tm = nullptr;
+                     ui::Box* t1 = nullptr; ui::Box* t2 = nullptr; };
     ChatRow s_crows[kChatRows];
-    IContainer* s_chatEmpty = nullptr;
+    ui::Box* s_chatEmpty = nullptr;
 
     // V131: barra de digitar (campo + RAPIDAS + ENVIAR) e painel de mensagens rapidas
     Btn s_inField, s_inQuick, s_inSend;
@@ -4512,7 +4512,7 @@ namespace
     bool s_kbPending = false;            // aguardando o resultado do teclado
     int  s_sendCdMs = 0;                 // anti-spam do envio
 
-    IContainer* s_detail[8] = {};        // linhas do detalhe
+    ui::Box* s_detail[8] = {};        // linhas do detalhe
 
     bool s_open = false;
     int  s_filter = 0;                   // 0 todas | 1 ativas | 2 historico
@@ -4523,7 +4523,7 @@ namespace
 
     // Se o PNG existe, usa a imagem (cor branca = sem tintura). Se NAO existe, o fundo fica PRETO
     // (nunca branco), assim o texto branco sempre aparece.
-    void MakeSafeBg(IContainer* c, const std::string& path)
+    void MakeSafeBg(ui::Box* c, const std::string& path)
     {
         if (!c) return;
         try {
@@ -4539,38 +4539,38 @@ namespace
         c->backgroundColor = CRGBA(0, 0, 0, 255);
     }
 
-    void DestroyNode(IContainer*& c)
+    void DestroyNode(ui::Box*& c)
     {
         if (!c || !menuSZK) { c = nullptr; return; }
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (root) root->RemoveChild(c, true);
         c = nullptr;
     }
 
-    IContainer* MakeBox(IContainer* parent, const char* tag, float x, float y, float w, float h, CRGBA col)
+    ui::Box* MakeBox(ui::Box* parent, const char* tag, float x, float y, float w, float h, CRGBA col)
     {
-        auto* c = menuSZK->CreateContainer(tag);
+        auto* c = ui::Box::Create(tag);
         c->localOffset = CVector2D(x, y);
         c->size = CVector2D(w, h);
         c->drawBackground = true;
         c->backgroundColor = col;
-        c->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        c->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         parent->AddChild(c);
         return c;
     }
 
-    IContainer* MakeLabel(IContainer* parent, const char* tag, float x, float y, float w, float h,
+    ui::Box* MakeLabel(ui::Box* parent, const char* tag, float x, float y, float w, float h,
                           float fontSize, CRGBA col, eFontAlignment al = eFontAlignment::ALIGN_LEFT)
     {
-        auto* c = menuSZK->CreateContainer(tag);
+        auto* c = ui::Box::Create(tag);
         c->drawBackground = false;
         c->localOffset = CVector2D(x, y);
         c->size = CVector2D(w, h);
         c->text = "";
-        c->textHorizontalAlign = (al == eFontAlignment::ALIGN_RIGHT) ? HorizontalAlign::Right :
-                                 (al == eFontAlignment::ALIGN_CENTER) ? HorizontalAlign::Middle : HorizontalAlign::Left;
-        c->textVerticalAlign = VerticalAlign::Middle;
-        c->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        c->textHorizontalAlign = (al == eFontAlignment::ALIGN_RIGHT) ? ui::HorizontalAlign::Right :
+                                 (al == eFontAlignment::ALIGN_CENTER) ? ui::HorizontalAlign::Middle : ui::HorizontalAlign::Left;
+        c->textVerticalAlign = ui::VerticalAlign::Middle;
+        c->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         c->textFont.fontSize = fontSize;
         c->textFont.color = col;
         c->textFont.align = al;
@@ -4579,16 +4579,16 @@ namespace
     }
 
     // Botao laranja arredondado (igual ao teclado da foto)
-    void MakeButton(IContainer* parent, Btn& b, const char* tag, float x, float y, float w, float h,
+    void MakeButton(ui::Box* parent, Btn& b, const char* tag, float x, float y, float w, float h,
                     const char* label, const char* tex, std::function<void()> onClick)
     {
-        b.c = menuSZK->CreateContainer(tag);
+        b.c = ui::Box::Create(tag);
         b.c->localOffset = CVector2D(x, y);
         b.c->size = CVector2D(w, h);
         b.c->drawBackground = true;
         b.c->backgroundColor = CRGBA(0, 0, 0, 255);
         b.c->highlightColor = CRGBA(255, 255, 255, 60);
-        b.c->clickThroughMode = ClickThroughMode::CantClickThrough;
+        b.c->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         MakeSafeBg(b.c, Tex(tex));
         b.c->onClick->Add([onClick]() {
             if (WidgetUIGlobals::dragMode) return;
@@ -5384,7 +5384,7 @@ namespace
     void ChatOpenKeyboard()
     {
         s_kbPending = true;
-        if (!MenuCompat_OpenKeyboard(s_draft, [](const std::string& r) { ChatKeyboardDone(r); }))
+        if (!ui::OpenKeyboard(s_draft, [](const std::string& r) { ChatKeyboardDone(r); }))
         {
             s_kbPending = false;
             BottomMessage::AddMessage("Teclado indisponivel. Use as mensagens rapidas.", 4000);
@@ -5463,10 +5463,10 @@ namespace
 
     // Todos os filhos usam coordenadas base; aplica escala em tudo ao reposicionar.
     // Para manter simples, guardamos o layout base e reaplicamos com Sc().
-    struct Lay { IContainer* c; float x, y, w, h, font; };
+    struct Lay { ui::Box* c; float x, y, w, h, font; };
     std::vector<Lay> s_lay;
 
-    void Reg(IContainer* c, float x, float y, float w, float h, float font = 0.f)
+    void Reg(ui::Box* c, float x, float y, float w, float h, float font = 0.f)
     {
         if (!c) return;
         s_lay.push_back({ c, x, y, w, h, font });
@@ -5497,7 +5497,7 @@ namespace
     bool CanAcceptNow();
     bool EntryCanAccept(const Entry& e);
     Entry* AcceptCandidate();
-    void SetVisible(IContainer* c, bool v) { if (c) c->isVisible = v; }
+    void SetVisible(ui::Box* c, bool v) { if (c) c->isVisible = v; }
 
     // V133: pede apoio pelo computador (mesmas funcoes do radio: RadioWindow::RequestSupport)
     void DoSupport(int idx)
@@ -5780,7 +5780,7 @@ namespace
     void BuildPanel()
     {
         if (s_root || !menuSZK) return;
-        auto* top = menuSZK->GetRootContainer();
+        auto* top = ui::Box::Root();
         if (!top) return;
         s_lay.clear();
 
@@ -5788,12 +5788,12 @@ namespace
         const CRGBA navy(14, 14, 16, 255);    // tela preta
 
         // moldura preta
-        s_root = menuSZK->CreateContainer("board_computer");
+        s_root = ui::Box::Create("board_computer");
         s_root->localOffset = CVector2D(s_panelX, s_panelY);
         s_root->size = CVector2D(kPanelW, kPanelH);
         s_root->drawBackground = true;
         s_root->backgroundColor = CRGBA(6, 6, 7, 250);
-        s_root->clickThroughMode = ClickThroughMode::CantClickThrough;
+        s_root->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         s_root->hideWhenPauseGame = true;
         s_root->isVisible = false;
         top->AddChild(s_root);
@@ -5848,13 +5848,13 @@ namespace
         {
             Row& row = s_rows[r];
             float y = 196 + r * 60;
-            row.c = menuSZK->CreateContainer("bc_row");
+            row.c = ui::Box::Create("bc_row");
             row.c->localOffset = CVector2D(14, y);
             row.c->size = CVector2D(692, 54);
             row.c->drawBackground = true;
             row.c->backgroundColor = CRGBA(0, 0, 0, 255);
             row.c->highlightColor = CRGBA(255, 255, 255, 60);
-            row.c->clickThroughMode = ClickThroughMode::CantClickThrough;
+            row.c->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
             MakeSafeBg(row.c, Tex("btn_red.png"));
             int rr = r;
             row.c->onClick->Add([rr]() {
@@ -5886,12 +5886,12 @@ namespace
         {
             ChatRow& cr = s_crows[r];
             const float y = 196 + r * 74;
-            cr.c = menuSZK->CreateContainer("bc_crow");
+            cr.c = ui::Box::Create("bc_crow");
             cr.c->localOffset = CVector2D(14, y);
             cr.c->size = CVector2D(692, 70);
             cr.c->drawBackground = true;
             cr.c->backgroundColor = CRGBA(0, 0, 0, 255);
-            cr.c->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+            cr.c->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
             MakeSafeBg(cr.c, Tex("btn_dark.png"));
             s_screen->AddChild(cr.c);
             Reg(cr.c, 14, y, 692, 70);
@@ -5919,7 +5919,7 @@ namespace
         Reg(s_inField.c, 14, 494, 430, 42);
         if (s_inField.lbl)
         {
-            s_inField.lbl->textHorizontalAlign = HorizontalAlign::Left;
+            s_inField.lbl->textHorizontalAlign = ui::HorizontalAlign::Left;
             s_inField.lbl->textFont.align = eFontAlignment::ALIGN_LEFT;
         }
         Reg(s_inField.lbl, 12, 0, 406, 42, 1.0f);
@@ -6058,10 +6058,10 @@ namespace
 
         // Alca de arrastar: cobre o cabecalho. Fica no topo (irmao do painel), igual aos widgets,
         // e o painel acompanha a posicao dela (ver Update).
-        s_handle = menuSZK->CreateContainer("bc_handle");
+        s_handle = ui::Box::Create("bc_handle");
         s_handle->drawBackground = true;
         s_handle->backgroundColor = CRGBA(255, 255, 255, 2);
-        s_handle->clickThroughMode = ClickThroughMode::CantClickThrough;
+        s_handle->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         s_handle->canBeDragged = true;
         s_handle->hideWhenPauseGame = true;
         s_handle->isVisible = false;
@@ -6120,15 +6120,15 @@ namespace
     {
         if (!menuSZK || !s_enabled) return;
         DestroyWidgetNodes();
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (!root) return;
 
         const std::string icon = WidgetIconPath();
-        s_widget = menuSZK->CreateContainer("board_computer_widget");
+        s_widget = ui::Box::Create("board_computer_widget");
         s_widget->localOffset = CVector2D(s_widgetX, s_widgetY);
         s_widget->size = CVector2D(s_widgetSize, s_widgetSize);
         s_widget->drawBackground = false;
-        s_widget->clickThroughMode = ClickThroughMode::CantClickThrough;
+        s_widget->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         s_widget->canBeDragged = WidgetUIGlobals::dragMode;
         s_widget->hideWhenPauseGame = true;
         s_widget->isVisible = false;
@@ -6139,14 +6139,14 @@ namespace
         });
         root->AddChild(s_widget);
 
-        s_notif = menuSZK->CreateContainer("board_computer_notif");
+        s_notif = ui::Box::Create("board_computer_notif");
         s_notif->size = CVector2D(40, 40);
         s_notif->drawBackground = true;
         s_notif->backgroundColor = CRGBA(10, 10, 10, 255);
-        s_notif->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+        s_notif->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
         s_notif->hideWhenPauseGame = true;
-        s_notif->textHorizontalAlign = HorizontalAlign::Middle;
-        s_notif->textVerticalAlign = VerticalAlign::Middle;
+        s_notif->textHorizontalAlign = ui::HorizontalAlign::Middle;
+        s_notif->textVerticalAlign = ui::VerticalAlign::Middle;
         s_notif->textFont.fontSize = 1.2f;
         s_notif->textFont.color = CRGBA(255, 255, 255);
         s_notif->textFont.align = eFontAlignment::ALIGN_CENTER;
@@ -6154,7 +6154,7 @@ namespace
         root->AddChild(s_notif);
     }
 
-    bool SyncDrag(IContainer* c, float& x, float& y)
+    bool SyncDrag(ui::Box* c, float& x, float& y)
     {
         if (!c || !WidgetUIGlobals::dragMode) return false;
         float nx = c->localOffset.x, ny = c->localOffset.y;
@@ -6534,7 +6534,7 @@ void BoardComputer::OpenMenu()
     if (s_enabled && !s_widget) BuildWidget();
 
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y,
-                                        g_defaultMenuWidth, GetTranslatedText("t_board_computer"));
+                                        g_defaultMenuWidth, GetTranslatedText("t_board_computer"), "");
 
     // valores exibidos nas barras (int*) + ultimo valor, para aplicar o "passo"
     static int vWX, vWY, vWS, vPX, vPY, vPS;
@@ -6564,10 +6564,10 @@ void BoardComputer::OpenMenu()
     // Ativar / desativar
     {
         auto o = window->AddOptions(GetTranslatedText("t_bc_enable"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(s_enabled ? 1 : 0);
-        o->onOptionChange->Add([o]() {
+        o->onValueChange->Add([o]() {
             s_enabled = o->GetCurrentOptionValue() == 1;
             if (!s_enabled) { BoardComputer::Close(); DestroyWidgetNodes(); }
             else BoardComputer::RecreateWidget();
@@ -6577,10 +6577,10 @@ void BoardComputer::OpenMenu()
     // Widget tambem a pe
     {
         auto o = window->AddOptions(GetTranslatedText("t_bc_always_visible"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(s_alwaysVisible ? 1 : 0);
-        o->onOptionChange->Add([o]() {
+        o->onValueChange->Add([o]() {
             s_alwaysVisible = o->GetCurrentOptionValue() == 1;
             BoardComputer::SaveSettings();
         });
@@ -6588,36 +6588,30 @@ void BoardComputer::OpenMenu()
 
     // ---- WIDGET (icone redondo) ----
     {
-        auto it = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"), &vWX, -2000, 4000);
-        it->addBy = 1;
-        it->onOptionChange->Add([]() { s_widgetX = stepApply(&vWX, &lWX, s_widgetX, -2000.f, 4000.f); onChanged(); });
+        auto it = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"), &vWX, -2000, 4000, 1);
+        it->onValueChange->Add([]() { s_widgetX = stepApply(&vWX, &lWX, s_widgetX, -2000.f, 4000.f); onChanged(); });
     }
     {
-        auto it = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"), &vWY, -2000, 4000);
-        it->addBy = 1;
-        it->onOptionChange->Add([]() { s_widgetY = stepApply(&vWY, &lWY, s_widgetY, -2000.f, 4000.f); onChanged(); });
+        auto it = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"), &vWY, -2000, 4000, 1);
+        it->onValueChange->Add([]() { s_widgetY = stepApply(&vWY, &lWY, s_widgetY, -2000.f, 4000.f); onChanged(); });
     }
     {
-        auto it = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_size"), &vWS, 40, 400);
-        it->addBy = 1;
-        it->onOptionChange->Add([]() { s_widgetSize = stepApply(&vWS, &lWS, s_widgetSize, 40.f, 400.f); onChanged(); });
+        auto it = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_size"), &vWS, 40, 400, 1);
+        it->onValueChange->Add([]() { s_widgetSize = stepApply(&vWS, &lWS, s_widgetSize, 40.f, 400.f); onChanged(); });
     }
 
     // ---- PAINEL (tela do computador) ----
     {
-        auto it = window->AddIntRange(GetTranslatedText("t_bc_panel_x"), &vPX, -300, 2400);
-        it->addBy = 1;
-        it->onOptionChange->Add([]() { s_panelX = stepApply(&vPX, &lPX, s_panelX, -300.f, 2400.f); onChanged(); });
+        auto it = window->AddIntOptions(GetTranslatedText("t_bc_panel_x"), &vPX, -300, 2400, 1);
+        it->onValueChange->Add([]() { s_panelX = stepApply(&vPX, &lPX, s_panelX, -300.f, 2400.f); onChanged(); });
     }
     {
-        auto it = window->AddIntRange(GetTranslatedText("t_bc_panel_y"), &vPY, -40, 1400);
-        it->addBy = 1;
-        it->onOptionChange->Add([]() { s_panelY = stepApply(&vPY, &lPY, s_panelY, -40.f, 1400.f); onChanged(); });
+        auto it = window->AddIntOptions(GetTranslatedText("t_bc_panel_y"), &vPY, -40, 1400, 1);
+        it->onValueChange->Add([]() { s_panelY = stepApply(&vPY, &lPY, s_panelY, -40.f, 1400.f); onChanged(); });
     }
     {
-        auto it = window->AddIntRange(GetTranslatedText("t_bc_panel_size"), &vPS, 30, 150);
-        it->addBy = 1;
-        it->onOptionChange->Add([]() {
+        auto it = window->AddIntOptions(GetTranslatedText("t_bc_panel_size"), &vPS, 30, 150, 1);
+        it->onValueChange->Add([]() {
             s_panelSize = (int)stepApply(&vPS, &lPS, (float)s_panelSize, 30.f, 150.f);
             onChanged();
         });
@@ -6628,10 +6622,10 @@ void BoardComputer::OpenMenu()
         static int drag = 0;
         drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto o = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        o->AddOption(GetTranslatedText("t_off"), 0);
-        o->AddOption(GetTranslatedText("t_on"), 1);
+        o->AddOption(0, GetTranslatedText("t_off"));
+        o->AddOption(1, GetTranslatedText("t_on"));
         o->SetOptionIndex(drag);
-        o->onOptionChange->Add([o]() {
+        o->onValueChange->Add([o]() {
             WidgetUIGlobals::dragMode = o->GetCurrentOptionValue() == 1;
             BoardComputer::SaveSettings();
         });
@@ -6644,10 +6638,10 @@ void BoardComputer::OpenMenu()
         int idx = 0;
         for (int i = 0; i < 6; i++) if (vals[i] == WidgetUIGlobals::menuStep) idx = i;
         auto o = window->AddOptions(GetTranslatedText("t_vehicle_widgets_step"));
-        o->AddOption("1", 0); o->AddOption("5", 1); o->AddOption("10", 2);
-        o->AddOption("20", 3); o->AddOption("50", 4); o->AddOption("100", 5);
+        o->AddOption(0, "1"); o->AddOption(1, "5"); o->AddOption(2, "10");
+        o->AddOption(3, "20"); o->AddOption(4, "50"); o->AddOption(5, "100");
         o->SetOptionIndex(idx);
-        o->onOptionChange->Add([o]() {
+        o->onValueChange->Add([o]() {
             const int v2[6] = { 1, 5, 10, 20, 50, 100 };
             int v = o->GetCurrentOptionValue();
             if (v >= 0 && v < 6) WidgetUIGlobals::menuStep = v2[v];
@@ -6656,14 +6650,12 @@ void BoardComputer::OpenMenu()
 
     // Pre-visualizar o painel (abre/fecha o computador mesmo a pe)
     {
-        auto b = window->AddButton(GetTranslatedText("t_bc_preview_panel"));
-        b->onClick->Add([]() { BoardComputer::Toggle(); });
+        window->AddButton(GetTranslatedText("t_bc_preview_panel"), []() { BoardComputer::Toggle(); });
     }
 
     // Restaurar posicao padrao
     {
-        auto b = window->AddButton(GetTranslatedText("t_bc_reset_pos"));
-        b->onClick->Add([syncVars]() {
+        window->AddButton(GetTranslatedText("t_bc_reset_pos"), [syncVars]() {
             s_widgetX = 1700.f; s_widgetY = 250.f; s_widgetSize = 150.f;
             s_panelX = 560.f;   s_panelY = 150.f;  s_panelSize = 80;
             syncVars();
@@ -6673,8 +6665,7 @@ void BoardComputer::OpenMenu()
 
     // Fechar: salva e volta ao menu principal do mod
     {
-        auto b = window->AddButton("~y~" + GetTranslatedText("close"));
-        b->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             s_menuOpen = false;
             BoardComputer::SaveSettings();
             window->Close();

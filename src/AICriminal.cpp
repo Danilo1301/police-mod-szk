@@ -19,7 +19,7 @@ void AICriminal::Start()
 {
     fileLog->Log("AICriminal: Start");
 
-    g_onPedLeaveVehicle->Add([this, alive = this->alive](int pedRef) {
+    g_onPedLeaveVehicle.Add([this, alive = this->alive](int pedRef) {
         if(!*alive) return; // IA ja destruida: ouvinte antigo, ignora
 
         if(pedRef == this->pedRef)
@@ -47,20 +47,20 @@ void AICriminal::Update()
     // Em perseguicao veicular forcada (carro-forte): deixa o monitor controlar o carro
     if (criminal->flags.forceStayInVehicle && criminal->IsInAnyCar())
     {
-        timeElapsed += menuSZK->deltaTime;
+        timeElapsed += g_deltaTime;
         return;
     }
 
     // Ocorrencia controla o alvo (emboscada): nao procura/reemite alvo por conta propria
     if (criminal->flags.calloutControlsTarget)
     {
-        timeElapsed += menuSZK->deltaTime;
+        timeElapsed += g_deltaTime;
         return;
     }
 
     // --------- target -------------
     
-    int dt = menuSZK->deltaTime;
+    int dt = g_deltaTime;
 
     timeElapsed += dt;
 
@@ -84,7 +84,7 @@ void AICriminal::Update()
         if(distanceToTarget > MAX_FIND_TARGET_DISTANCE)
         {
             targetPed = -1;
-            menuDebug->AddLine("~r~Target is too far away");
+            menuSZK->AddLogMessage("~r~Target is too far away");
         }
     }
 
@@ -223,7 +223,7 @@ void AICriminal::Update()
         {
             // V104: alvejado em fuga/perseguicao -> chance de descer do veiculo (ini: chance_of_exiting_vehicle_when_shot)
             {
-                int dtMs = menuSZK ? (int)menuSZK->deltaTime : 50;
+                int dtMs = menuSZK ? (int)g_deltaTime : 50;
                 if (shotRollCooldown > 0) shotRollCooldown -= dtMs;
                 int hp = GET_CAR_HEALTH(car->ref);
                 bool hpDropped = (shotLastHealth >= 0 && hp < shotLastHealth);
@@ -249,7 +249,7 @@ void AICriminal::Update()
             // sem exigir jogador tao perto — senao fica travado no veiculo parado
             if (isSlow && !criminal->flags.forceStayInVehicle)
             {
-                stoppedExitTimer += menuSZK->deltaTime;
+                stoppedExitTimer += g_deltaTime;
                 if (inChase || criminal->flags.isFleeing)
                 {
                     // V96: bateu e parou em fuga. NAO desce na hora: fica parado FLEE_STOPPED_SURRENDER_SECONDS;
@@ -341,7 +341,7 @@ void AICriminal::Update()
 
             if(copClose > 0)
             {
-                surrenderTimer += menuSZK->deltaTime;
+                surrenderTimer += g_deltaTime;
 
                 // Em fuga ativa de perseguicao, demora mais pra se render (nao para na hora)
                 int needSur = timeToSurrender;
@@ -350,7 +350,7 @@ void AICriminal::Update()
 
                 if(surrenderTimer >= needSur)
                 {
-                    menuDebug->AddLine("~r~criminal surrended");
+                    menuSZK->AddLogMessage("~r~criminal surrended");
 
                     criminal->flags.hasSurrended = true;
                     criminal->flags.isFleeing = false;
@@ -452,12 +452,12 @@ void AICriminal::DoAction()
         {
             GIVE_ACTOR_WEAPON(pedRef, 22, 50);
             KILL_ACTOR(pedRef, aim);
-            menuDebug->AddLine("~r~Criminal is now killing " + std::to_string(aim));
+            menuSZK->AddLogMessage("~r~Criminal is now killing " + std::to_string(aim));
         }
         else
         {
             FLEE_FROM_ACTOR(pedRef, aim, 200.0f, -1);
-            menuDebug->AddLine("~r~Criminal is now running away from " + std::to_string(aim));
+            menuSZK->AddLogMessage("~r~Criminal is now running away from " + std::to_string(aim));
         }
     }
     else

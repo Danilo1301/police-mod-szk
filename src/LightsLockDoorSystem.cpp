@@ -60,12 +60,12 @@ namespace
     float lockOutsideSize = kDefaultLockStateSize;
     int lockStep = 1;
 
-    IContainer* lightsWidget = nullptr;
-    IContainer* lightsStateOnWidget = nullptr;
-    IContainer* lightsStateOffWidget = nullptr;
-    IContainer* lockWidget = nullptr;
-    IContainer* lockStateOnWidget = nullptr;
-    IContainer* lockStateOffWidget = nullptr;
+    ui::Box* lightsWidget = nullptr;
+    ui::Box* lightsStateOnWidget = nullptr;
+    ui::Box* lightsStateOffWidget = nullptr;
+    ui::Box* lockWidget = nullptr;
+    ui::Box* lockStateOnWidget = nullptr;
+    ui::Box* lockStateOffWidget = nullptr;
     
     IAudio* lockAudio = nullptr;
     IAudio* unlockAudio = nullptr;
@@ -149,10 +149,10 @@ namespace
         return ACTOR_DEFINED(player) && IS_CHAR_IN_ANY_CAR(player);
     }
 
-    void DestroyOne(IContainer*& c)
+    void DestroyOne(ui::Box*& c)
     {
         if (!c || !menuSZK) { c = nullptr; return; }
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (root) root->RemoveChild(c, true);
         c = nullptr;
     }
@@ -167,19 +167,19 @@ namespace
         DestroyOne(lockStateOffWidget);
     }
 
-    IContainer* MakeDragIcon(const char* tag, float x, float y, float sz, const std::string& img, bool inv)
+    ui::Box* MakeDragIcon(const char* tag, float x, float y, float sz, const std::string& img, bool inv)
     {
         if (!menuSZK) return nullptr;
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (!root) return nullptr;
-        auto* c = menuSZK->CreateContainer(tag);
+        auto* c = ui::Box::Create(tag);
         c->localOffset = CVector2D(x, y);
         c->size = CVector2D(sz, sz);
-        c->horizontalAlign = HorizontalAlign::Left;
-        c->verticalAlign = VerticalAlign::Top;
+        c->horizontalAlign = ui::HorizontalAlign::Left;
+        c->verticalAlign = ui::VerticalAlign::Top;
         c->drawBackground = false;
         c->backgroundColor = CRGBA(0, 0, 0, 0);
-        c->clickThroughMode = ClickThroughMode::CantClickThrough;
+        c->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         c->canBeDragged = WidgetUIGlobals::dragMode;
         // Igual gasolina: some no mapa/radar e nao aceita toque
         c->hideWhenPauseGame = true;
@@ -195,7 +195,7 @@ namespace
         return c;
     }
 
-    bool PullDrag(IContainer* c, float& x, float& y)
+    bool PullDrag(ui::Box* c, float& x, float& y)
     {
         if (!c || !WidgetUIGlobals::dragMode) return false;
         float nx = c->localOffset.x, ny = c->localOffset.y;
@@ -207,8 +207,8 @@ namespace
     void DestroyAudios()
     {
         if (!menuSZK) return;
-        if (lockAudio) { menuSZK->UnloadAudio(lockAudio); lockAudio = nullptr; }
-        if (unlockAudio) { menuSZK->UnloadAudio(unlockAudio); unlockAudio = nullptr; }
+        lockAudio = nullptr;
+        unlockAudio = nullptr;
     }
 
     void LoadAudios()
@@ -220,9 +220,9 @@ namespace
         const auto lockPath = modData->GetFileFromAssets("audios/extras/lockdoor_lock.wav");
         const auto unlockPath = modData->GetFileFromAssets("audios/extras/lockdoor_unlock.wav");
         if (!lockAudio && SZKFileExists(lockPath))
-            lockAudio = lockAudio3d ? menuSZK->Load3DAudio(lockPath) : menuSZK->LoadAudio(lockPath);
+            lockAudio = lockAudio3d ? menuSZK->GetOrLoad3DAudio(lockPath) : menuSZK->GetOrLoadAudio(lockPath);
         if (!unlockAudio && SZKFileExists(unlockPath))
-            unlockAudio = lockAudio3d ? menuSZK->Load3DAudio(unlockPath) : menuSZK->LoadAudio(unlockPath);
+            unlockAudio = lockAudio3d ? menuSZK->GetOrLoad3DAudio(unlockPath) : menuSZK->GetOrLoadAudio(unlockPath);
         lockAudioLoadedAs3d = lockAudio3d;
     }
 
@@ -241,9 +241,9 @@ namespace
             int car = CurrentCarForLock();
             if (car > 0 && CAR_DEFINED(car))
             {
-                void* cv = menuSZK->GetCVehicleFromRef(car);
+                void* cv = GetVehicleFromRef(car);
                 if (cv)
-                    audio->AttachToCPlaceable(cv);
+                    audio->AttachToCPlaceable((CPlaceable*)cv);
             }
         }
         audio->Play();
@@ -350,7 +350,7 @@ namespace
 
     void UpdatePositions()
     {
-        auto place = [](IContainer* c, float x, float y, float sz) {
+        auto place = [](ui::Box* c, float x, float y, float sz) {
             if (!c) return;
             // Durante arraste o menuSZK controla localOffset
             if (!WidgetUIGlobals::dragMode)
@@ -432,7 +432,7 @@ namespace
         UpdateVisibility();
     }
 
-    void AddStepOptions(IWindow* window, int& step)
+    void AddStepOptions(mszk::IWindow* window, int& step)
     {
         static int stepIdx = 0;
         const int vals[6] = {1,5,10,20,50,100};
@@ -440,9 +440,9 @@ namespace
         stepIdx = 0;
         for (int i=0;i<6;i++) if (vals[i] == step) stepIdx = i;
         auto opt = window->AddOptions(GetTranslatedText("t_vehicle_widgets_step"));
-        opt->AddOption("1",0); opt->AddOption("5",1); opt->AddOption("10",2); opt->AddOption("20",3); opt->AddOption("50",4); opt->AddOption("100",5);
+        opt->AddOption(0, "1"); opt->AddOption(1, "5"); opt->AddOption(2, "10"); opt->AddOption(3, "20"); opt->AddOption(4, "50"); opt->AddOption(5, "100");
         opt->SetOptionIndex(stepIdx);
-        opt->onOptionChange->Add([opt, &step]() {
+        opt->onValueChange->Add([opt, &step]() {
             const int vals2[6] = {1,5,10,20,50,100};
             const int v = opt->GetCurrentOptionValue();
             if (v >= 0 && v < 6) step = vals2[v];
@@ -603,55 +603,55 @@ void LightsLockDoorSystem::Update(float)
 void LightsLockDoorSystem::OpenLightsMenu()
 {
     LoadSettings();
-    auto window=menuSZK->CreateWindow(g_defaultMenuPosition.x,g_defaultMenuPosition.y,800,GetTranslatedText("t_lights_title"));
+    auto window=menuSZK->CreateWindow(g_defaultMenuPosition.x,g_defaultMenuPosition.y,800,GetTranslatedText("t_lights_title"), "");
     auto opt=window->AddOptions(GetTranslatedText("t_lights_enable"));
-    opt->AddOption(GetTranslatedText("t_off"),0); opt->AddOption(GetTranslatedText("t_on"),1); opt->SetOptionIndex(lightsEnabled?1:0);
-    opt->onOptionChange->Add([opt](){ lightsEnabled=opt->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
+    opt->AddOption(0, GetTranslatedText("t_off")); opt->AddOption(1, GetTranslatedText("t_on")); opt->SetOptionIndex(lightsEnabled?1:0);
+    opt->onValueChange->Add([opt](){ lightsEnabled=opt->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
     auto inv=window->AddOptions(GetTranslatedText("t_lights_widget_invisible"));
-    inv->AddOption(GetTranslatedText("t_off"),0); inv->AddOption(GetTranslatedText("t_on"),1); inv->SetOptionIndex(lightsWidgetInvisible?1:0);
-    inv->onOptionChange->Add([inv](){ lightsWidgetInvisible=inv->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
+    inv->AddOption(0, GetTranslatedText("t_off")); inv->AddOption(1, GetTranslatedText("t_on")); inv->SetOptionIndex(lightsWidgetInvisible?1:0);
+    inv->onValueChange->Add([inv](){ lightsWidgetInvisible=inv->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
 
     static int wx,wy,ws,lx,ly,ls,sx,sy,ss,lsx,lsy,lss;
     wx=(int)lightsWidgetX; wy=(int)lightsWidgetY; ws=(int)lightsWidgetSize;
     lx=wx; ly=wy; ls=ws;
     sx=(int)lightsStateX; sy=(int)lightsStateY; ss=(int)lightsStateSize;
     lsx=sx; lsy=sy; lss=ss;
-    auto ix=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"),&wx,-2000,4000); ix->addBy=1; ix->onOptionChange->Add([&](){StepApply(&wx,&lx,lightsStep);lightsWidgetX=(float)wx;Recreate();});
-    auto iy=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"),&wy,-2000,4000); iy->addBy=1; iy->onOptionChange->Add([&](){StepApply(&wy,&ly,lightsStep);lightsWidgetY=(float)wy;Recreate();});
-    auto is=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_size"),&ws,40,400); is->addBy=1; is->onOptionChange->Add([&](){StepApply(&ws,&ls,lightsStep);lightsWidgetSize=(float)std::clamp(ws,40,400);Recreate();});
-    auto six=window->AddIntRange(GetTranslatedText("t_lights_state_x"),&sx,-2000,4000); six->addBy=1; six->onOptionChange->Add([&](){StepApply(&sx,&lsx,lightsStep);lightsStateX=(float)sx;Recreate();});
-    auto siy=window->AddIntRange(GetTranslatedText("t_lights_state_y"),&sy,-2000,4000); siy->addBy=1; siy->onOptionChange->Add([&](){StepApply(&sy,&lsy,lightsStep);lightsStateY=(float)sy;Recreate();});
-    auto sis=window->AddIntRange(GetTranslatedText("t_lights_state_size"),&ss,20,400); sis->addBy=1; sis->onOptionChange->Add([&](){StepApply(&ss,&lss,lightsStep);lightsStateSize=(float)std::clamp(ss,20,400);Recreate();});
+    auto ix=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"),&wx,-2000,4000, 1); ix->onValueChange->Add([&](){StepApply(&wx,&lx,lightsStep);lightsWidgetX=(float)wx;Recreate();});
+    auto iy=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"),&wy,-2000,4000, 1); iy->onValueChange->Add([&](){StepApply(&wy,&ly,lightsStep);lightsWidgetY=(float)wy;Recreate();});
+    auto is=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_size"),&ws,40,400, 1); is->onValueChange->Add([&](){StepApply(&ws,&ls,lightsStep);lightsWidgetSize=(float)std::clamp(ws,40,400);Recreate();});
+    auto six=window->AddIntOptions(GetTranslatedText("t_lights_state_x"),&sx,-2000,4000, 1); six->onValueChange->Add([&](){StepApply(&sx,&lsx,lightsStep);lightsStateX=(float)sx;Recreate();});
+    auto siy=window->AddIntOptions(GetTranslatedText("t_lights_state_y"),&sy,-2000,4000, 1); siy->onValueChange->Add([&](){StepApply(&sy,&lsy,lightsStep);lightsStateY=(float)sy;Recreate();});
+    auto sis=window->AddIntOptions(GetTranslatedText("t_lights_state_size"),&ss,20,400, 1); sis->onValueChange->Add([&](){StepApply(&ss,&lss,lightsStep);lightsStateSize=(float)std::clamp(ss,20,400);Recreate();});
 
     AddStepOptions(window,lightsStep);
     {
         static int drag = 0; drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto dopt = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        dopt->AddOption(GetTranslatedText("t_off"), 0);
-        dopt->AddOption(GetTranslatedText("t_on"), 1);
+        dopt->AddOption(0, GetTranslatedText("t_off"));
+        dopt->AddOption(1, GetTranslatedText("t_on"));
         dopt->SetOptionIndex(drag);
-        dopt->onOptionChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
+        dopt->onValueChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
     }
-    auto back=window->AddButton("~y~"+GetTranslatedText("close")); back->onClick->Add([window](){SaveSettings();Recreate();window->Close();TestWindow::OpenWidgetsMenu();});
+     window->AddButton("~y~"+GetTranslatedText("close"), [window](){SaveSettings();Recreate();window->Close();TestWindow::OpenWidgetsMenu();});
 }
 
 void LightsLockDoorSystem::OpenLockDoorMenu()
 {
     LoadSettings();
-    auto window=menuSZK->CreateWindow(g_defaultMenuPosition.x,g_defaultMenuPosition.y,800,GetTranslatedText("t_lockdoor_title"));
+    auto window=menuSZK->CreateWindow(g_defaultMenuPosition.x,g_defaultMenuPosition.y,800,GetTranslatedText("t_lockdoor_title"), "");
     auto opt=window->AddOptions(GetTranslatedText("t_lockdoor_enable"));
-    opt->AddOption(GetTranslatedText("t_off"),0); opt->AddOption(GetTranslatedText("t_on"),1); opt->SetOptionIndex(lockEnabled?1:0);
-    opt->onOptionChange->Add([opt](){ lockEnabled=opt->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
+    opt->AddOption(0, GetTranslatedText("t_off")); opt->AddOption(1, GetTranslatedText("t_on")); opt->SetOptionIndex(lockEnabled?1:0);
+    opt->onValueChange->Add([opt](){ lockEnabled=opt->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
     auto inv=window->AddOptions(GetTranslatedText("t_lockdoor_widget_invisible"));
-    inv->AddOption(GetTranslatedText("t_off"),0); inv->AddOption(GetTranslatedText("t_on"),1); inv->SetOptionIndex(lockWidgetInvisible?1:0);
-    inv->onOptionChange->Add([inv](){ lockWidgetInvisible=inv->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
+    inv->AddOption(0, GetTranslatedText("t_off")); inv->AddOption(1, GetTranslatedText("t_on")); inv->SetOptionIndex(lockWidgetInvisible?1:0);
+    inv->onValueChange->Add([inv](){ lockWidgetInvisible=inv->GetCurrentOptionValue()==1; SaveSettings(); Recreate(); });
     auto audio=window->AddOptions(GetTranslatedText("t_lockdoor_audio"));
-    audio->AddOption(GetTranslatedText("t_off"),0); audio->AddOption(GetTranslatedText("t_on"),1); audio->SetOptionIndex(lockAudioEnabled?1:0);
-    audio->onOptionChange->Add([audio](){ lockAudioEnabled=audio->GetCurrentOptionValue()==1; if(!lockAudioEnabled) DestroyAudios(); else LoadAudios(); SaveSettings(); });
+    audio->AddOption(0, GetTranslatedText("t_off")); audio->AddOption(1, GetTranslatedText("t_on")); audio->SetOptionIndex(lockAudioEnabled?1:0);
+    audio->onValueChange->Add([audio](){ lockAudioEnabled=audio->GetCurrentOptionValue()==1; if(!lockAudioEnabled) DestroyAudios(); else LoadAudios(); SaveSettings(); });
     {
         auto a3d=window->AddOptions(GetTranslatedText("t_lockdoor_audio_3d"));
-        a3d->AddOption(GetTranslatedText("t_off"),0); a3d->AddOption(GetTranslatedText("t_on"),1); a3d->SetOptionIndex(lockAudio3d?1:0);
-        a3d->onOptionChange->Add([a3d](){
+        a3d->AddOption(0, GetTranslatedText("t_off")); a3d->AddOption(1, GetTranslatedText("t_on")); a3d->SetOptionIndex(lockAudio3d?1:0);
+        a3d->onValueChange->Add([a3d](){
             lockAudio3d = a3d->GetCurrentOptionValue()==1;
             DestroyAudios();
             if (lockAudioEnabled) LoadAudios();
@@ -661,9 +661,8 @@ void LightsLockDoorSystem::OpenLockDoorMenu()
     {
         static int vol=100, lastVol=100;
         vol = lockAudioVolume; lastVol = vol;
-        auto item = window->AddIntRange(GetTranslatedText("t_lockdoor_audio_volume"), &vol, 0, 500);
-        item->addBy = 10.f;
-        item->onOptionChange->Add([](){
+        auto item = window->AddIntOptions(GetTranslatedText("t_lockdoor_audio_volume"), &vol, 0, 500, 10.f);
+        item->onValueChange->Add([](){
             // passo 10
             if (vol > lastVol) vol = lastVol + 10;
             else if (vol < lastVol) vol = lastVol - 10;
@@ -677,9 +676,8 @@ void LightsLockDoorSystem::OpenLockDoorMenu()
     {
         static int dist=50, lastDist=50;
         dist = lockAudioDistance; lastDist = dist;
-        auto item = window->AddIntRange(GetTranslatedText("t_lockdoor_audio_distance"), &dist, 1, 1000);
-        item->addBy = 10.f;
-        item->onOptionChange->Add([](){
+        auto item = window->AddIntOptions(GetTranslatedText("t_lockdoor_audio_distance"), &dist, 1, 1000, 10.f);
+        item->onValueChange->Add([](){
             if (dist > lastDist) dist = lastDist + 10;
             else if (dist < lastDist) dist = lastDist - 10;
             if (dist < 1) dist = 1;
@@ -698,31 +696,30 @@ void LightsLockDoorSystem::OpenLockDoorMenu()
     lsx=sx; lsy=sy; lss=ss;
     ox=(int)lockOutsideX; oy=(int)lockOutsideY; osz=(int)lockOutsideSize;
     lox=ox; loy=oy; losz=osz;
-    auto ix=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"),&wx,-2000,4000); ix->addBy=1; ix->onOptionChange->Add([&](){StepApply(&wx,&lx,lockStep);lockWidgetX=(float)wx;Recreate();});
-    auto iy=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"),&wy,-2000,4000); iy->addBy=1; iy->onOptionChange->Add([&](){StepApply(&wy,&ly,lockStep);lockWidgetY=(float)wy;Recreate();});
-    auto is=window->AddIntRange(GetTranslatedText("t_vehicle_widgets_size"),&ws,40,400); is->addBy=1; is->onOptionChange->Add([&](){StepApply(&ws,&ls,lockStep);lockWidgetSize=(float)std::clamp(ws,40,400);Recreate();});
+    auto ix=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"),&wx,-2000,4000, 1); ix->onValueChange->Add([&](){StepApply(&wx,&lx,lockStep);lockWidgetX=(float)wx;Recreate();});
+    auto iy=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"),&wy,-2000,4000, 1); iy->onValueChange->Add([&](){StepApply(&wy,&ly,lockStep);lockWidgetY=(float)wy;Recreate();});
+    auto is=window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_size"),&ws,40,400, 1); is->onValueChange->Add([&](){StepApply(&ws,&ls,lockStep);lockWidgetSize=(float)std::clamp(ws,40,400);Recreate();});
     // Posicao do icone DENTRO do veiculo
-    auto six=window->AddIntRange(GetTranslatedText("t_lockdoor_state_x"),&sx,-2000,4000); six->addBy=1; six->onOptionChange->Add([&](){StepApply(&sx,&lsx,lockStep);lockStateX=(float)sx;Recreate();});
-    auto siy=window->AddIntRange(GetTranslatedText("t_lockdoor_state_y"),&sy,-2000,4000); siy->addBy=1; siy->onOptionChange->Add([&](){StepApply(&sy,&lsy,lockStep);lockStateY=(float)sy;Recreate();});
-    auto sis=window->AddIntRange(GetTranslatedText("t_lockdoor_state_size"),&ss,20,400); sis->addBy=1; sis->onOptionChange->Add([&](){StepApply(&ss,&lss,lockStep);lockStateSize=(float)std::clamp(ss,20,400);Recreate();});
+    auto six=window->AddIntOptions(GetTranslatedText("t_lockdoor_state_x"),&sx,-2000,4000, 1); six->onValueChange->Add([&](){StepApply(&sx,&lsx,lockStep);lockStateX=(float)sx;Recreate();});
+    auto siy=window->AddIntOptions(GetTranslatedText("t_lockdoor_state_y"),&sy,-2000,4000, 1); siy->onValueChange->Add([&](){StepApply(&sy,&lsy,lockStep);lockStateY=(float)sy;Recreate();});
+    auto sis=window->AddIntOptions(GetTranslatedText("t_lockdoor_state_size"),&ss,20,400, 1); sis->onValueChange->Add([&](){StepApply(&ss,&lss,lockStep);lockStateSize=(float)std::clamp(ss,20,400);Recreate();});
     // Posicao do icone FORA do veiculo (separada)
-    auto oix=window->AddIntRange(GetTranslatedText("t_lockdoor_outside_x"),&ox,-2000,4000); oix->addBy=1; oix->onOptionChange->Add([&](){StepApply(&ox,&lox,lockStep);lockOutsideX=(float)ox;Recreate();});
-    auto oiy=window->AddIntRange(GetTranslatedText("t_lockdoor_outside_y"),&oy,-2000,4000); oiy->addBy=1; oiy->onOptionChange->Add([&](){StepApply(&oy,&loy,lockStep);lockOutsideY=(float)oy;Recreate();});
-    auto ois=window->AddIntRange(GetTranslatedText("t_lockdoor_outside_size"),&osz,20,400); ois->addBy=1; ois->onOptionChange->Add([&](){StepApply(&osz,&losz,lockStep);lockOutsideSize=(float)std::clamp(osz,20,400);Recreate();});
+    auto oix=window->AddIntOptions(GetTranslatedText("t_lockdoor_outside_x"),&ox,-2000,4000, 1); oix->onValueChange->Add([&](){StepApply(&ox,&lox,lockStep);lockOutsideX=(float)ox;Recreate();});
+    auto oiy=window->AddIntOptions(GetTranslatedText("t_lockdoor_outside_y"),&oy,-2000,4000, 1); oiy->onValueChange->Add([&](){StepApply(&oy,&loy,lockStep);lockOutsideY=(float)oy;Recreate();});
+    auto ois=window->AddIntOptions(GetTranslatedText("t_lockdoor_outside_size"),&osz,20,400, 1); ois->onValueChange->Add([&](){StepApply(&osz,&losz,lockStep);lockOutsideSize=(float)std::clamp(osz,20,400);Recreate();});
 
     AddStepOptions(window,lockStep);
     {
         static int drag = 0; drag = WidgetUIGlobals::dragMode ? 1 : 0;
         auto dopt = window->AddOptions(GetTranslatedText("t_widget_drag_move"));
-        dopt->AddOption(GetTranslatedText("t_off"), 0);
-        dopt->AddOption(GetTranslatedText("t_on"), 1);
+        dopt->AddOption(0, GetTranslatedText("t_off"));
+        dopt->AddOption(1, GetTranslatedText("t_on"));
         dopt->SetOptionIndex(drag);
-        dopt->onOptionChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
+        dopt->onValueChange->Add([dopt](){ WidgetUIGlobals::dragMode = dopt->GetCurrentOptionValue() == 1; SaveSettings(); });
     }
     // No final: alinha icone de fora com a posicao do de dentro
     {
-        auto alignBtn = window->AddButton(GetTranslatedText("t_lockdoor_align_outside_to_inside"));
-        alignBtn->onClick->Add([]() {
+        window->AddButton(GetTranslatedText("t_lockdoor_align_outside_to_inside"), []() {
             lockOutsideX = lockStateX;
             lockOutsideY = lockStateY;
             lockOutsideSize = lockStateSize;
@@ -731,7 +728,7 @@ void LightsLockDoorSystem::OpenLockDoorMenu()
             BottomMessage::SetMessage(GetTranslatedText("t_lockdoor_aligned"), 2500);
         });
     }
-    auto back=window->AddButton("~y~"+GetTranslatedText("close")); back->onClick->Add([window](){SaveSettings();Recreate();window->Close();TestWindow::OpenWidgetsMenu();});
+     window->AddButton("~y~"+GetTranslatedText("close"), [window](){SaveSettings();Recreate();window->Close();TestWindow::OpenWidgetsMenu();});
 }
 
 // Mover ICONES (state), NAO os widgets de clique

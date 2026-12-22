@@ -86,13 +86,13 @@ void Callouts::Update()
     // Timer so avanca com servico ativo e livre de broadcast/ocorrencia
     if (g_onService && g_broadcastingCallout == nullptr && !g_onACallout)
     {
-        g_receiveCalloutTimer += menuSZK->deltaTime;
+        g_receiveCalloutTimer += g_deltaTime;
     }
 
     // Safety timeout do broadcast travado
     if (g_broadcastingCallout != nullptr)
     {
-        g_broadcastingElapsed += menuSZK->deltaTime;
+        g_broadcastingElapsed += g_deltaTime;
         if (g_broadcastingElapsed >= BROADCAST_MAX_MS)
         {
             g_broadcastingCallout = nullptr;
@@ -108,7 +108,7 @@ void Callouts::Update()
     // Timeout de callout nao aceito
     if (g_lastBroadcastedCallout != nullptr && !g_onACallout)
     {
-        g_pendingAcceptElapsed += menuSZK->deltaTime;
+        g_pendingAcceptElapsed += g_deltaTime;
         if (g_pendingAcceptElapsed >= PENDING_ACCEPT_MAX_MS)
         {
             g_lastBroadcastedCallout = nullptr;
@@ -143,7 +143,7 @@ void Callouts::Update()
         // Contagem regressiva da graca pos-spawn
         if (g_calloutEndGraceMs > 0)
         {
-            g_calloutEndGraceMs -= menuSZK ? menuSZK->deltaTime : 50;
+            g_calloutEndGraceMs -= menuSZK ? g_deltaTime : 50;
             if (g_calloutEndGraceMs < 0) g_calloutEndGraceMs = 0;
         }
 

@@ -82,11 +82,10 @@ void Escort::Update()
 
 void Escort::OpenEscortWindow(Ped* ped)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_escort"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_escort"), "");
     
     {
-        auto button = window->AddButton(GetTranslatedText("escort_carry"));
-        button->onClick->Add([window, ped]() {
+        window->AddButton(GetTranslatedText("escort_carry"), [window, ped]() {
             window->Close();
 
             if(g_carryingPed)
@@ -135,8 +134,7 @@ void Escort::OpenEscortWindow(Ped* ped)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("escort_follow"));
-        button->onClick->Add([window, ped]() {
+        window->AddButton(GetTranslatedText("escort_follow"), [window, ped]() {
             window->Close();
 
             if(Escort::IsEscortingSomeone())
@@ -158,8 +156,7 @@ void Escort::OpenEscortWindow(Ped* ped)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("call_transport"));
-        button->onClick->Add([window, ped]() {
+        window->AddButton(GetTranslatedText("call_transport"), [window, ped]() {
             window->Close();
             // So zera chance de correr — sem algema automatica
             if (ped)
@@ -173,8 +170,7 @@ void Escort::OpenEscortWindow(Ped* ped)
 
     if (ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("t_teleport_to_prison"));
-        button->onClick->Add([window, ped]() {
+        window->AddButton(GetTranslatedText("t_teleport_to_prison"), [window, ped]() {
             window->Close();
 
             if (g_carryingPed == ped)
@@ -191,8 +187,7 @@ void Escort::OpenEscortWindow(Ped* ped)
     }
 
     {
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [window]() {
             window->Close();
         });
     }
@@ -200,11 +195,10 @@ void Escort::OpenEscortWindow(Ped* ped)
 
 void Escort::OpenCarryingPedOptions(Ped* ped)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_escort"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_escort"), "");
     
     {
-        auto button = window->AddButton(GetTranslatedText("stop_carry"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("stop_carry"), [window]() {
             window->Close();
 
             g_carryingPed = nullptr;
@@ -215,8 +209,7 @@ void Escort::OpenCarryingPedOptions(Ped* ped)
     {
         bool isRescue = g_carryingPed && g_carryingPed->flags.isRescuePatient;
         bool isForensic = g_carryingPed && g_carryingPed->flags.isForensicBody;
-        auto button = window->AddButton((isRescue || isForensic) ? GetTranslatedText("t_put_in_police_car") : GetTranslatedText("put_ped_in_trunk"));
-        button->onClick->Add([window]() {
+        window->AddButton((isRescue || isForensic) ? GetTranslatedText("t_put_in_police_car") : GetTranslatedText("put_ped_in_trunk"), [window]() {
             window->Close();
 
             auto vehicle = GetClosestOpenTrunk();
@@ -262,8 +255,7 @@ void Escort::OpenCarryingPedOptions(Ped* ped)
     }
 
     {
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [window]() {
             window->Close();
         });
     }
@@ -409,19 +401,17 @@ void Escort::OnPlayerEnterVehicle()
 
     // Igual fluxo policial: menu para mandar entrar no banco de tras (nao auto / nao motorista)
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        ped->flags.isRescuePatient ? "Paciente" : GetTranslatedText("window_escort"));
+        ped->flags.isRescuePatient ? "Paciente" : GetTranslatedText("window_escort"), "");
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_put_in_back_seat"));
-        button->onClick->Add([window, ped, vehicle]() {
+        window->AddButton(GetTranslatedText("t_put_in_back_seat"), [window, ped, vehicle]() {
             window->Close();
             if (!ped || !Peds::IsValid(ped) || !vehicle || !Vehicles::IsValid(vehicle)) return;
             EscortPutPedInVehicleBackSeat(ped, vehicle);
         });
     }
     {
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [window]() {
             window->Close();
         });
     }
@@ -608,38 +598,34 @@ void Escort::OpenRemoveTrunkPedMenu(Vehicle* vehicle)
     const int n = (int)vehicle->trunk->GetPedsInTrunk().size();
 
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("window_trunk_remove"));
+        GetTranslatedText("window_trunk_remove"), "");
 
     // Viatura de conducao / ambulancia com gente no porta-malas: precisa poder MANDAR a viatura embora
     // (antes so aparecia "tirar do porta-malas" e nao dava para levar o individuo)
     if (vehicle->flags.isTransportUnit)
     {
         bool isAmbulance = (vehicle->GetModelId() == 416);
-        auto button = window->AddButton(isAmbulance ? GetTranslatedText("t_take_patient") : GetTranslatedText("t_take_suspect"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(isAmbulance ? GetTranslatedText("t_take_patient") : GetTranslatedText("t_take_suspect"), [window, vehicle]() {
             window->Close();
             Escort::TransportTakeAndLeave(vehicle);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_remove_criminal"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_remove_criminal"), [window, vehicle]() {
             window->Close();
             Escort::RemoveTrunkPedAndCarry(vehicle);
         });
     }
     if (n >= 2)
     {
-        auto button = window->AddButton(GetTranslatedText("t_remove_both"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_remove_both"), [window, vehicle]() {
             window->Close();
             Escort::RemoveBothTrunkPedsAndCarry(vehicle);
         });
     }
     {
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() { window->Close(); });
+        window->AddButton("~r~" + GetTranslatedText("close"), [window]() { window->Close(); });
     }
 }
 
@@ -677,27 +663,25 @@ void Escort::OpenTransportSelectMenu(Ped* criminal)
         return;
     }
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_transport"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_transport"), "");
 
     if (PoliceVehicles::transportVehicles.empty())
     {
-        window->AddText(GetTranslatedText("t_no_car_in_transport_folder"));
+        window->AddItem(GetTranslatedText("t_no_car_in_transport_folder"));
     }
     else
     {
         for (size_t i = 0; i < PoliceVehicles::transportVehicles.size(); i++)
         {
             PoliceVehicleData* unit = &PoliceVehicles::transportVehicles[i];
-            auto button = window->AddButton(unit->name.empty() ? (GetTranslatedText("t_police_car_number_prefix") + std::to_string(unit->vehicleModelId)) : unit->name);
-            button->onClick->Add([window, unit, criminal]() {
+            window->AddButton(unit->name.empty() ? (GetTranslatedText("t_police_car_number_prefix") + std::to_string(unit->vehicleModelId)) : unit->name, [window, unit, criminal]() {
                 window->Close();
                 Escort::SpawnTransportUnit(unit, criminal);
             });
         }
     }
 
-    auto btnClose = window->AddButton("~y~" + GetTranslatedText("close"));
-    btnClose->onClick->Add([window]() { window->Close(); });
+    window->AddButton("~y~" + GetTranslatedText("close"), [window]() { window->Close(); });
 }
 
 void Escort::SpawnTransportUnit(PoliceVehicleData* unit, Ped* criminal)
@@ -861,7 +845,7 @@ void Escort::SpawnTransportUnit(PoliceVehicleData* unit, Ped* criminal)
                     if (distC <= want)
                         return SCRIPT_SUCCESS;
 
-                    const int dt = menuSZK ? menuSZK->deltaTime : 50;
+                    const int dt = menuSZK ? g_deltaTime : 50;
 
                     // Perto do no da rua mas ainda longe do individuo: acelera um pouco e chega mais perto,
                     // dirigindo ate a posicao real dele (reemite no maximo 1x a cada 2 s, sem spam)
@@ -1052,16 +1036,14 @@ void Escort::OpenTransportVehicleMenu(Vehicle* vehicle)
 
     bool isAmbulance = (vehicle->GetModelId() == 416);
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        isAmbulance ? "Ambulancia" : "Viatura de conducao");
+        isAmbulance ? "Ambulancia" : "Viatura de conducao", "");
 
-    auto btnLevar = window->AddButton(isAmbulance ? GetTranslatedText("t_take_patient") : GetTranslatedText("t_take_suspect"));
-    btnLevar->onClick->Add([window, vehicle]() {
+    window->AddButton(isAmbulance ? GetTranslatedText("t_take_patient") : GetTranslatedText("t_take_suspect"), [window, vehicle]() {
         window->Close();
         Escort::TransportTakeAndLeave(vehicle);
     });
 
-    auto btnClose = window->AddButton("~y~" + GetTranslatedText("close"));
-    btnClose->onClick->Add([window]() { window->Close(); });
+    window->AddButton("~y~" + GetTranslatedText("close"), [window]() { window->Close(); });
 }
 
 void Escort::TransportLeave(Vehicle* vehicle, bool hadSuspect)

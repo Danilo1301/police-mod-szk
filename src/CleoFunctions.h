@@ -608,7 +608,7 @@ inline int GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT(int car, int seatId)
 #if defined(__LP64__) || defined(__aarch64__)
     if (menuSZK)
     {
-        void* veh = menuSZK->GetCVehicleFromRef(car);
+        void* veh = GetVehicleFromRef(car);
         if (!veh) return 0;
         const size_t kPassengersOff = 0x5A8;          // CVehicle::pPassengers[8] (libGTASA_64_imodisa.h)
         // V227: o pool de peds e CPool<CPed,CCopPed> => cada slot tem sizeof(CCopPed)=0x9C8 (nao sizeof(CPed)=0x988).
@@ -623,7 +623,7 @@ inline int GET_ACTOR_HANDLE_FROM_CAR_PASSENGER_SEAT(int car, int seatId)
         if (!SZK_SafeRead((const void*)occ, &vt, sizeof(vt)) || vt == 0) return 0;   // ponteiro invalido/liberado
         // Mesmo pool de peds => diferenca para o ped do jogador e multiplo exato de sizeof(CPed) e fica perto dele
         const int pl = GET_PLAYER_ACTOR(0);
-        void* plPed = (pl > 0) ? menuSZK->GetCPedFromRef(pl) : nullptr;
+        void* plPed = (pl > 0) ? GetPedFromRef(pl) : nullptr;
         if (plPed)
         {
             const intptr_t diff = (intptr_t)occ - (intptr_t)(uintptr_t)plPed;

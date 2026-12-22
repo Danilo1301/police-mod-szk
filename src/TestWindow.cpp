@@ -43,11 +43,10 @@ void TestWindow::OpenWindow()
     // Garante que o menu mostra o que esta salvo no ini
     modData->LoadSettings();
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText("t_police_mod_tests"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText("t_police_mod_tests"), "");
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_equip"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_equip"), [window]() {
             window->Close();
 
             g_onService = true;
@@ -57,8 +56,7 @@ void TestWindow::OpenWindow()
 
     // Computador de bordo: so o botao do menu proprio (X/Y/tamanho ficam la dentro)
     {
-        auto boardBtn = window->AddButton(GetTranslatedText("t_board_computer") + " (+)");
-        boardBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_board_computer") + " (+)", [window]() {
             window->Close();
             BoardComputer::OpenMenu();
         });
@@ -68,9 +66,8 @@ void TestWindow::OpenWindow()
     {
         static int serviceInt = 0;
         serviceInt = g_onService ? 1 : 0;
-        auto item = window->AddIntRange(GetTranslatedText("t_duty_off_on"), &serviceInt, 0, 1);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_duty_off_on"), &serviceInt, 0, 1, 1);
+        item->onValueChange->Add([]() {
             g_onService = (serviceInt == 1);
             if (g_onService)
                 BottomMessage::SetMessage(GetTranslatedText("t_on_duty_callouts_active"), 2500);
@@ -85,9 +82,8 @@ void TestWindow::OpenWindow()
 
     // Estilo: 0=Padrao 1=Novo 2=Ambos  — IntRange le o valor real (SetOptionIndex do MenuSZK falha)
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_style"), &CALLOUT_UI_STYLE, 0, 2);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_style"), &CALLOUT_UI_STYLE, 0, 2, 1);
+        item->onValueChange->Add([]() {
             if (CALLOUT_UI_STYLE < 0) CALLOUT_UI_STYLE = 0;
             if (CALLOUT_UI_STYLE > 2) CALLOUT_UI_STYLE = 2;
             modData->SaveSettings();
@@ -98,9 +94,8 @@ void TestWindow::OpenWindow()
 
     // Estilo consulta (revista/RG/CNH/veiculo/bafometro)
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_query_style"), &FRISK_UI_STYLE, 0, 2);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_query_style"), &FRISK_UI_STYLE, 0, 2, 1);
+        item->onValueChange->Add([]() {
             if (FRISK_UI_STYLE < 0) FRISK_UI_STYLE = 0;
             if (FRISK_UI_STYLE > 2) FRISK_UI_STYLE = 2;
             modData->SaveSettings();
@@ -111,9 +106,8 @@ void TestWindow::OpenWindow()
 
     // Max de pop-ups simultaneos (1..5)
     {
-        auto item = window->AddIntRange("Max pop-ups", &FRISK_UI_MAX_POPUPS, 1, 5);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions("Max pop-ups", &FRISK_UI_MAX_POPUPS, 1, 5, 1);
+        item->onValueChange->Add([]() {
             if (FRISK_UI_MAX_POPUPS < 1) FRISK_UI_MAX_POPUPS = 1;
             if (FRISK_UI_MAX_POPUPS > 5) FRISK_UI_MAX_POPUPS = 5;
             modData->SaveSettings();
@@ -123,9 +117,8 @@ void TestWindow::OpenWindow()
 
     // Espaco entre pop-ups (0..50)
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_popup_spacing_option"), &FRISK_UI_POPUP_GAP, 0, 50);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_popup_spacing_option"), &FRISK_UI_POPUP_GAP, 0, 50, 1);
+        item->onValueChange->Add([]() {
             if (FRISK_UI_POPUP_GAP < 0) FRISK_UI_POPUP_GAP = 0;
             if (FRISK_UI_POPUP_GAP > 50) FRISK_UI_POPUP_GAP = 50;
             modData->SaveSettings();
@@ -139,9 +132,8 @@ void TestWindow::OpenWindow()
         popupDurationSec = FRISK_UI_DURATION_MS / 1000;
         if (popupDurationSec < 3) popupDurationSec = 3;
         if (popupDurationSec > 60) popupDurationSec = 60;
-        auto item = window->AddIntRange(GetTranslatedText("t_popup_time_seconds"), &popupDurationSec, 3, 60);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_popup_time_seconds"), &popupDurationSec, 3, 60, 1);
+        item->onValueChange->Add([]() {
             FRISK_UI_DURATION_MS = popupDurationSec * 1000;
             modData->SaveSettings();
             BottomMessage::SetMessage(GetTranslatedText("t_popup_time") + std::to_string(popupDurationSec) + "s", 2000);
@@ -156,9 +148,8 @@ void TestWindow::OpenWindow()
         durationSec = CALLOUT_UI_DURATION_MS / 1000;
         if (durationSec < 3) durationSec = 3;
         if (durationSec > 60) durationSec = 60;
-        auto item = window->AddIntRange(GetTranslatedText("t_notice_time_seconds"), &durationSec, 3, 60);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_notice_time_seconds"), &durationSec, 3, 60, 1);
+        item->onValueChange->Add([]() {
             CALLOUT_UI_DURATION_MS = durationSec * 1000;
             modData->SaveSettings();
             BottomMessage::SetMessage(GetTranslatedText("t_notice_time") + std::to_string(durationSec) + "s", 2000);
@@ -169,9 +160,8 @@ void TestWindow::OpenWindow()
     {
         static int lastPosX = 0;
         lastPosX = CALLOUT_UI_POS_X;
-        auto item = window->AddIntRange(GetTranslatedText("t_callout_pos_x"), &CALLOUT_UI_POS_X, -50000, 50000);
-        item->addBy = 10;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_callout_pos_x"), &CALLOUT_UI_POS_X, -50000, 50000, 10);
+        item->onValueChange->Add([]() {
             int cur = CALLOUT_UI_POS_X;
             if (cur == lastPosX + 1)
                 CALLOUT_UI_POS_X = lastPosX + 10;
@@ -191,9 +181,8 @@ void TestWindow::OpenWindow()
     {
         static int lastPosZ = 0;
         lastPosZ = CALLOUT_UI_POS_Y;
-        auto item = window->AddIntRange(GetTranslatedText("t_callout_pos_z"), &CALLOUT_UI_POS_Y, -50000, 50000);
-        item->addBy = 10;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_callout_pos_z"), &CALLOUT_UI_POS_Y, -50000, 50000, 10);
+        item->onValueChange->Add([]() {
             int cur = CALLOUT_UI_POS_Y;
             if (cur == lastPosZ + 1)
                 CALLOUT_UI_POS_Y = lastPosZ + 10;
@@ -210,9 +199,8 @@ void TestWindow::OpenWindow()
 
     // Tamanho
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_callout_size"), &CALLOUT_UI_SIZE, 0, 100);
-        item->addBy = 5;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_callout_size"), &CALLOUT_UI_SIZE, 0, 100, 5);
+        item->onValueChange->Add([]() {
             modData->SaveSettings();
             DispatchPanel::ApplyLayout();
         });
@@ -220,9 +208,8 @@ void TestWindow::OpenWindow()
 
     // Animacao: 0=Off 1=Cima 2=Baixo 3=Esq 4=Dir 5=Fade
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_animation"), &CALLOUT_UI_ANIM, 0, 5);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_animation"), &CALLOUT_UI_ANIM, 0, 5, 1);
+        item->onValueChange->Add([]() {
             if (CALLOUT_UI_ANIM < 0) CALLOUT_UI_ANIM = 0;
             if (CALLOUT_UI_ANIM > 5) CALLOUT_UI_ANIM = 5;
             modData->SaveSettings();
@@ -235,9 +222,8 @@ void TestWindow::OpenWindow()
     {
         static int lastAnimMs = 0;
         lastAnimMs = CALLOUT_UI_ANIM_MS;
-        auto item = window->AddIntRange(GetTranslatedText("t_animation_time_ms"), &CALLOUT_UI_ANIM_MS, 100, 1500);
-        item->addBy = 50;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_animation_time_ms"), &CALLOUT_UI_ANIM_MS, 100, 1500, 50);
+        item->onValueChange->Add([]() {
             int cur = CALLOUT_UI_ANIM_MS;
             if (cur == lastAnimMs + 1)
                 CALLOUT_UI_ANIM_MS = lastAnimMs + 50;
@@ -256,9 +242,8 @@ void TestWindow::OpenWindow()
 
     // Badge codigo: 0=911 1=190 2=192 3=193 4=197 5=153
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_badge_code"), &CALLOUT_UI_BADGE_CODE, 0, CALLOUT_UI_BADGE_CODE_COUNT - 1);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_badge_code"), &CALLOUT_UI_BADGE_CODE, 0, CALLOUT_UI_BADGE_CODE_COUNT - 1, 1);
+        item->onValueChange->Add([]() {
             if (CALLOUT_UI_BADGE_CODE < 0) CALLOUT_UI_BADGE_CODE = 0;
             if (CALLOUT_UI_BADGE_CODE >= CALLOUT_UI_BADGE_CODE_COUNT) CALLOUT_UI_BADGE_CODE = CALLOUT_UI_BADGE_CODE_COUNT - 1;
             modData->SaveSettings();
@@ -268,13 +253,11 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto item = window->AddIntRange(GetTranslatedText("t_callout_id_label"), &calloutIndex, 0, CalloutRegistry::m_callouts.size() - 1);
-        item->addBy = 1;
+        auto item = window->AddIntOptions(GetTranslatedText("t_callout_id_label"), &calloutIndex, 0, CalloutRegistry::m_callouts.size() - 1, 1);
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("callout_spawn"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("callout_spawn"), [window]() {
             window->Close();
 
             auto callouts = CalloutRegistry::m_callouts;
@@ -285,8 +268,7 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_freeze_criminals"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_freeze_criminals"), [window]() {
             window->Close();
 
             auto vehicles = Chase::vehiclesInChase;
@@ -302,8 +284,7 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_spawn_dangerous_ped"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_spawn_dangerous_ped"), [window]() {
             window->Close();
             
             BottomMessage::SetMessage(GetTranslatedText("t_spawning_pedestrian_that_reacts"), 3000);
@@ -324,8 +305,7 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_accept_callout"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_accept_callout"), [window]() {
             window->Close();
             
             Callouts::AcceptCallout();
@@ -333,8 +313,7 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_partner"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_partner"), [window]() {
             window->Close();
             
             Partners::CreateSpawnPartnerMenu();
@@ -342,8 +321,7 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_create_chase_car"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_create_chase_car"), [window]() {
             window->Close();
             
             ModelLoader::AddModelToLoad(404);
@@ -373,20 +351,17 @@ void TestWindow::OpenWindow()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_gas"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_gas"), [window]() {
             window->Close();
             GasolineSystem::OpenTestMenu();
         });
 
-        button = window->AddButton(GetTranslatedText("t_credits"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_credits"), [window]() {
             window->Close();
             GasolineSystem::OpenCreditosMenu();
         });
 
-        button = window->AddButton(GetTranslatedText("t_refuel"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_refuel"), [window]() {
             window->Close();
             FuelAttendant::OpenFuelTestMenu();   // V233: submenu (abastecer + configurar NPC abastecer)
         });
@@ -398,18 +373,18 @@ void TestWindow::OpenWindow()
     // Distancia da viatura de conduzir: Padrao (nao altera nada) / 3 / 5 / 7 / 10 metros do individuo
     {
         auto opt = window->AddOptions(GetTranslatedText("t_transport_car_distance"));
-        opt->AddOption(GetTranslatedText("t_default"), 0);
-        opt->AddOption("3 m", 3);
-        opt->AddOption("5 m", 5);
-        opt->AddOption("7 m", 7);
-        opt->AddOption("10 m", 10);
+        opt->AddOption(0, GetTranslatedText("t_default"));
+        opt->AddOption(3, "3 m");
+        opt->AddOption(5, "5 m");
+        opt->AddOption(7, "7 m");
+        opt->AddOption(10, "10 m");
         int idx = 0;
         if (TRANSPORT_STOP_DISTANCE == 3) idx = 1;
         else if (TRANSPORT_STOP_DISTANCE == 5) idx = 2;
         else if (TRANSPORT_STOP_DISTANCE == 7) idx = 3;
         else if (TRANSPORT_STOP_DISTANCE == 10) idx = 4;
         opt->SetOptionIndex(idx);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             TRANSPORT_STOP_DISTANCE = opt->GetCurrentOptionValue();
             modData->SaveSettings();
         });
@@ -419,10 +394,10 @@ void TestWindow::OpenWindow()
         static int autoBackup = 1;
         autoBackup = AUTO_BACKUP_ENABLED;
         auto opt = window->AddOptions(GetTranslatedText("t_auto_backup"));
-        opt->AddOption("Off", 0);
-        opt->AddOption("On", 1);
+        opt->AddOption(0, "Off");
+        opt->AddOption(1, "On");
         opt->SetOptionIndex(AUTO_BACKUP_ENABLED != 0 ? 1 : 0);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             AUTO_BACKUP_ENABLED = opt->GetCurrentOptionValue();
             if (AUTO_BACKUP_ENABLED != 0) AUTO_BACKUP_ENABLED = 1;
             modData->SaveSettings();
@@ -437,10 +412,10 @@ void TestWindow::OpenWindow()
         
     {
         auto opt = window->AddOptions(GetTranslatedText("t_mute_voice_check_vehicle"));
-        opt->AddOption("Off", 0);
-        opt->AddOption("On", 1);
+        opt->AddOption(0, "Off");
+        opt->AddOption(1, "On");
         opt->SetOptionIndex(SILENCE_VEHICLE_CHECK_VOICE != 0 ? 1 : 0);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             SILENCE_VEHICLE_CHECK_VOICE = opt->GetCurrentOptionValue();
             if (SILENCE_VEHICLE_CHECK_VOICE != 0) SILENCE_VEHICLE_CHECK_VOICE = 1;
             modData->SaveSettings();
@@ -450,11 +425,11 @@ void TestWindow::OpenWindow()
 
         {
             auto opt = window->AddOptions(GetTranslatedText("t_gps_auto_callout"));
-            opt->AddOption("Off", 0);
-            opt->AddOption("On", 1);
-            opt->AddOption("On 2", 2);
+            opt->AddOption(0, "Off");
+            opt->AddOption(1, "On");
+            opt->AddOption(2, "On 2");
             opt->SetOptionIndex(GPS_AUTO_ROUTE_ENABLED == 2 ? 2 : (GPS_AUTO_ROUTE_ENABLED != 0 ? 1 : 0));
-            opt->onOptionChange->Add([opt]() {
+            opt->onValueChange->Add([opt]() {
                 int v = opt->GetCurrentOptionValue();
                 GPS_AUTO_ROUTE_ENABLED = (v == 2) ? 2 : (v != 0 ? 1 : 0);
                 modData->SaveSettings();
@@ -478,10 +453,10 @@ void TestWindow::OpenWindow()
 
         {
             auto opt = window->AddOptions(GetTranslatedText("t_msg_ran_stopped"));
-            opt->AddOption("Off", 0);
-            opt->AddOption("On", 1);
+            opt->AddOption(0, "Off");
+            opt->AddOption(1, "On");
             opt->SetOptionIndex(SHOW_RUN_STOP_MESSAGES != 0 ? 1 : 0);
-            opt->onOptionChange->Add([opt]() {
+            opt->onValueChange->Add([opt]() {
                 SHOW_RUN_STOP_MESSAGES = opt->GetCurrentOptionValue() != 0 ? 1 : 0;
                 modData->SaveSettings();
             });
@@ -490,36 +465,32 @@ void TestWindow::OpenWindow()
         {
             // V98: liga/desliga TODAS as mensagens na tela (padrao On = mostrando)
             auto opt = window->AddOptions(GetTranslatedText("t_screen_messages"));
-            opt->AddOption("Off", 0);
-            opt->AddOption("On", 1);
+            opt->AddOption(0, "Off");
+            opt->AddOption(1, "On");
             opt->SetOptionIndex(SHOW_SCREEN_MESSAGES != 0 ? 1 : 0);
-            opt->onOptionChange->Add([opt]() {
+            opt->onValueChange->Add([opt]() {
                 SHOW_SCREEN_MESSAGES = opt->GetCurrentOptionValue() != 0 ? 1 : 0;
                 if (!SHOW_SCREEN_MESSAGES) { BottomMessage::ClearMessages(); TopMessage::ClearMessage(); }
                 modData->SaveSettings();
             });
         }
 
-        auto reanBtn = window->AddButton(GetTranslatedText("t_reanimate_position"));
-        reanBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_reanimate_position"), [window]() {
             window->Close();
             TestWindow::OpenReanimatePosMenu();
         });
 
-        auto delegBtn = window->AddButton(GetTranslatedText("t_set_police_station"));
-        delegBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_set_police_station"), [window]() {
             window->Close();
             TestWindow::OpenDelegaciaListMenu();
         });
 
-        auto hospBtn = window->AddButton(GetTranslatedText("t_set_hospital"));
-        hospBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_set_hospital"), [window]() {
             window->Close();
             TestWindow::OpenHospitalListMenu();
         });
 
-        auto gasBtn = window->AddButton(GetTranslatedText("t_set_gas_station"));
-        gasBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_set_gas_station"), [window]() {
             window->Close();
             TestWindow::OpenGasStationListMenu();
         });
@@ -527,39 +498,35 @@ void TestWindow::OpenWindow()
         {
             static int stationBlip3d = 1;
             stationBlip3d = SHOW_BLIP_3D_STATION != 0 ? 1 : 0;
-            auto item = window->AddIntRange(GetTranslatedText("t_show_police_station_3d_blip"), &stationBlip3d, 0, 1);
-            item->addBy = 1;
-            item->onOptionChange->Add([]() {
+            auto item = window->AddIntOptions(GetTranslatedText("t_show_police_station_3d_blip"), &stationBlip3d, 0, 1, 1);
+            item->onValueChange->Add([]() {
                 SHOW_BLIP_3D_STATION = (stationBlip3d == 1) ? 1 : 0;
                 modData->SaveSettings();
             });
         }
 
-        auto auxBtn = window->AddButton(GetTranslatedText("t_auxiliary_functions"));
-        auxBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_auxiliary_functions"), [window]() {
             window->Close();
             TestWindow::OpenAuxFunctionsMenu();
         });
 
-        auto qthCfgBtn = window->AddButton(GetTranslatedText("t_location_settings") + " (+)");
-        qthCfgBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_location_settings") + " (+)", [window]() {
             window->Close();
             TestWindow::OpenQTHConfigMenu();
         });
 
         {
             auto heliMsg = window->AddOptions(GetTranslatedText("t_heli_messages"));
-            heliMsg->AddOption(GetTranslatedText("t_off"), 0);
-            heliMsg->AddOption(GetTranslatedText("t_on"), 1);
+            heliMsg->AddOption(0, GetTranslatedText("t_off"));
+            heliMsg->AddOption(1, GetTranslatedText("t_on"));
             heliMsg->SetOptionIndex(HELI_MESSAGES_ENABLED != 0 ? 1 : 0);
-            heliMsg->onOptionChange->Add([heliMsg]() {
+            heliMsg->onValueChange->Add([heliMsg]() {
                 HELI_MESSAGES_ENABLED = heliMsg->GetCurrentOptionValue() == 1 ? 1 : 0;
                 modData->SaveSettings();
             });
         }
 
-        auto widgetsBtn = window->AddButton(GetTranslatedText("t_widgets"));
-        widgetsBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widgets"), [window]() {
             window->Close();
             TestWindow::OpenWidgetsMenu();
         });
@@ -569,9 +536,8 @@ void TestWindow::OpenWindow()
     {
         static int towSirenInt = 1;
         towSirenInt = TOW_TRUCK_SIREN ? 1 : 0;
-        auto item = window->AddIntRange(GetTranslatedText("t_tow_siren_option"), &towSirenInt, 0, 1);
-        item->addBy = 1;
-        item->onOptionChange->Add([]() {
+        auto item = window->AddIntOptions(GetTranslatedText("t_tow_siren_option"), &towSirenInt, 0, 1, 1);
+        item->onValueChange->Add([]() {
             TOW_TRUCK_SIREN = (towSirenInt == 1);
             modData->SaveSettings();
             BottomMessage::SetMessage(TOW_TRUCK_SIREN
@@ -581,58 +547,51 @@ void TestWindow::OpenWindow()
     }
 
         // Teste: Parceiros (widget + extras "parceiro sair da viatura")
-        auto partnersTestBtn = window->AddButton(GetTranslatedText("t_test_partners"));
-        partnersTestBtn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_test_partners"), [window]() {
             window->Close();
             PartnersWidgetSystem::OpenTestPartnersMenu();
         });
     }
 {
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [window]() {
             modData->SaveSettings();
             window->Close();
         });
     }
 
     {
-        auto btnPos = window->AddButton(GetTranslatedText("t_window_start_position"));
-        btnPos->onClick->Add([window]()
+        window->AddButton(GetTranslatedText("t_window_start_position"), [window]()
         {
             static int posX = 480;
             static int posY = 680;
             posX = (int)g_defaultMenuPosition.x;
             posY = (int)g_defaultMenuPosition.y;
-            auto w = menuSZK->CreateWindow((float)posX, (float)posY, 700, GetTranslatedText("t_windows_position"));
+            auto w = menuSZK->CreateWindow((float)posX, (float)posY, 700, GetTranslatedText("t_windows_position"), "");
             if (!w) return;
-            auto info1 = w->AddText(GetTranslatedText("t_windows_position_help"));
+            auto info1 = w->AddItem(GetTranslatedText("t_windows_position_help"));
             (void)info1;
-            auto rx = w->AddIntRange(GetTranslatedText("t_position_x"), &posX, 0, 1200);
+            auto rx = w->AddIntOptions(GetTranslatedText("t_position_x"), &posX, 0, 1200, 10);
             if (rx) {
-                rx->addBy = 10;
-                rx->onOptionChange->Add([]() {
+                rx->onValueChange->Add([]() {
                     g_defaultMenuPosition.x = (float)posX;
                 });
             }
-            auto ry = w->AddIntRange(GetTranslatedText("t_position_y"), &posY, 0, 1200);
+            auto ry = w->AddIntOptions(GetTranslatedText("t_position_y"), &posY, 0, 1200, 10);
             if (ry) {
-                ry->addBy = 10;
-                ry->onOptionChange->Add([]() {
+                ry->onValueChange->Add([]() {
                     g_defaultMenuPosition.y = (float)posY;
                 });
             }
             static int posScale = 100;
             posScale = (int)g_defaultMenuScale;
-            auto rw = w->AddIntRange(GetTranslatedText("t_window_size_percent"), &posScale, 50, 150);
+            auto rw = w->AddIntOptions(GetTranslatedText("t_window_size_percent"), &posScale, 50, 150, 10);
             if (rw) {
-                rw->addBy = 10;
-                rw->onOptionChange->Add([]() {
+                rw->onValueChange->Add([]() {
                     g_defaultMenuScale = (float)posScale;
                     ApplyDefaultMenuScale();
                 });
             }
-            auto save = w->AddButton(GetTranslatedText("t_save_to_settings"));
-            if (save) save->onClick->Add([w]() {
+            w->AddButton(GetTranslatedText("t_save_to_settings"), [w]() {
                 g_defaultMenuPosition.x = (float)posX;
                 g_defaultMenuPosition.y = (float)posY;
                 g_defaultMenuScale = (float)posScale;
@@ -640,8 +599,7 @@ void TestWindow::OpenWindow()
                 if (modData) modData->SaveSettings();
                 if (w) w->Close();
             });
-            auto close = w->AddButton(GetTranslatedText("t_close_red"));
-            if (close) close->onClick->Add([w]() { if (w) w->Close(); });
+            w->AddButton(GetTranslatedText("t_close_red"), [w]() { if (w) w->Close(); });
         });
     }
 
@@ -654,26 +612,24 @@ void TestWindow::OpenWindow()
 void TestWindow::OpenQTHConfigMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_location_settings"));
+        GetTranslatedText("t_location_settings"), "");
 
     auto opt = window->AddOptions(GetTranslatedText("t_location_priority"));
-    opt->AddOption(GetTranslatedText("t_off"), 0);
-    opt->AddOption(GetTranslatedText("t_on"), 1);
+    opt->AddOption(0, GetTranslatedText("t_off"));
+    opt->AddOption(1, GetTranslatedText("t_on"));
     opt->SetOptionIndex(QTH_PRIORITY_ENABLED != 0 ? 1 : 0);
-    opt->onOptionChange->Add([opt]() {
+    opt->onValueChange->Add([opt]() {
         QTH_PRIORITY_ENABLED = opt->GetCurrentOptionValue() == 1 ? 1 : 0;
         modData->SaveSettings();
         BottomMessage::SetMessage(GetTranslatedText(QTH_PRIORITY_ENABLED ? "t_location_priority_on" : "t_location_priority_off"), 2000);
     });
 
-    auto choose = window->AddButton(GetTranslatedText("t_location_choose_vehicles") + " (+)");
-    choose->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_location_choose_vehicles") + " (+)", [window]() {
         window->Close();
         TestWindow::OpenQTHUnitCategoryMenu();
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         TestWindow::OpenWindow();
     });
@@ -682,22 +638,19 @@ void TestWindow::OpenQTHConfigMenu()
 void TestWindow::OpenQTHUnitCategoryMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_location_choose_vehicles"));
+        GetTranslatedText("t_location_choose_vehicles"), "");
 
-    auto ground = window->AddButton(GetTranslatedText("t_backup_police_cars"));
-    ground->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_backup_police_cars"), [window]() {
         window->Close();
         TestWindow::OpenQTHUnitList(false);
     });
 
-    auto aerial = window->AddButton(GetTranslatedText("t_backup_air_units"));
-    aerial->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_backup_air_units"), [window]() {
         window->Close();
         TestWindow::OpenQTHUnitList(true);
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         TestWindow::OpenQTHConfigMenu();
     });
@@ -706,23 +659,22 @@ void TestWindow::OpenQTHUnitCategoryMenu()
 void TestWindow::OpenQTHUnitList(bool aerial)
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText(aerial ? "t_backup_air_units" : "t_backup_police_cars"));
+        GetTranslatedText(aerial ? "t_backup_air_units" : "t_backup_police_cars"), "");
 
     auto& units = aerial ? PoliceVehicles::helicopters : PoliceVehicles::vehicles;
     for (auto& unit : units)
     {
         PoliceVehicleData unitCopy = unit;
         auto opt = window->AddOptions(unit.name);
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(BackupUnits::IsQTHPriorityUnit(unitCopy) ? 1 : 0);
-        opt->onOptionChange->Add([opt, unitCopy]() {
+        opt->onValueChange->Add([opt, unitCopy]() {
             BackupUnits::SetQTHPriorityUnit(unitCopy, opt->GetCurrentOptionValue() == 1);
         });
     }
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         TestWindow::OpenQTHUnitCategoryMenu();
     });
@@ -730,21 +682,20 @@ void TestWindow::OpenQTHUnitList(bool aerial)
 
 void TestWindow::OpenAuxFunctionsMenu()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_auxiliary_functions"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_auxiliary_functions"), "");
 
     {
         auto opt = window->AddOptions(GetTranslatedText("t_tip_police_car_chases"));
-        opt->AddOption("Off", 0);
-        opt->AddOption("On", 1);
+        opt->AddOption(0, "Off");
+        opt->AddOption(1, "On");
         opt->SetOptionIndex(AUX_CHASE_JOIN != 0 ? 1 : 0);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             AUX_CHASE_JOIN = opt->GetCurrentOptionValue() != 0 ? 1 : 0;
             modData->SaveSettings();
         });
     }
 
-    auto back = window->AddButton(GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_back"), [window]() {
         window->Close();
         TestWindow::OpenWindow();
     });
@@ -752,82 +703,71 @@ void TestWindow::OpenAuxFunctionsMenu()
 
 void TestWindow::OpenWidgetsMenu()
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText("t_widgets"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText("t_widgets"), "");
 
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_pullover"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_pullover"), [window]() {
             window->Close();
             TestWindow::OpenWidgetConfigMenu(0);
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_radio"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_radio"), [window]() {
             window->Close();
             TestWindow::OpenWidgetConfigMenu(1);
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_extraf1"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_extraf1"), [window]() {
             window->Close();
             ExtraFunc1System::OpenConfigMenu();
         });
 
         {
-            auto bp = window->AddButton(GetTranslatedText("t_partners"));
-            bp->onClick->Add([window]() {
+            window->AddButton(GetTranslatedText("t_partners"), [window]() {
                 window->Close();
                 PartnersWidgetSystem::OpenConfigMenu();
             });
         }
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_lights"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_lights"), [window]() {
             window->Close();
             LightsLockDoorSystem::OpenLightsMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_lockdoor"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_lockdoor"), [window]() {
             window->Close();
             LightsLockDoorSystem::OpenLockDoorMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_motor"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_motor"), [window]() {
             window->Close();
             MotorSystem::OpenMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_panel_bg"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_panel_bg"), [window]() {
             window->Close();
             PanelBackgroundSystem::OpenConfigMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_group_move"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_group_move"), [window]() {
             window->Close();
             TestWindow::OpenGroupMoveSelectMenu();
         });
     }
 {
-        auto b = window->AddButton(GetTranslatedText("t_seatbelt_title"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_seatbelt_title"), [window]() {
             window->Close();
             SeatbeltSystem::OpenSeatbeltMenu();
         });
     }
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             window->Close();
             TestWindow::OpenWindow();
         });
@@ -840,7 +780,7 @@ void TestWindow::OpenWidgetConfigMenu(int which)
     if (modData) modData->LoadSettings();
 
     const char* titleKey = (which == 0) ? "t_widget_pullover" : "t_widget_radio";
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText(titleKey));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, GetTranslatedText(titleKey), "");
 
     auto stepApply = [](int* value, int* last) {
         int step = WIDGET_MENU_STEP;
@@ -862,25 +802,22 @@ void TestWindow::OpenWidgetConfigMenu(int which)
     }
     lx = x; ly = y; lsz = sz;
 
-    auto ix = window->AddIntRange("X", &x, -2000, 4000);
-    ix->addBy = 1;
-    ix->onOptionChange->Add([stepApply, which]() {
+    auto ix = window->AddIntOptions("X", &x, -2000, 4000, 1);
+    ix->onValueChange->Add([stepApply, which]() {
         stepApply(&x, &lx);
         if (which == 0) WIDGET_PULLOVER_X = (float)x;
         else WIDGET_RADIO_X = (float)x;
         PoliceMod::RecreateWidgets();
     });
-    auto iy = window->AddIntRange("Y", &y, -2000, 4000);
-    iy->addBy = 1;
-    iy->onOptionChange->Add([stepApply, which]() {
+    auto iy = window->AddIntOptions("Y", &y, -2000, 4000, 1);
+    iy->onValueChange->Add([stepApply, which]() {
         stepApply(&y, &ly);
         if (which == 0) WIDGET_PULLOVER_Y = (float)y;
         else WIDGET_RADIO_Y = (float)y;
         PoliceMod::RecreateWidgets();
     });
-    auto isz = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_size"), &sz, 40, 400);
-    isz->addBy = 1;
-    isz->onOptionChange->Add([stepApply, which]() {
+    auto isz = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_size"), &sz, 40, 400, 1);
+    isz->onValueChange->Add([stepApply, which]() {
         stepApply(&sz, &lsz);
         if (sz < 40) sz = 40;
         if (sz > 400) sz = 400;
@@ -895,13 +832,13 @@ void TestWindow::OpenWidgetConfigMenu(int which)
         stepIdx = 0;
         for (int i = 0; i < 5; i++) if (vals[i] == WIDGET_MENU_STEP) stepIdx = i;
         auto opt = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-        opt->AddOption("1", 0);
-        opt->AddOption("5", 1);
-        opt->AddOption("10", 2);
-        opt->AddOption("20", 3);
-        opt->AddOption("50", 4);
+        opt->AddOption(0, "1");
+        opt->AddOption(1, "5");
+        opt->AddOption(2, "10");
+        opt->AddOption(3, "20");
+        opt->AddOption(4, "50");
         opt->SetOptionIndex(stepIdx);
-        opt->onOptionChange->Add([opt]() {
+        opt->onValueChange->Add([opt]() {
             int v = opt->GetCurrentOptionValue();
             int vals2[5] = {1, 5, 10, 20, 50};
             if (v >= 0 && v < 5) WIDGET_MENU_STEP = vals2[v];
@@ -909,8 +846,7 @@ void TestWindow::OpenWidgetConfigMenu(int which)
     }
 
     {
-        auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-        back->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             if (modData) modData->SaveSettings();
             PoliceMod::RecreateWidgets();
             window->Close();
@@ -953,14 +889,14 @@ void TestWindow::OpenGroupMoveSelectMenu()
 {
     static bool selLights = true, selLock = true, selMotor = true, selSeat = true, selBg = true;
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_widget_group_move"));
+        GetTranslatedText("t_widget_group_move"), "");
 
     auto addToggle = [window](const char* key, bool* flag) {
         auto opt = window->AddOptions(GetTranslatedText(key));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(*flag ? 1 : 0);
-        opt->onOptionChange->Add([opt, flag]() { *flag = opt->GetCurrentOptionValue() == 1; });
+        opt->onValueChange->Add([opt, flag]() { *flag = opt->GetCurrentOptionValue() == 1; });
     };
     addToggle("t_widget_lights", &selLights);
     addToggle("t_widget_lockdoor", &selLock);
@@ -968,19 +904,17 @@ void TestWindow::OpenGroupMoveSelectMenu()
     addToggle("t_seatbelt_title", &selSeat);
     addToggle("t_widget_panel_bg", &selBg);
 
-    auto go = window->AddButton(GetTranslatedText("t_widget_group_move_go"));
-    go->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_widget_group_move_go"), [window]() {
         window->Close();
         TestWindow::OpenGroupMoveEditMenu(selLights, selLock, selMotor, selSeat, selBg);
     });
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() { window->Close(); TestWindow::OpenWidgetsMenu(); });
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() { window->Close(); TestWindow::OpenWidgetsMenu(); });
 }
 
 void TestWindow::OpenGroupMoveEditMenu(bool lights, bool lock, bool motor, bool seat, bool bg)
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_widget_group_move"));
+        GetTranslatedText("t_widget_group_move"), "");
 
     // baselines
     static float baseLX=0, baseLY=0, baseKX=0, baseKY=0, baseMX=0, baseMY=0, baseSX=0, baseSY=0, baseBX=0, baseBY=0;
@@ -1018,32 +952,28 @@ void TestWindow::OpenGroupMoveEditMenu(bool lights, bool lock, bool motor, bool 
         }
     };
 
-    auto ix = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"), &ox, -2000, 4000);
-    ix->addBy = 1;
-    ix->onOptionChange->Add([apply]() { WidgetUIGlobals::StepApply(&ox, &lox); apply(); });
-    auto iy = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"), &oy, -2000, 4000);
-    iy->addBy = 1;
-    iy->onOptionChange->Add([apply]() { WidgetUIGlobals::StepApply(&oy, &loy); apply(); });
-    auto isz = window->AddIntRange(GetTranslatedText("t_seatbelt_widget_size"), &osz, -300, 300);
-    isz->addBy = 1;
-    isz->onOptionChange->Add([apply]() { WidgetUIGlobals::StepApply(&osz, &losz); apply(); });
+    auto ix = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"), &ox, -2000, 4000, 1);
+    ix->onValueChange->Add([apply]() { WidgetUIGlobals::StepApply(&ox, &lox); apply(); });
+    auto iy = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"), &oy, -2000, 4000, 1);
+    iy->onValueChange->Add([apply]() { WidgetUIGlobals::StepApply(&oy, &loy); apply(); });
+    auto isz = window->AddIntOptions(GetTranslatedText("t_seatbelt_widget_size"), &osz, -300, 300, 1);
+    isz->onValueChange->Add([apply]() { WidgetUIGlobals::StepApply(&osz, &losz); apply(); });
 
     static int stepIdx = 0;
     int vals[6] = {1,5,10,20,50,100};
     stepIdx = 0;
     for (int i=0;i<6;i++) if (vals[i]==WidgetUIGlobals::menuStep) stepIdx=i;
     auto step = window->AddOptions(GetTranslatedText("t_vehicle_widgets_step"));
-    step->AddOption("1",0); step->AddOption("5",1); step->AddOption("10",2);
-    step->AddOption("20",3); step->AddOption("50",4); step->AddOption("100",5);
+    step->AddOption(0, "1"); step->AddOption(1, "5"); step->AddOption(2, "10");
+    step->AddOption(3, "20"); step->AddOption(4, "50"); step->AddOption(5, "100");
     step->SetOptionIndex(stepIdx);
-    step->onOptionChange->Add([step](){
+    step->onValueChange->Add([step](){
         int vals2[6]={1,5,10,20,50,100};
         int v=step->GetCurrentOptionValue();
         if (v>=0&&v<6) WidgetUIGlobals::menuStep=vals2[v];
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() { window->Close(); TestWindow::OpenGroupMoveSelectMenu(); });
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() { window->Close(); TestWindow::OpenGroupMoveSelectMenu(); });
 }
 
 
@@ -1164,7 +1094,7 @@ void TestWindow::OpenReanimatePosMenu()
 {
     if (modData) modData->LoadSettings();
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_reanimate_position"));
+        GetTranslatedText("t_reanimate_position"), "");
 
     CleanupReanimatePreview(); // nunca deixa preview velho
     PrevSpawn();
@@ -1180,15 +1110,12 @@ void TestWindow::OpenReanimatePosMenu()
         *last = *v;
     };
 
-    auto ix = window->AddIntRange("X", &REANIMATE_POS_X_CM, -500, 500);
-    ix->addBy = 5;
-    ix->onOptionChange->Add([stepFix]() { stepFix(&REANIMATE_POS_X_CM, &lastX); PrevPlaceMedic(); });
-    auto iy = window->AddIntRange("Y", &REANIMATE_POS_Y_CM, -500, 500);
-    iy->addBy = 5;
-    iy->onOptionChange->Add([stepFix]() { stepFix(&REANIMATE_POS_Y_CM, &lastY); PrevPlaceMedic(); });
+    auto ix = window->AddIntOptions("X", &REANIMATE_POS_X_CM, -500, 500, 5);
+    ix->onValueChange->Add([stepFix]() { stepFix(&REANIMATE_POS_X_CM, &lastX); PrevPlaceMedic(); });
+    auto iy = window->AddIntOptions("Y", &REANIMATE_POS_Y_CM, -500, 500, 5);
+    iy->onValueChange->Add([stepFix]() { stepFix(&REANIMATE_POS_Y_CM, &lastY); PrevPlaceMedic(); });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("close"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
         if (modData) modData->SaveSettings(); // salva e aplica no geral
         TestWindow::CleanupReanimatePreview(); // some com paciente e medico
         window->Close();
@@ -1204,12 +1131,11 @@ void TestWindow::OpenReanimatePosMenu()
 void TestWindow::OpenDelegaciaListMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_set_police_station"));
+        GetTranslatedText("t_set_police_station"), "");
 
     // Sempre "Delegacia nova" primeiro
     {
-        auto btn = window->AddButton(GetTranslatedText("t_police_station_new"));
-        btn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_police_station_new"), [window]() {
             window->Close();
             auto base = PoliceBases::GetOrCreatePending();
             TestWindow::OpenDelegaciaEditMenu(base);
@@ -1218,8 +1144,7 @@ void TestWindow::OpenDelegaciaListMenu()
 
     // Escolher a delegacia mais proxima (raio de 100 m, usando o blip como referencia)
     {
-        auto btn = window->AddButton(GetTranslatedText("t_police_station_nearest"));
-        btn->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_police_station_nearest"), [window]() {
             auto base = PoliceBases::FindNearest(GetPlayerPosition(), 100.0f);
             if (!base)
             {
@@ -1239,15 +1164,13 @@ void TestWindow::OpenDelegaciaListMenu()
     {
         auto base = PoliceBases::GetByIndex(i);
         if (!base || !base->saved) continue;
-        auto btn = window->AddButton(base->displayName);
-        btn->onClick->Add([window, base]() {
+        window->AddButton(base->displayName, [window, base]() {
             window->Close();
             TestWindow::OpenDelegaciaEditMenu(base);
         });
     }
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         TestWindow::OpenWindow();
     });
@@ -1256,40 +1179,34 @@ void TestWindow::OpenDelegaciaListMenu()
 void TestWindow::OpenDelegaciaEditMenu(PoliceBase* base)
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        base->saved ? base->displayName : GetTranslatedText("t_police_station_new"));
+        base->saved ? base->displayName : GetTranslatedText("t_police_station_new"), "");
 
-    auto b1 = window->AddButton(GetTranslatedText("t_police_station_blip_btn"));
-    b1->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_police_station_blip_btn"), [window, base]() {
         window->Close();
         TestWindow::OpenDelegaciaPosMenu(base, 0);
     });
 
-    auto b2 = window->AddButton(GetTranslatedText("t_police_station_partner_btn"));
-    b2->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_police_station_partner_btn"), [window, base]() {
         window->Close();
         TestWindow::OpenDelegaciaPosMenu(base, 2);
     });
 
-    auto b3 = window->AddButton(GetTranslatedText("t_police_station_prisoner_btn"));
-    b3->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_police_station_prisoner_btn"), [window, base]() {
         window->Close();
         TestWindow::OpenDelegaciaPosMenu(base, 1);
     });
 
-    auto iconBtn = window->AddButton(GetTranslatedText("t_icon_btn"));
-    iconBtn->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_icon_btn"), [window, base]() {
         window->Close();
         TestWindow::OpenDelegaciaIconMenu(base);
     });
 
-    auto del = window->AddButton(GetTranslatedText("t_police_station_delete"));
-    del->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_police_station_delete"), [window, base]() {
         window->Close();
         TestWindow::OpenDelegaciaDeleteMenu(base);
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window, base]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window, base]() {
         PoliceBases::SaveBase(base);
         window->Close();
         TestWindow::OpenDelegaciaListMenu();
@@ -1299,18 +1216,16 @@ void TestWindow::OpenDelegaciaEditMenu(PoliceBase* base)
 void TestWindow::OpenDelegaciaDeleteMenu(PoliceBase* base)
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        GetTranslatedText("t_police_station_confirm") + " " + (base->saved ? base->displayName : GetTranslatedText("t_police_station_new")));
+        GetTranslatedText("t_police_station_confirm") + " " + (base->saved ? base->displayName : GetTranslatedText("t_police_station_new")), "");
 
-    auto yes = window->AddButton(GetTranslatedText("t_police_station_yes"));
-    yes->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_police_station_yes"), [window, base]() {
         window->Close();
         PoliceBases::DeleteBase(base);
         BottomMessage::SetMessage(GetTranslatedText("t_police_station_deleted"), 2000);
         TestWindow::OpenDelegaciaListMenu();
     });
 
-    auto no = window->AddButton(GetTranslatedText("t_police_station_no"));
-    no->onClick->Add([window, base]() {
+    window->AddButton(GetTranslatedText("t_police_station_no"), [window, base]() {
         window->Close();
         TestWindow::OpenDelegaciaEditMenu(base);
     });
@@ -1323,7 +1238,7 @@ void TestWindow::OpenDelegaciaDeleteMenu(PoliceBase* base)
 // Editor X/Y/Z + "posicao do jogador" + "limpar". Salva na hora (apply).
 static void OpenPositionEditor(const std::string& title, CVector* pos, std::function<void()> apply, std::function<void()> onBack)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, title);
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, title, "");
 
     // valores mostrados (metros inteiros); o movimento soma a diferenca na posicao real
     static int vx, vy, vz, lx, ly, lz;
@@ -1331,20 +1246,16 @@ static void OpenPositionEditor(const std::string& title, CVector* pos, std::func
     vy = ly = (int)(pos->y + (pos->y >= 0 ? 0.5f : -0.5f));
     vz = lz = (int)(pos->z + (pos->z >= 0 ? 0.5f : -0.5f));
 
-    auto ix = window->AddIntRange("X", &vx, -6000, 6000);
-    ix->addBy = 1;
-    ix->onOptionChange->Add([pos, apply]() { pos->x += (float)(vx - lx); lx = vx; apply(); });
+    auto ix = window->AddIntOptions("X", &vx, -6000, 6000, 1);
+    ix->onValueChange->Add([pos, apply]() { pos->x += (float)(vx - lx); lx = vx; apply(); });
 
-    auto iy = window->AddIntRange("Y", &vy, -6000, 6000);
-    iy->addBy = 1;
-    iy->onOptionChange->Add([pos, apply]() { pos->y += (float)(vy - ly); ly = vy; apply(); });
+    auto iy = window->AddIntOptions("Y", &vy, -6000, 6000, 1);
+    iy->onValueChange->Add([pos, apply]() { pos->y += (float)(vy - ly); ly = vy; apply(); });
 
-    auto iz = window->AddIntRange("Z", &vz, -100, 2000);
-    iz->addBy = 1;
-    iz->onOptionChange->Add([pos, apply]() { pos->z += (float)(vz - lz); lz = vz; apply(); });
+    auto iz = window->AddIntOptions("Z", &vz, -100, 2000, 1);
+    iz->onValueChange->Add([pos, apply]() { pos->z += (float)(vz - lz); lz = vz; apply(); });
 
-    auto here = window->AddButton(GetTranslatedText("t_police_station_pos_player"));
-    here->onClick->Add([pos, apply]() {
+    window->AddButton(GetTranslatedText("t_police_station_pos_player"), [pos, apply]() {
         *pos = GetPlayerPosition();
         vx = lx = (int)(pos->x + (pos->x >= 0 ? 0.5f : -0.5f));
         vy = ly = (int)(pos->y + (pos->y >= 0 ? 0.5f : -0.5f));
@@ -1353,16 +1264,14 @@ static void OpenPositionEditor(const std::string& title, CVector* pos, std::func
         BottomMessage::SetMessage(GetTranslatedText("t_police_station_pos_set"), 1500);
     });
 
-    auto clear = window->AddButton(GetTranslatedText("t_police_station_clear"));
-    clear->onClick->Add([pos, apply]() {
+    window->AddButton(GetTranslatedText("t_police_station_clear"), [pos, apply]() {
         *pos = CVector(0, 0, 0);
         vx = lx = 0; vy = ly = 0; vz = lz = 0;
         apply();
         BottomMessage::SetMessage(GetTranslatedText("t_police_station_pos_cleared"), 1500);
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window, apply, onBack]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window, apply, onBack]() {
         apply();
         window->Close();
         onBack();
@@ -1373,10 +1282,9 @@ static void OpenPositionEditor(const std::string& title, CVector* pos, std::func
 static void OpenIconPickerMenu(const std::string& title, const std::string& current,
                                std::function<void(const std::string&)> onPick, std::function<void()> onBack)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, title);
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, title, "");
 
-    auto def = window->AddButton((current.empty() ? "~g~" : "") + GetTranslatedText("t_icon_default"));
-    def->onClick->Add([window, onPick, onBack]() {
+    window->AddButton((current.empty() ? "~g~" : "") + GetTranslatedText("t_icon_default"), [window, onPick, onBack]() {
         window->Close();
         onPick("");
         BottomMessage::SetMessage(GetTranslatedText("t_icon_set"), 1500);
@@ -1386,13 +1294,11 @@ static void OpenIconPickerMenu(const std::string& title, const std::string& curr
     auto icons = MapIcons::List();
     if (icons.empty())
     {
-        auto none = window->AddButton(GetTranslatedText("t_icon_none"));
-        none->onClick->Add([]() {});
+        window->AddButton(GetTranslatedText("t_icon_none"), []() {});
     }
     for (auto& name : icons)
     {
-        auto btn = window->AddButton((name == current ? "~g~" : "") + name);
-        btn->onClick->Add([window, name, onPick, onBack]() {
+        window->AddButton((name == current ? "~g~" : "") + name, [window, name, onPick, onBack]() {
             window->Close();
             onPick(name);
             BottomMessage::SetMessage(GetTranslatedText("t_icon_set"), 1500);
@@ -1400,8 +1306,7 @@ static void OpenIconPickerMenu(const std::string& title, const std::string& curr
         });
     }
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window, onBack]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window, onBack]() {
         window->Close();
         onBack();
     });
@@ -1411,9 +1316,8 @@ static void OpenIconPickerMenu(const std::string& title, const std::string& curr
 template <class W>
 static void AddCircleOptions(W* window, int* scaleVar, int* hideVar, std::function<void()> onChange)
 {
-    auto size = window->AddIntRange(GetTranslatedText("t_circle_size"), scaleVar, 10, 100);
-    size->addBy = 5;
-    size->onOptionChange->Add([scaleVar, onChange]() {
+    auto size = window->AddIntOptions(GetTranslatedText("t_circle_size"), scaleVar, 10, 100, 5);
+    size->onValueChange->Add([scaleVar, onChange]() {
         if (*scaleVar < 10) *scaleVar = 10;
         if (*scaleVar > 100) *scaleVar = 100;
         modData->SaveSettings();
@@ -1421,10 +1325,10 @@ static void AddCircleOptions(W* window, int* scaleVar, int* hideVar, std::functi
     });
 
     auto hide = window->AddOptions(GetTranslatedText("t_hide_marker"));
-    hide->AddOption("Off", 0);
-    hide->AddOption("On", 1);
+    hide->AddOption(0, "Off");
+    hide->AddOption(1, "On");
     hide->SetOptionIndex(*hideVar != 0 ? 1 : 0);
-    hide->onOptionChange->Add([hide, hideVar, onChange]() {
+    hide->onValueChange->Add([hide, hideVar, onChange]() {
         *hideVar = hide->GetCurrentOptionValue() != 0 ? 1 : 0;
         modData->SaveSettings();
         onChange();
@@ -1554,11 +1458,10 @@ template <class Ops>
 static void OpenPlaceListMenu()
 {
     auto t = Ops::Texts();
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, t.listTitle);
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, t.listTitle, "");
 
     {
-        auto btn = window->AddButton(t.newBtn);
-        btn->onClick->Add([window]() {
+        window->AddButton(t.newBtn, [window]() {
             window->Close();
             OpenPlaceEditMenu<Ops>(Ops::CreatePending());
         });
@@ -1566,8 +1469,7 @@ static void OpenPlaceListMenu()
 
     // O mais proximo (raio de 100 m, usando o blip como referencia)
     {
-        auto btn = window->AddButton(t.nearestBtn);
-        btn->onClick->Add([window]() {
+        window->AddButton(t.nearestBtn, [window]() {
             auto b = Ops::Nearest(GetPlayerPosition());
             if (!b)
             {
@@ -1586,15 +1488,13 @@ static void OpenPlaceListMenu()
     {
         auto b = Ops::Get(i);
         if (!b || !Ops::IsSaved(b)) continue;
-        auto btn = window->AddButton(b->displayName);
-        btn->onClick->Add([window, b]() {
+        window->AddButton(b->displayName, [window, b]() {
             window->Close();
             OpenPlaceEditMenu<Ops>(b);
         });
     }
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         TestWindow::OpenWindow();
     });
@@ -1604,34 +1504,29 @@ template <class Ops>
 static void OpenPlaceEditMenu(typename Ops::T* b)
 {
     auto t = Ops::Texts();
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, PlaceName<Ops>(b));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth, PlaceName<Ops>(b), "");
 
-    auto b1 = window->AddButton(t.blipBtn);
-    b1->onClick->Add([window, b]() {
+    window->AddButton(t.blipBtn, [window, b]() {
         window->Close();
         OpenPlacePosMenu<Ops>(b, true);
     });
 
-    auto b2 = window->AddButton(t.actionBtn);
-    b2->onClick->Add([window, b]() {
+    window->AddButton(t.actionBtn, [window, b]() {
         window->Close();
         OpenPlacePosMenu<Ops>(b, false);
     });
 
-    auto iconBtn = window->AddButton(GetTranslatedText("t_icon_btn"));
-    iconBtn->onClick->Add([window, b]() {
+    window->AddButton(GetTranslatedText("t_icon_btn"), [window, b]() {
         window->Close();
         OpenPlaceIconMenu<Ops>(b);
     });
 
-    auto del = window->AddButton(GetTranslatedText("t_police_station_delete"));
-    del->onClick->Add([window, b]() {
+    window->AddButton(GetTranslatedText("t_police_station_delete"), [window, b]() {
         window->Close();
         OpenPlaceDeleteMenu<Ops>(b);
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window, b]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window, b]() {
         Ops::Save(b);
         window->Close();
         OpenPlaceListMenu<Ops>();
@@ -1643,18 +1538,16 @@ static void OpenPlaceDeleteMenu(typename Ops::T* b)
 {
     auto t = Ops::Texts();
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, g_defaultMenuWidth,
-        t.deleteTitle + " " + PlaceName<Ops>(b));
+        t.deleteTitle + " " + PlaceName<Ops>(b), "");
 
-    auto yes = window->AddButton(GetTranslatedText("t_police_station_yes"));
-    yes->onClick->Add([window, b]() {
+    window->AddButton(GetTranslatedText("t_police_station_yes"), [window, b]() {
         window->Close();
         Ops::Delete(b);
         BottomMessage::SetMessage(Ops::Texts().deletedMsg, 2000);
         OpenPlaceListMenu<Ops>();
     });
 
-    auto no = window->AddButton(GetTranslatedText("t_police_station_no"));
-    no->onClick->Add([window, b]() {
+    window->AddButton(GetTranslatedText("t_police_station_no"), [window, b]() {
         window->Close();
         OpenPlaceEditMenu<Ops>(b);
     });

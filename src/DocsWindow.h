@@ -9,6 +9,7 @@ class DocsWindow {
 public:
     static void ShowRG(Ped* ped);
     static void ShowRGResults(Ped* ped);
+    static void PlayRGVoice(Ped* ped);
 
     static void ShowVehicleVisualInfo(Vehicle* vehicle);
     static void ShowVehicleResults(Vehicle* vehicle, bool byPlate, bool autoChassis = true);

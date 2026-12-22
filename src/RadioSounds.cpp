@@ -126,7 +126,7 @@ static void RefreshFirstPerson()
         return;
     }
 
-    s_fpTimer -= (menuSZK ? menuSZK->deltaTime : 50);
+    s_fpTimer -= (menuSZK ? g_deltaTime : 50);
     if (s_fpTimer > 0)
         return;
     s_fpTimer = 100;
@@ -138,7 +138,7 @@ static void RefreshFirstPerson()
 
     if (ACTOR_DEFINED(playerActor))
     {
-        CPed* player = (CPed*)menuSZK->GetCPedFromRef(playerActor);
+        CPed* player = (CPed*)GetPedFromRef(playerActor);
         fp = ReadFirstPersonCamera(player, &mode);
         inCar = IS_CHAR_IN_ANY_CAR(playerActor);
     }
@@ -183,7 +183,7 @@ void RadioSounds::Initialize()
         if (!file_exists(path))
             break;
 
-        auto audio = menuSZK->Load3DAudio(path);
+        auto audio = menuSZK->GetOrLoad3DAudio(path);
         if (audio)
         {
             g_radioAudios.push_back(audio);
@@ -305,7 +305,7 @@ void RadioSounds::Update()
     // Delay entre faixas do radio
     if (g_nextPlayDelay > 0)
     {
-        g_nextPlayDelay -= menuSZK->deltaTime;
+        g_nextPlayDelay -= g_deltaTime;
         return;
     }
 
@@ -389,7 +389,7 @@ void RadioSounds::AttachAudio()
         return;
     }
 
-    CPed* player = (CPed*)menuSZK->GetCPedFromRef(GetPlayerActor());
+    CPed* player = (CPed*)GetPedFromRef(GetPlayerActor());
     if (!player)
     {
         g_radioAudio->SetVolume(0.0f);
@@ -403,7 +403,7 @@ void RadioSounds::AttachAudio()
 
     if (g_lastPlayerVehicle > 0 && CAR_DEFINED(g_lastPlayerVehicle))
     {
-        vehicle = (CVehicle*)menuSZK->GetCVehicleFromRef(g_lastPlayerVehicle);
+        vehicle = (CVehicle*)GetVehicleFromRef(g_lastPlayerVehicle);
         if (vehicle)
             dist = (float)distanceBetweenPoints(*SZK_GetPosSA(vehicle), *SZK_GetPosSA(player));
     }
@@ -425,7 +425,7 @@ void RadioSounds::AttachAudioForCallout()
     if (!g_calloutAudio)
         return;
 
-    CPed* player = (CPed*)menuSZK->GetCPedFromRef(GetPlayerActor());
+    CPed* player = (CPed*)GetPedFromRef(GetPlayerActor());
     if (!player)
     {
         g_calloutAudio->SetVolume(0.0f);
@@ -439,7 +439,7 @@ void RadioSounds::AttachAudioForCallout()
 
     if (g_lastPlayerVehicle > 0 && CAR_DEFINED(g_lastPlayerVehicle))
     {
-        vehicle = (CVehicle*)menuSZK->GetCVehicleFromRef(g_lastPlayerVehicle);
+        vehicle = (CVehicle*)GetVehicleFromRef(g_lastPlayerVehicle);
         if (vehicle)
             dist = (float)distanceBetweenPoints(*SZK_GetPosSA(vehicle), *SZK_GetPosSA(player));
     }

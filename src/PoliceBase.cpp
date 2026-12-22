@@ -182,9 +182,9 @@ void PoliceBase::OnPostDrawRadar()
     auto position = basePosition;
     if (IsZero(position)) return;
     if (!ShouldDrawRadarIcon(position, LOCATION_BLIP_MAX_DIST)) return;
-    void* tex = MapIcons::Get(iconFile, texturePoliceDP);
+    mszk::ITexture* tex = MapIcons::Get(iconFile, texturePoliceDP);
     if (!tex) return;
-    menuSZK->DrawTextureOnRadar(tex, position, CRGBA(255, 255, 255), ApplyBlipSize(50.0f));
+    ui::DrawTextureOnRadar(tex, position, CRGBA(255, 255, 255), ApplyBlipSize(50.0f));
 }
 
 void PoliceBase::OnDraw()
@@ -203,7 +203,7 @@ void PoliceBase::OnDraw()
 
     auto position = basePosition;
     position.z += 1.8f;
-    void* tex = MapIcons::Get(iconFile, texturePoliceDP);
+    mszk::ITexture* tex = MapIcons::Get(iconFile, texturePoliceDP);
     if (!tex) return;
-    menuSZK->DrawTextureOnWorld(tex, position, CRGBA(255, 255, 255), CVector2D(100, 100));
+    ui::DrawTextureOnWorld(tex, position, CRGBA(255, 255, 255), CVector2D(100, 100));
 }

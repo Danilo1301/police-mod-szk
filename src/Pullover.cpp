@@ -46,8 +46,8 @@ static void TryDismissEmergencyIfNoPatients()
 }
 
 
-static IWindow* g_currentPedMenuWindow = nullptr;
-static IWindow* g_currentVehicleMenuWindow = nullptr;
+static mszk::IWindow* g_currentPedMenuWindow = nullptr;
+static mszk::IWindow* g_currentVehicleMenuWindow = nullptr;
 
 static void ClosePedMenuIfOpen()
 {
@@ -72,7 +72,7 @@ static void CloseVehicleMenuIfOpen()
 // false em ordem de parada / abordagem / fuga: nao abre menu automaticamente
 static bool s_allowOpenMenuOnPullover = false;
 
-static void SafeCloseMenuWindow(IWindow* window)
+static void SafeCloseMenuWindow(mszk::IWindow* window)
 {
     if (!window)
         return;
@@ -139,7 +139,7 @@ static void PlayPedSurrenderVoice()
 
 void Pullover::Update()
 {
-    int dt = menuSZK ? menuSZK->deltaTime : 16;
+    int dt = menuSZK ? g_deltaTime : 16;
 
     static int accumulatorMs = 0;
     accumulatorMs += dt;
@@ -665,7 +665,7 @@ void Pullover::PulloverPed(Ped* ped, bool fromVehicle)
 
     if(ped->flags.isInconcious)
     {
-        menuDebug->AddLine("~g~pull over ped incounsious");
+        menuSZK->AddLogMessage("~g~pull over ped incounsious");
         ped->flags.showWidget = true;
         return;
     }
@@ -741,7 +741,7 @@ void Pullover::PulloverPed(Ped* ped, bool fromVehicle)
             });
         }
 
-    menuDebug->AddLine("~g~pull over ped");
+    menuSZK->AddLogMessage("~g~pull over ped");
 
     // Armado / hostil: NAO rende na abordagem — so atira ate a buzina (chance_of_armed_surrender)
     if(ped->flags.willSurrender == false && ped->flags.willKillCops == true)
@@ -853,7 +853,7 @@ void Pullover::FreePed(Ped* ped)
 {
     if (!ped || !Peds::IsValid(ped)) return;
 
-    menuDebug->AddLine("~g~free ped");
+    menuSZK->AddLogMessage("~g~free ped");
 
     Partners::StopAim();
 
@@ -1182,13 +1182,13 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     const int pedRef = ped->ref;
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_pullover_title"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_pullover_title"), "");
     g_currentPedMenuWindow = window;
+    window->onClose->Add([window]() { if (g_currentPedMenuWindow == window) g_currentPedMenuWindow = nullptr; });
 
     if (g_workMode == 2 && ped->flags.isForensicBody)
     {
-        auto button = window->AddButton(GetTranslatedText("carry_body"));
-        button->onClick->Add([window,ped]() {
+        window->AddButton(GetTranslatedText("carry_body"), [window,ped]() {
             SafeCloseMenuWindow(window);
             if (Escort::IsCarryingSomeone()) { BottomMessage::SetMessage(GetTranslatedText("already_carrying"),3000); return; }
             ped->flags.showWidget=false; ped->flags.isFleeing=false; CLEAR_ACTOR_TASK(ped->ref);
@@ -1196,14 +1196,12 @@ void Pullover::OpenPedMenu(Ped* ped)
             BottomMessage::SetMessage(GetTranslatedText("carrying_body"),3000);
         });
 
-        auto transportButton = window->AddButton(GetTranslatedText("call_transport_morgue"));
-        transportButton->onClick->Add([window,ped]() {
+        window->AddButton(GetTranslatedText("call_transport_morgue"), [window,ped]() {
             SafeCloseMenuWindow(window);
             BackupUnits::OpenIMLSelectMenu();
         });
 
-        auto teleportButton = window->AddButton(GetTranslatedText("teleport_to_morgue"));
-        teleportButton->onClick->Add([window,ped]() {
+        window->AddButton(GetTranslatedText("teleport_to_morgue"), [window,ped]() {
             SafeCloseMenuWindow(window);
             extern Ped* g_carryingPed;
             extern Ped* g_escortingPed;
@@ -1222,8 +1220,7 @@ void Pullover::OpenPedMenu(Ped* ped)
         if (ped->flags.isRescuePatient)
         {
             {
-                auto button = window->AddButton(GetTranslatedText("t_cardiac_massage"));
-                button->onClick->Add([window, pedRef]() {
+                window->AddButton(GetTranslatedText("t_cardiac_massage"), [window, pedRef]() {
                     SafeCloseMenuWindow(window);
                     auto p = Peds::GetPed(pedRef);
                     if (!p || !Peds::IsValid(p) || !ACTOR_DEFINED(pedRef)) return;
@@ -1300,8 +1297,7 @@ void Pullover::OpenPedMenu(Ped* ped)
             }
 
             {
-                auto button = window->AddButton(GetTranslatedText("t_reanimate"));
-                button->onClick->Add([window, pedRef]() {
+                window->AddButton(GetTranslatedText("t_reanimate"), [window, pedRef]() {
                     SafeCloseMenuWindow(window);
                     auto p = Peds::GetPed(pedRef);
                     if (!p || !Peds::IsValid(p)) return;
@@ -1348,8 +1344,7 @@ void Pullover::OpenPedMenu(Ped* ped)
         else
         {
             {
-                auto button = window->AddButton(GetTranslatedText("reanimate_ped"));
-                button->onClick->Add([window, pedRef]() {
+                window->AddButton(GetTranslatedText("reanimate_ped"), [window, pedRef]() {
                     SafeCloseMenuWindow(window);
                     auto p = Peds::GetPed(pedRef);
                     if (!p || !Peds::IsValid(p)) return;
@@ -1358,8 +1353,7 @@ void Pullover::OpenPedMenu(Ped* ped)
             }
 
             {
-                auto button = window->AddButton(GetTranslatedText("t_teleport_to_hospital"));
-                button->onClick->Add([window, pedRef]() {
+                window->AddButton(GetTranslatedText("t_teleport_to_hospital"), [window, pedRef]() {
                     SafeCloseMenuWindow(window);
                     auto p = Peds::GetPed(pedRef);
                     if (!p || !Peds::IsValid(p)) return;
@@ -1368,8 +1362,7 @@ void Pullover::OpenPedMenu(Ped* ped)
                 });
             }
             {
-                auto button = window->AddButton(GetTranslatedText("t_warp_emergency"));
-                button->onClick->Add([window, pedRef]() {
+                window->AddButton(GetTranslatedText("t_warp_emergency"), [window, pedRef]() {
                     SafeCloseMenuWindow(window);
                     auto p = Peds::GetPed(pedRef);
                     if (!p || !Peds::IsValid(p) || !ACTOR_DEFINED(pedRef)) return;
@@ -1411,8 +1404,7 @@ void Pullover::OpenPedMenu(Ped* ped)
     {
         // Resgate: sem "seguir" — so carregar
         {
-            auto button = window->AddButton(GetTranslatedText("t_load"));
-            button->onClick->Add([window, ped]() {
+            window->AddButton(GetTranslatedText("t_load"), [window, ped]() {
                 SafeCloseMenuWindow(window);
                 if (Escort::IsCarryingSomeone())
                 {
@@ -1433,16 +1425,14 @@ void Pullover::OpenPedMenu(Ped* ped)
         }
 
         {
-            auto button = window->AddButton(GetTranslatedText("t_call_ambulance_for_transport"));
-            button->onClick->Add([window, ped]() {
+            window->AddButton(GetTranslatedText("t_call_ambulance_for_transport"), [window, ped]() {
                 SafeCloseMenuWindow(window);
                 Escort::CallAmbulanceTransport(ped);
             });
         }
 
         {
-            auto button = window->AddButton(GetTranslatedText("t_warp_to_hospital"));
-            button->onClick->Add([window, pedRef]() {
+            window->AddButton(GetTranslatedText("t_warp_to_hospital"), [window, pedRef]() {
                 SafeCloseMenuWindow(window);
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
@@ -1473,8 +1463,7 @@ void Pullover::OpenPedMenu(Ped* ped)
         }
 
         {
-            auto button = window->AddButton(GetTranslatedText("t_release"));
-            button->onClick->Add([window, pedRef]() {
+            window->AddButton(GetTranslatedText("t_release"), [window, pedRef]() {
                 SafeCloseMenuWindow(window);
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
@@ -1504,8 +1493,7 @@ void Pullover::OpenPedMenu(Ped* ped)
         }
 
         {
-            auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-            button->onClick->Add([window]() {
+            window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
                 SafeCloseMenuWindow(window);
             });
         }
@@ -1514,8 +1502,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("ask_for_id"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("ask_for_id"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
 
             BottomMessage::SetMessage(GetTranslatedText("dialog_ask_for_id"), 3000);
@@ -1524,30 +1511,18 @@ void Pullover::OpenPedMenu(Ped* ped)
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
                 p->flags.shownRG = true;
-                // Estilo painel: pop-up + consulta automatica
-                // Estilo classico (ou ambos): ainda pode abrir o cartao RG se UseClassic
-                if (FriskPanel::UsePanel() && !FriskPanel::UseClassic())
-                {
-                    DocsWindow::ShowRG(p);
-                }
-                else if (FriskPanel::UsePanel() && FriskPanel::UseClassic())
-                {
-                    // ambos: painel+consulta e tambem cartao
-                    DocsWindow::ShowRG(p);
+                // Classico (ou ambos): so o cartao RG. So painel: pop-up + consulta automatica
+                if (FriskPanel::UseClassic())
                     RGWindow::CreateRG(p);
-                }
                 else
-                {
-                    RGWindow::CreateRG(p);
-                }
+                    DocsWindow::ShowRG(p);
             });
         });
     }
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("ask_for_license"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("ask_for_license"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             g_blockInteractions = true;
 
@@ -1557,19 +1532,10 @@ void Pullover::OpenPedMenu(Ped* ped)
                 g_blockInteractions = false;
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
-                if (FriskPanel::UsePanel() && !FriskPanel::UseClassic())
-                {
-                    DocsWindow::ShowCNH(p);
-                }
-                else if (FriskPanel::UsePanel() && FriskPanel::UseClassic())
-                {
-                    DocsWindow::ShowCNH(p);
+                if (FriskPanel::UseClassic())
                     CNHWindow::CreateCNH(p);
-                }
                 else
-                {
-                    CNHWindow::CreateCNH(p);
-                }
+                    DocsWindow::ShowCNH(p);
             });
         });
     }
@@ -1581,8 +1547,7 @@ void Pullover::OpenPedMenu(Ped* ped)
             auto vehicle = Vehicles::GetVehicle(ped->vehicleOwned);
             int vehicleRef = vehicle ? vehicle->ref : -1;
 
-            auto button = window->AddButton(GetTranslatedText("ask_for_registration"));
-            button->onClick->Add([window, pedRef, vehicleRef]() {
+            window->AddButton(GetTranslatedText("ask_for_registration"), [window, pedRef, vehicleRef]() {
                 SafeCloseMenuWindow(window);
 
                 auto p = Peds::GetPed(pedRef);
@@ -1611,8 +1576,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("t_breathalyzer"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_breathalyzer"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1622,8 +1586,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("t_talk"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_talk"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1633,8 +1596,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("t_order_approach"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_order_approach"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1646,8 +1608,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("frisk_ped"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("frisk_ped"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1659,8 +1620,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("t_order_frisk"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_order_frisk"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1672,8 +1632,7 @@ void Pullover::OpenPedMenu(Ped* ped)
     // Apreender: so apos revista
     if (ped->flags.hasBeenFrisked)
     {
-        auto button = window->AddButton(GetTranslatedText("t_impound"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_impound"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1683,8 +1642,7 @@ void Pullover::OpenPedMenu(Ped* ped)
     
     if(ped->flags.isInconcious == false)
     {
-        auto button = window->AddButton(GetTranslatedText("escort_ped"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("escort_ped"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -1696,19 +1654,18 @@ void Pullover::OpenPedMenu(Ped* ped)
     {
         // Nova opção "Posição" — agrupa mão na cabeça / mão pra trás / deitar / normal
         {
-            auto button = window->AddButton(GetTranslatedText("t_position"));
-            button->onClick->Add([window, pedRef]() {
+            window->AddButton(GetTranslatedText("t_position"), [window, pedRef]() {
                 SafeCloseMenuWindow(window);
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p) || !ACTOR_DEFINED(p->ref)) return;
 
-                auto* posWindow = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_position"));
+                auto* posWindow = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_position"), "");
                 g_currentPedMenuWindow = posWindow;
-                posWindow->AddText(GetTranslatedText("t_choose_the_position"));
+                posWindow->onClose->Add([posWindow]() { if (g_currentPedMenuWindow == posWindow) g_currentPedMenuWindow = nullptr; });
+                posWindow->AddItem(GetTranslatedText("t_choose_the_position"));
 
                 // Ao mudar posicao o menu NAO fecha
-                auto btnHead = posWindow->AddButton(GetTranslatedText("hands_on_head"));
-                btnHead->onClick->Add([pedRef]() {
+                posWindow->AddButton(GetTranslatedText("hands_on_head"), [pedRef]() {
                     auto pp = Peds::GetPed(pedRef);
                     if (!pp || !Peds::IsValid(pp) || !ACTOR_DEFINED(pp->ref)) return;
                     FREEZE_CHAR_POSITION(pp->ref, false);
@@ -1717,8 +1674,7 @@ void Pullover::OpenPedMenu(Ped* ped)
                     pp->flags.isFleeing = false;
                 });
 
-                auto btnBehind = posWindow->AddButton(GetTranslatedText("hands_behind"));
-                btnBehind->onClick->Add([pedRef]() {
+                posWindow->AddButton(GetTranslatedText("hands_behind"), [pedRef]() {
                     auto pp = Peds::GetPed(pedRef);
                     if (!pp || !Peds::IsValid(pp) || !ACTOR_DEFINED(pp->ref)) return;
                     FREEZE_CHAR_POSITION(pp->ref, false);
@@ -1727,8 +1683,7 @@ void Pullover::OpenPedMenu(Ped* ped)
                     pp->flags.isFleeing = false;
                 });
 
-                auto btnLie = posWindow->AddButton(GetTranslatedText("t_lie_on_the_ground"));
-                btnLie->onClick->Add([pedRef]() {
+                posWindow->AddButton(GetTranslatedText("t_lie_on_the_ground"), [pedRef]() {
                     auto pp = Peds::GetPed(pedRef);
                     if (!pp || !Peds::IsValid(pp) || !ACTOR_DEFINED(pp->ref)) return;
                     FREEZE_CHAR_POSITION(pp->ref, false);
@@ -1737,8 +1692,7 @@ void Pullover::OpenPedMenu(Ped* ped)
                     AudioCollection::PlayAsVoice(audioLieDown);
                 });
 
-                auto btnNormal = posWindow->AddButton(GetTranslatedText("t_default"));
-                btnNormal->onClick->Add([pedRef]() {
+                posWindow->AddButton(GetTranslatedText("t_default"), [pedRef]() {
                     auto pp = Peds::GetPed(pedRef);
                     if (!pp || !Peds::IsValid(pp) || !ACTOR_DEFINED(pp->ref)) return;
                     // Fica parado no lugar (sem andar)
@@ -1749,8 +1703,7 @@ void Pullover::OpenPedMenu(Ped* ped)
                 });
 
                 // Voltar = retorna ao menu de abordagem (nao fecha tudo)
-                auto btnClose = posWindow->AddButton(GetTranslatedText("t_back"));
-                btnClose->onClick->Add([posWindow, pedRef]() {
+                posWindow->AddButton(GetTranslatedText("t_back"), [posWindow, pedRef]() {
                     SafeCloseMenuWindow(posWindow);
                     auto pp = Peds::GetPed(pedRef);
                     if (pp && Peds::IsValid(pp) && ACTOR_DEFINED(pp->ref))
@@ -1760,17 +1713,16 @@ void Pullover::OpenPedMenu(Ped* ped)
         }
 
         {
-            auto button = window->AddButton(GetTranslatedText("t_handcuff"));
-            button->onClick->Add([window, pedRef]() {
+            window->AddButton(GetTranslatedText("t_handcuff"), [window, pedRef]() {
                 SafeCloseMenuWindow(window);
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p) || !ACTOR_DEFINED(p->ref)) return;
 
-                auto* cuffWindow = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_handcuff"));
+                auto* cuffWindow = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_handcuff"), "");
                 g_currentPedMenuWindow = cuffWindow;
+                cuffWindow->onClose->Add([cuffWindow]() { if (g_currentPedMenuWindow == cuffWindow) g_currentPedMenuWindow = nullptr; });
 
-                auto btnSelf = cuffWindow->AddButton(GetTranslatedText("t_handcuff"));
-                btnSelf->onClick->Add([cuffWindow, pedRef]() {
+                cuffWindow->AddButton(GetTranslatedText("t_handcuff"), [cuffWindow, pedRef]() {
                     SafeCloseMenuWindow(cuffWindow);
                     auto pp = Peds::GetPed(pedRef);
                     if (!pp || !Peds::IsValid(pp)) return;
@@ -1788,16 +1740,14 @@ void Pullover::OpenPedMenu(Ped* ped)
                     BottomMessage::SetMessage(GetTranslatedText("t_suspect_handcuffed"), 3000);
                 });
 
-                auto btnOrder = cuffWindow->AddButton(GetTranslatedText("t_order_handcuff"));
-                btnOrder->onClick->Add([cuffWindow, pedRef]() {
+                cuffWindow->AddButton(GetTranslatedText("t_order_handcuff"), [cuffWindow, pedRef]() {
                     SafeCloseMenuWindow(cuffWindow);
                     auto pp = Peds::GetPed(pedRef);
                     if (!pp || !Peds::IsValid(pp)) return;
                     Pullover::MandarAlgemarPed(pp);
                 });
 
-                auto btnBack = cuffWindow->AddButton(GetTranslatedText("t_back"));
-                btnBack->onClick->Add([cuffWindow, pedRef]() {
+                cuffWindow->AddButton(GetTranslatedText("t_back"), [cuffWindow, pedRef]() {
                     SafeCloseMenuWindow(cuffWindow);
                     auto pp = Peds::GetPed(pedRef);
                     if (pp && Peds::IsValid(pp) && ACTOR_DEFINED(pp->ref))
@@ -1814,8 +1764,7 @@ void Pullover::OpenPedMenu(Ped* ped)
             auto vehicle = Vehicles::GetVehicle(ped->vehicleOwned);
             int vehicleRef = vehicle ? vehicle->ref : -1;
 
-            auto button = window->AddButton(GetTranslatedText("t_release_2"));
-            button->onClick->Add([window, vehicleRef]() {
+            window->AddButton(GetTranslatedText("t_release_2"), [window, vehicleRef]() {
                 SafeCloseMenuWindow(window);
                 auto v = Vehicles::GetVehicle(vehicleRef);
                 if(!v || !Vehicles::IsValid(v))
@@ -1826,8 +1775,7 @@ void Pullover::OpenPedMenu(Ped* ped)
                 FreeVehicle(v);
             });
         } else {
-            auto button = window->AddButton(GetTranslatedText("t_release_2"));
-            button->onClick->Add([window, pedRef]() {
+            window->AddButton(GetTranslatedText("t_release_2"), [window, pedRef]() {
                 SafeCloseMenuWindow(window);
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
@@ -1838,8 +1786,7 @@ void Pullover::OpenPedMenu(Ped* ped)
 
 
     {
-        auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             SafeCloseMenuWindow(window);
         });
     }
@@ -1847,15 +1794,15 @@ void Pullover::OpenPedMenu(Ped* ped)
 
 void Pullover::OpenVehicleMenu(Vehicle* vehicle)
 {
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_pullover_title"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_pullover_title"), "");
     g_currentVehicleMenuWindow = window;
+    window->onClose->Add([window]() { if (g_currentVehicleMenuWindow == window) g_currentVehicleMenuWindow = nullptr; });
     
     bool vehicleIsEmpty = vehicle->GetCurrentOccupants().size() == 0;
 
     if(vehicleIsEmpty == false)
     {
-        auto button = window->AddButton(GetTranslatedText("ask_leave_vehicle"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("ask_leave_vehicle"), [window, vehicle]() {
             // Um unico Close (antes dava double-destroy e crash no MenuSZK)
             SafeCloseMenuWindow(window);
             
@@ -1925,8 +1872,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
 
     if(vehicleIsEmpty == false)
     {
-        auto button = window->AddButton(GetTranslatedText("ask_move_to_the_right"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("ask_move_to_the_right"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             
             AskVehicleToMoveToTheRight(vehicle);
@@ -1935,8 +1881,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
 
     if(vehicleIsEmpty == false)
     {
-        auto button = window->AddButton(GetTranslatedText("t_breathalyzer"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_breathalyzer"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             // Testa o motorista (primeiro ocupante)
             auto occupants = vehicle->GetCurrentOccupants();
@@ -1957,8 +1902,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
 
     if(vehicleIsEmpty)
     {
-        auto button = window->AddButton(GetTranslatedText("call_tow_truck"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("call_tow_truck"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             
             auto owners = vehicle->GetOwners();
@@ -1986,8 +1930,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("check_vehicle"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("check_vehicle"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
 
             DocsWindow::ShowVehicleVisualInfo(vehicle);
@@ -1997,8 +1940,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
     // Porta-malas: so se existir ini em data/police_vehicles/trunks/{modelId}.ini
     if (PoliceVehicles::HasTrunkConfig(vehicle->GetModelId()))
     {
-        auto button = window->AddButton(GetTranslatedText("customize_trunk"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("customize_trunk"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
 
             if (!vehicle) return;
@@ -2013,24 +1955,21 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_apply_ticket"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_apply_ticket"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             TicketWindow::Open(vehicle);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_search_vehicle"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_search_vehicle"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             StartFriskVehicle(vehicle);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_order_vehicle_search"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_order_vehicle_search"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             MandarRevistarVehicle(vehicle);
         });
@@ -2038,32 +1977,28 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
 
     if (vehicle->flags.hasBeenFrisked)
     {
-        auto button = window->AddButton(GetTranslatedText("t_impound"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_impound"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             FriskWindow::OpenSeizeForVehicle(vehicle);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_move_vehicle"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_move_vehicle"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             TeleportVehicleInFrontOfPlayer(vehicle);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_teleport_to_impound_lot"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_teleport_to_impound_lot"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
             TeleportVehicleToPatio(vehicle);
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_release_2"));
-        button->onClick->Add([window, vehicle]() {
+        window->AddButton(GetTranslatedText("t_release_2"), [window, vehicle]() {
             SafeCloseMenuWindow(window);
 
             FreeVehicle(vehicle);
@@ -2072,9 +2007,8 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
 
     if (!vehicleIsEmpty)
     {
-        auto button = window->AddButton(GetTranslatedText("t_passenger_options"));
         int vehRef = vehicle->ref;
-        button->onClick->Add([window, vehRef]() {
+        window->AddButton(GetTranslatedText("t_passenger_options"), [window, vehRef]() {
             SafeCloseMenuWindow(window);
             auto* v = Vehicles::GetVehicle(vehRef);
             if (!v || !Vehicles::IsValid(v)) return;
@@ -2083,8 +2017,7 @@ void Pullover::OpenVehicleMenu(Vehicle* vehicle)
     }
 
     {
-        auto button = window->AddButton("~y~" + GetTranslatedText("close"));
-        button->onClick->Add([window]() {
+        window->AddButton("~y~" + GetTranslatedText("close"), [window]() {
             SafeCloseMenuWindow(window);
         });
     }
@@ -2115,13 +2048,12 @@ void Pullover::OpenPassengerSelectMenu(Vehicle* vehicle)
         entries.push_back({GetTranslatedText("t_passenger") + " " + std::to_string(n), r});
     }
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_passenger_options"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_passenger_options"), "");
 
     for (auto& e : entries)
     {
         int pedRef = e.second;
-        auto button = window->AddButton(e.first);
-        button->onClick->Add([window, pedRef, vehRef]() {
+        window->AddButton(e.first, [window, pedRef, vehRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p) || !ACTOR_DEFINED(pedRef)) return;
@@ -2130,8 +2062,7 @@ void Pullover::OpenPassengerSelectMenu(Vehicle* vehicle)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window, vehRef]() {
+        window->AddButton(GetTranslatedText("t_back"), [window, vehRef]() {
             SafeCloseMenuWindow(window);
             auto* v = Vehicles::GetVehicle(vehRef);
             if (!v || !Vehicles::IsValid(v)) return;
@@ -2146,34 +2077,28 @@ void Pullover::OpenPassengerPedMenu(Ped* ped, int vehicleRef)
     if (!ped || !Peds::IsValid(ped) || !ACTOR_DEFINED(ped->ref)) return;
     const int pedRef = ped->ref;
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_pullover_title"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("window_pullover_title"), "");
     g_currentPedMenuWindow = window;
+    window->onClose->Add([window]() { if (g_currentPedMenuWindow == window) g_currentPedMenuWindow = nullptr; });
 
     {
-        auto button = window->AddButton(GetTranslatedText("ask_for_id"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("ask_for_id"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             BottomMessage::SetMessage(GetTranslatedText("dialog_ask_for_id"), 3000);
             AudioCollection::PlayAsVoice(audioAskRG, [pedRef]() {
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
                 p->flags.shownRG = true;
-                if (FriskPanel::UsePanel() && !FriskPanel::UseClassic())
-                    DocsWindow::ShowRG(p);
-                else if (FriskPanel::UsePanel() && FriskPanel::UseClassic())
-                {
-                    DocsWindow::ShowRG(p);
+                if (FriskPanel::UseClassic())
                     RGWindow::CreateRG(p);
-                }
                 else
-                    RGWindow::CreateRG(p);
+                    DocsWindow::ShowRG(p);
             });
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("ask_for_license"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("ask_for_license"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             g_blockInteractions = true;
             BottomMessage::SetMessage(GetTranslatedText("dialog_ask_for_license"), 3000);
@@ -2181,22 +2106,16 @@ void Pullover::OpenPassengerPedMenu(Ped* ped, int vehicleRef)
                 g_blockInteractions = false;
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
-                if (FriskPanel::UsePanel() && !FriskPanel::UseClassic())
-                    DocsWindow::ShowCNH(p);
-                else if (FriskPanel::UsePanel() && FriskPanel::UseClassic())
-                {
-                    DocsWindow::ShowCNH(p);
+                if (FriskPanel::UseClassic())
                     CNHWindow::CreateCNH(p);
-                }
                 else
-                    CNHWindow::CreateCNH(p);
+                    DocsWindow::ShowCNH(p);
             });
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_talk"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_talk"), [window, pedRef]() {
             SafeCloseMenuWindow(window);
             auto p = Peds::GetPed(pedRef);
             if (!p || !Peds::IsValid(p)) return;
@@ -2205,8 +2124,7 @@ void Pullover::OpenPassengerPedMenu(Ped* ped, int vehicleRef)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window, vehicleRef]() {
+        window->AddButton(GetTranslatedText("t_back"), [window, vehicleRef]() {
             SafeCloseMenuWindow(window);
             auto* v = Vehicles::GetVehicle(vehicleRef);
             if (!v || !Vehicles::IsValid(v)) return;
@@ -2312,7 +2230,7 @@ void Pullover::CallTowTruck(Vehicle* vehicle)
                 auto towPosition = GetCarPosition(towTruck->ref);
                 auto distance = DistanceFromPed(GetPlayerActor(), towPosition);
 
-                menuDebug->AddLine("leave, " + std::to_string(distance));
+                menuSZK->AddLogMessage("leave, " + std::to_string(distance));
 
                 if(distance > 120.0f) return SCRIPT_SUCCESS;
 
@@ -2658,17 +2576,14 @@ static void AutoStepAskDoc(int pedRef, int token, bool cnh)
         Ped* p3 = AutoApproachPed(pedRef, token);
         if (!p3) return;
         if (!cnh) p3->flags.shownRG = true;
-        auto show = [cnh](Ped* q) { if (cnh) DocsWindow::ShowCNH(q); else DocsWindow::ShowRG(q); };
-        auto classic = [cnh](Ped* q) { if (cnh) CNHWindow::CreateCNH(q); else RGWindow::CreateRG(q); };
-        if (FriskPanel::UsePanel() && !FriskPanel::UseClassic())
-            show(p3);
-        else if (FriskPanel::UsePanel() && FriskPanel::UseClassic())
+        if (FriskPanel::UseClassic())
         {
-            show(p3);
-            classic(p3);
+            if (cnh) CNHWindow::CreateCNH(p3); else RGWindow::CreateRG(p3);
         }
         else
-            classic(p3);
+        {
+            if (cnh) DocsWindow::ShowCNH(p3); else DocsWindow::ShowRG(p3);
+        }
     });
 }
 

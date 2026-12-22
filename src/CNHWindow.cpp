@@ -20,19 +20,19 @@ void CNHWindow::MakeWindow()
     {
         auto item = window->AddCustomItem("item", 600);
 
-        auto rgContainer = menuSZK->CreateContainer("cnhContainer");
+        auto rgContainer = ui::Box::Create("cnhContainer");
         rgContainer->fillHorizontal = true;
         rgContainer->fillVertical = true;
         rgContainer->SetBackgroundImage(modData->GetFileFromAssets("cnh.png"));
 
-        item->container->AddChild(rgContainer);
+        ui::Box::WrapWindowItem(window, item)->AddChild(rgContainer);
         
-        auto createLabel = [rgContainer]() -> IContainer* {
+        auto createLabel = [rgContainer]() -> ui::Box* {
 
-            auto label = menuSZK->CreateContainer("label");
+            auto label = ui::Box::Create("label");
             label->text = "This is a text Label";
-            label->textHorizontalAlign = HorizontalAlign::Left;
-            label->textVerticalAlign = VerticalAlign::Middle;
+            label->textHorizontalAlign = ui::HorizontalAlign::Left;
+            label->textVerticalAlign = ui::VerticalAlign::Middle;
             label->size = CVector2D(200, 50);
             label->drawBackground = false;
 
@@ -90,8 +90,7 @@ void CNHWindow::MakeWindow()
     {
         auto self = this;
 
-        auto button = window->AddButton("~r~" + GetTranslatedText("close"));
-        button->onClick->Add([self, this]() {
+        window->AddButton("~r~" + GetTranslatedText("close"), [self, this]() {
             window->Close();
 
             auto fn = onClose;

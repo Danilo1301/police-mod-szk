@@ -159,9 +159,9 @@ namespace
         return s_giro;
     }
 
-    IContainer* s_ctrl = nullptr;
-    IContainer* s_iconNodes[ICON_COUNT] = {};
-    IContainer* s_widget = nullptr;
+    ui::Box* s_ctrl = nullptr;
+    ui::Box* s_iconNodes[ICON_COUNT] = {};
+    ui::Box* s_widget = nullptr;
 
     std::string SettingsPath()
     {
@@ -234,10 +234,10 @@ namespace
         return AspectSize(kCtrlNativeW, kCtrlNativeH, s_ctrlSize, s_ctrlScaleX, s_ctrlScaleY);
     }
 
-    void DestroyNode(IContainer*& c)
+    void DestroyNode(ui::Box*& c)
     {
         if (!c || !menuSZK) { c = nullptr; return; }
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (root) root->RemoveChild(c, true);
         c = nullptr;
     }
@@ -318,7 +318,7 @@ namespace
     }
 
     
-    void SafeSetBg(IContainer* node, const std::string& path)
+    void SafeSetBg(ui::Box* node, const std::string& path)
     {
         if (!node) return;
         if (path.empty()) return;
@@ -367,7 +367,7 @@ namespace
     void UpdateIconVisual(int id)
     {
         if (id < 0 || id >= ICON_COUNT) return;
-        IContainer* c = s_iconNodes[id];
+        ui::Box* c = s_iconNodes[id];
         if (!c) return;
         if (id == ICON_SIREN_NUM) return;
 
@@ -475,7 +475,7 @@ namespace
         // Copia do horn.wav do Giroflex para assets/giroflex/horn.wav no policeMod
         std::string p = Tex("horn.wav");
         if (!std::filesystem::exists(p)) return;
-        s_hornAudio = menuSZK->LoadAudio(p);
+        s_hornAudio = menuSZK->GetOrLoadAudio(p);
         if (s_hornAudio)
         {
             s_hornAudio->SetLoop(true);
@@ -519,12 +519,12 @@ namespace
         std::string p2 = modData->GetFileFromAssets("audios/extras/giroflexclick2.wav");
         if (!p1.empty() && std::filesystem::exists(p1))
         {
-            s_clickDown = menuSZK->LoadAudio(p1);
+            s_clickDown = menuSZK->GetOrLoadAudio(p1);
             if (s_clickDown) { s_clickDown->SetLoop(false); s_clickDown->SetVolume(0.7f); }
         }
         if (!p2.empty() && std::filesystem::exists(p2))
         {
-            s_clickUp = menuSZK->LoadAudio(p2);
+            s_clickUp = menuSZK->GetOrLoadAudio(p2);
             if (s_clickUp) { s_clickUp->SetLoop(false); s_clickUp->SetVolume(0.7f); }
         }
         // se so existir o 1, usa no down; se so existir o 2, usa no up
@@ -704,8 +704,8 @@ namespace
         if (sz < 12.f) sz = 12.f;
         n->textFont.fontSize = sz / 28.0f;
         n->textFont.color = CRGBA(255, 255, 255, 255);
-        n->textHorizontalAlign = HorizontalAlign::Middle;
-        n->textVerticalAlign = VerticalAlign::Middle;
+        n->textHorizontalAlign = ui::HorizontalAlign::Middle;
+        n->textVerticalAlign = ui::VerticalAlign::Middle;
         (void)count;
     }
 
@@ -875,7 +875,7 @@ namespace
 
     void LayoutIcon(int i)
     {
-        IContainer* c = s_iconNodes[i];
+        ui::Box* c = s_iconNodes[i];
         if (!c || !s_ctrl) return;
         IconDef& d = g_icons[i];
         bool show = (d.page == 2) || (d.page == s_page);
@@ -910,18 +910,18 @@ namespace
     {
         if (!menuSZK || !CanShowGiroflexUI()) return;
         DestroyPanel();
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (!root) return;
 
         CVector2D csz = ControllerSize();
-        s_ctrl = menuSZK->CreateContainer("giroflex_ctrl");
+        s_ctrl = ui::Box::Create("giroflex_ctrl");
         s_ctrl->localOffset = CVector2D(s_ctrlX, s_ctrlY);
         s_ctrl->size = csz;
-        s_ctrl->horizontalAlign = HorizontalAlign::Left;
-        s_ctrl->verticalAlign = VerticalAlign::Top;
+        s_ctrl->horizontalAlign = ui::HorizontalAlign::Left;
+        s_ctrl->verticalAlign = ui::VerticalAlign::Top;
         s_ctrl->drawBackground = true;
         s_ctrl->backgroundColor = CRGBA(255, 255, 255, 255);
-        s_ctrl->clickThroughMode = ClickThroughMode::ClickThroughThisOnly;
+        s_ctrl->clickThroughMode = ui::ClickThroughMode::ClickThroughThisOnly;
         s_ctrl->hideWhenPauseGame = true;
         auto basePath = Tex("controlgirobase.png");
         SafeSetBg(s_ctrl, basePath);
@@ -933,10 +933,10 @@ namespace
         {
             IconDef& d = g_icons[i];
             auto path = Tex(d.file);
-            auto* node = menuSZK->CreateContainer(std::string("giro_icon_") + d.file);
+            auto* node = ui::Box::Create(std::string("giro_icon_") + d.file);
             node->drawBackground = true;
             node->backgroundColor = CRGBA(255, 255, 255, 255);
-            node->clickThroughMode = ClickThroughMode::CantClickThrough;
+            node->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
             node->hideWhenPauseGame = true;
             // ICON_SIREN_NUM: so texto, sem textura
             if (i == ICON_SIREN_NUM)
@@ -975,19 +975,19 @@ namespace
         if (!menuSZK) return;
         DestroyWidget();
         if (!s_widgetEnabled) return;
-        auto* root = menuSZK->GetRootContainer();
+        auto* root = ui::Box::Root();
         if (!root) return;
         auto path = Tex("widget_giroflexpanel.png");
         if (!std::filesystem::exists(path))
             path = Tex("icongiroemergencia.png");
-        s_widget = menuSZK->CreateContainer("giroflex_widget");
+        s_widget = ui::Box::Create("giroflex_widget");
         s_widget->hideWhenPauseGame = true;
         s_widget->localOffset = CVector2D(s_widgetX, s_widgetY);
         // widget can be near-square but still aspect-correct from source
         s_widget->size = AspectSize(128, 128, s_widgetSize, 1.f, 1.f);
         s_widget->drawBackground = true;
         s_widget->backgroundColor = CRGBA(255, 255, 255, 255);
-        s_widget->clickThroughMode = ClickThroughMode::CantClickThrough;
+        s_widget->clickThroughMode = ui::ClickThroughMode::CantClickThrough;
         SafeSetBg(s_widget, path);
         s_widget->onClick->Add([]() { GiroflexPanelSystem::TogglePanel(); });
         s_widget->isVisible = false;
@@ -1330,7 +1330,7 @@ void GiroflexPanelSystem::Update(float dtMs)
         // Arraste: le offset do icone em edicao
         if (s_dragEdit && s_editingIcon >= 0 && s_editingIcon < ICON_COUNT)
         {
-            IContainer* c = s_iconNodes[s_editingIcon];
+            ui::Box* c = s_iconNodes[s_editingIcon];
             if (c)
             {
                 IconDef& d = g_icons[s_editingIcon];
@@ -1367,16 +1367,16 @@ void GiroflexPanelSystem::OpenWidgetConfigMenu()
 {
     LoadSettings();
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_widget_giroflex"));
+        GetTranslatedText("t_widget_giroflex"), "");
     auto save = []() { GiroflexPanelSystem::SaveSettings(); };
 
     {
         static int en = 1; en = s_widgetEnabled ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_on") + std::string(" / ") + GetTranslatedText("t_off"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(en);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_widgetEnabled = opt->GetCurrentOptionValue() == 1;
             save(); BuildWidget();
         });
@@ -1384,15 +1384,12 @@ void GiroflexPanelSystem::OpenWidgetConfigMenu()
     static int wx, wy, wsz, lwx, lwy, lwsz;
     wx = (int)s_widgetX; wy = (int)s_widgetY; wsz = (int)s_widgetSize;
     lwx = wx; lwy = wy; lwsz = wsz;
-    auto px = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_x"), &wx, -500, 4000);
-    px->addBy = 1;
-    px->onOptionChange->Add([save]() { StepApply(&wx, &lwx); s_widgetX = (float)wx; save(); });
-    auto py = window->AddIntRange(GetTranslatedText("t_vehicle_widgets_widget_y"), &wy, -500, 4000);
-    py->addBy = 1;
-    py->onOptionChange->Add([save]() { StepApply(&wy, &lwy); s_widgetY = (float)wy; save(); });
-    auto ps = window->AddIntRange(GetTranslatedText("t_giroflex_size"), &wsz, 30, 300);
-    ps->addBy = 1;
-    ps->onOptionChange->Add([save]() { StepApply(&wsz, &lwsz); s_widgetSize = (float)wsz; save(); });
+    auto px = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_x"), &wx, -500, 4000, 1);
+    px->onValueChange->Add([save]() { StepApply(&wx, &lwx); s_widgetX = (float)wx; save(); });
+    auto py = window->AddIntOptions(GetTranslatedText("t_vehicle_widgets_widget_y"), &wy, -500, 4000, 1);
+    py->onValueChange->Add([save]() { StepApply(&wy, &lwy); s_widgetY = (float)wy; save(); });
+    auto ps = window->AddIntOptions(GetTranslatedText("t_giroflex_size"), &wsz, 30, 300, 1);
+    ps->onValueChange->Add([save]() { StepApply(&wsz, &lwsz); s_widgetSize = (float)wsz; save(); });
 
     // Passo
     static int stepIdx = 0;
@@ -1400,18 +1397,17 @@ void GiroflexPanelSystem::OpenWidgetConfigMenu()
     stepIdx = 0;
     for (int i = 0; i < 6; i++) if (vals[i] == s_menuStep) stepIdx = i;
     auto step = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-    step->AddOption("1",0); step->AddOption("5",1); step->AddOption("10",2);
-    step->AddOption("20",3); step->AddOption("50",4); step->AddOption("100",5);
+    step->AddOption(0, "1"); step->AddOption(1, "5"); step->AddOption(2, "10");
+    step->AddOption(3, "20"); step->AddOption(4, "50"); step->AddOption(5, "100");
     step->SetOptionIndex(stepIdx);
-    step->onOptionChange->Add([step, save]() {
+    step->onValueChange->Add([step, save]() {
         int vals2[6]={1,5,10,20,50,100};
         int v = step->GetCurrentOptionValue();
         if (v >= 0 && v < 6) s_menuStep = vals2[v];
         save();
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         SaveSettings();
         window->Close();
         if (s_widgetMenuReturn == 1)
@@ -1425,21 +1421,18 @@ void GiroflexPanelSystem::OpenControllerConfigMenu()
 {
     LoadSettings();
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_giroflex_controller"));
+        GetTranslatedText("t_giroflex_controller"), "");
     auto save = []() { GiroflexPanelSystem::SaveSettings(); };
 
     static int cx, cy, csz, lcx, lcy, lcsz;
     cx = (int)s_ctrlX; cy = (int)s_ctrlY; csz = (int)s_ctrlSize;
     lcx = cx; lcy = cy; lcsz = csz;
-    auto px = window->AddIntRange("Controller X", &cx, -500, 4000);
-    px->addBy = 1;
-    px->onOptionChange->Add([save]() { StepApply(&cx, &lcx); s_ctrlX = (float)cx; save(); });
-    auto py = window->AddIntRange("Controller Y", &cy, -500, 4000);
-    py->addBy = 1;
-    py->onOptionChange->Add([save]() { StepApply(&cy, &lcy); s_ctrlY = (float)cy; save(); });
-    auto ps = window->AddIntRange(GetTranslatedText("t_giroflex_size"), &csz, 80, 2000);
-    ps->addBy = 1;
-    ps->onOptionChange->Add([save]() {
+    auto px = window->AddIntOptions("Controller X", &cx, -500, 4000, 1);
+    px->onValueChange->Add([save]() { StepApply(&cx, &lcx); s_ctrlX = (float)cx; save(); });
+    auto py = window->AddIntOptions("Controller Y", &cy, -500, 4000, 1);
+    py->onValueChange->Add([save]() { StepApply(&cy, &lcy); s_ctrlY = (float)cy; save(); });
+    auto ps = window->AddIntOptions(GetTranslatedText("t_giroflex_size"), &csz, 80, 2000, 1);
+    ps->onValueChange->Add([save]() {
         StepApply(&csz, &lcsz);
         float oldS = s_ctrlSize, oldSx = s_ctrlScaleX, oldSy = s_ctrlScaleY;
         s_ctrlSize = (float)csz;
@@ -1451,9 +1444,8 @@ void GiroflexPanelSystem::OpenControllerConfigMenu()
     static int sx, sy, lsx, lsy;
     sx = (int)(s_ctrlScaleX * 100); sy = (int)(s_ctrlScaleY * 100);
     lsx = sx; lsy = sy;
-    auto ox = window->AddIntRange(GetTranslatedText("t_giroflex_scale_x"), &sx, 20, 300);
-    ox->addBy = 1;
-    ox->onOptionChange->Add([save]() {
+    auto ox = window->AddIntOptions(GetTranslatedText("t_giroflex_scale_x"), &sx, 20, 300, 1);
+    ox->onValueChange->Add([save]() {
         StepApply(&sx, &lsx); if (sx < 20) sx = 20;
         float oldS = s_ctrlSize, oldSx = s_ctrlScaleX, oldSy = s_ctrlScaleY;
         s_ctrlScaleX = sx / 100.f;
@@ -1461,9 +1453,8 @@ void GiroflexPanelSystem::OpenControllerConfigMenu()
         s_lastCtrlScaleX = s_ctrlScaleX;
         save();
     });
-    auto oy = window->AddIntRange(GetTranslatedText("t_giroflex_scale_y"), &sy, 20, 300);
-    oy->addBy = 1;
-    oy->onOptionChange->Add([save]() {
+    auto oy = window->AddIntOptions(GetTranslatedText("t_giroflex_scale_y"), &sy, 20, 300, 1);
+    oy->onValueChange->Add([save]() {
         StepApply(&sy, &lsy); if (sy < 20) sy = 20;
         float oldS = s_ctrlSize, oldSx = s_ctrlScaleX, oldSy = s_ctrlScaleY;
         s_ctrlScaleY = sy / 100.f;
@@ -1475,10 +1466,10 @@ void GiroflexPanelSystem::OpenControllerConfigMenu()
     {
         static int sync = 1; sync = s_syncScale ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_giroflex_sync_scale"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(sync);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_syncScale = opt->GetCurrentOptionValue() == 1;
             save();
         });
@@ -1489,10 +1480,10 @@ void GiroflexPanelSystem::OpenControllerConfigMenu()
     stepIdx = 0;
     for (int i = 0; i < 6; i++) if (vals[i] == s_menuStep) stepIdx = i;
     auto step = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-    step->AddOption("1",0); step->AddOption("5",1); step->AddOption("10",2);
-    step->AddOption("20",3); step->AddOption("50",4); step->AddOption("100",5);
+    step->AddOption(0, "1"); step->AddOption(1, "5"); step->AddOption(2, "10");
+    step->AddOption(3, "20"); step->AddOption(4, "50"); step->AddOption(5, "100");
     step->SetOptionIndex(stepIdx);
-    step->onOptionChange->Add([step, save]() {
+    step->onValueChange->Add([step, save]() {
         int vals2[6]={1,5,10,20,50,100};
         int v = step->GetCurrentOptionValue();
         if (v >= 0 && v < 6) s_menuStep = vals2[v];
@@ -1500,8 +1491,7 @@ void GiroflexPanelSystem::OpenControllerConfigMenu()
     });
 
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         SaveSettings(); window->Close(); GiroflexPanelSystem::OpenMainConfigMenu();
     });
 }
@@ -1512,16 +1502,16 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
     LoadSettings();
     s_editingIcon = iconIndex;
     IconDef& d = g_icons[iconIndex];
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, d.nameKey);
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, d.nameKey, "");
     auto save = []() { GiroflexPanelSystem::SaveSettings(); };
 
     {
         static int drag = 0; drag = s_dragEdit ? 1 : 0;
         auto opt = window->AddOptions(GetTranslatedText("t_giroflex_drag_icon"));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(drag);
-        opt->onOptionChange->Add([opt, save]() {
+        opt->onValueChange->Add([opt, save]() {
             s_dragEdit = opt->GetCurrentOptionValue() == 1;
             save();
         });
@@ -1533,29 +1523,24 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
     sx = (int)(d.scaleX * 100); sy = (int)(d.scaleY * 100);
     lox = ox; loy = oy; lsz = sz; lsx = sx; lsy = sy;
 
-    auto px = window->AddIntRange("Offset X", &ox, -800, 800);
-    px->addBy = 1;
-    px->onOptionChange->Add([iconIndex, save]() {
+    auto px = window->AddIntOptions("Offset X", &ox, -800, 800, 1);
+    px->onValueChange->Add([iconIndex, save]() {
         StepApply(&ox, &lox); g_icons[iconIndex].offX = (float)ox; save();
     });
-    auto py = window->AddIntRange("Offset Y", &oy, -800, 800);
-    py->addBy = 1;
-    py->onOptionChange->Add([iconIndex, save]() {
+    auto py = window->AddIntOptions("Offset Y", &oy, -800, 800, 1);
+    py->onValueChange->Add([iconIndex, save]() {
         StepApply(&oy, &loy); g_icons[iconIndex].offY = (float)oy; save();
     });
-    auto psz = window->AddIntRange(GetTranslatedText("t_giroflex_size"), &sz, 16, 200);
-    psz->addBy = 1;
-    psz->onOptionChange->Add([iconIndex, save]() {
+    auto psz = window->AddIntOptions(GetTranslatedText("t_giroflex_size"), &sz, 16, 200, 1);
+    psz->onValueChange->Add([iconIndex, save]() {
         StepApply(&sz, &lsz); g_icons[iconIndex].size = (float)sz; save();
     });
-    auto psx = window->AddIntRange(GetTranslatedText("t_giroflex_scale_x"), &sx, 20, 300);
-    psx->addBy = 1;
-    psx->onOptionChange->Add([iconIndex, save]() {
+    auto psx = window->AddIntOptions(GetTranslatedText("t_giroflex_scale_x"), &sx, 20, 300, 1);
+    psx->onValueChange->Add([iconIndex, save]() {
         StepApply(&sx, &lsx); g_icons[iconIndex].scaleX = sx / 100.f; save();
     });
-    auto psy = window->AddIntRange(GetTranslatedText("t_giroflex_scale_y"), &sy, 20, 300);
-    psy->addBy = 1;
-    psy->onOptionChange->Add([iconIndex, save]() {
+    auto psy = window->AddIntOptions(GetTranslatedText("t_giroflex_scale_y"), &sy, 20, 300, 1);
+    psy->onValueChange->Add([iconIndex, save]() {
         StepApply(&sy, &lsy); g_icons[iconIndex].scaleY = sy / 100.f; save();
     });
 
@@ -1567,10 +1552,10 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
         static int abGiro;
         abGiro = s_abordFlashEnabled ? 1 : 0;
         auto optG = window->AddOptions(GetTranslatedText("t_giroflex_pullover_spin"));
-        optG->AddOption(GetTranslatedText("t_off"), 0);
-        optG->AddOption(GetTranslatedText("t_on"), 1);
+        optG->AddOption(0, GetTranslatedText("t_off"));
+        optG->AddOption(1, GetTranslatedText("t_on"));
         optG->SetOptionIndex(abGiro);
-        optG->onOptionChange->Add([optG, save]() {
+        optG->onValueChange->Add([optG, save]() {
             s_abordFlashEnabled = (optG->GetCurrentOptionValue() == 1);
             save();
         });
@@ -1578,23 +1563,20 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
         static int onMs, offMs, times, lon, loff, ltim;
         onMs = s_abordOnMs; offMs = s_abordOffMs; times = s_abordTimes;
         lon = onMs; loff = offMs; ltim = times;
-        auto pOn = window->AddIntRange(GetTranslatedText("t_giroflex_pullover_on_ms"), &onMs, 100, 1000);
-        pOn->addBy = 1;
-        pOn->onOptionChange->Add([save]() {
+        auto pOn = window->AddIntOptions(GetTranslatedText("t_giroflex_pullover_on_ms"), &onMs, 100, 1000, 1);
+        pOn->onValueChange->Add([save]() {
             StepApply(&onMs, &lon);
             if (onMs < 100) onMs = 100; if (onMs > 1000) onMs = 1000;
             s_abordOnMs = onMs; save();
         });
-        auto pOff = window->AddIntRange(GetTranslatedText("t_giroflex_pullover_off_ms"), &offMs, 100, 1000);
-        pOff->addBy = 1;
-        pOff->onOptionChange->Add([save]() {
+        auto pOff = window->AddIntOptions(GetTranslatedText("t_giroflex_pullover_off_ms"), &offMs, 100, 1000, 1);
+        pOff->onValueChange->Add([save]() {
             StepApply(&offMs, &loff);
             if (offMs < 100) offMs = 100; if (offMs > 1000) offMs = 1000;
             s_abordOffMs = offMs; save();
         });
-        auto pT = window->AddIntRange(GetTranslatedText("t_giroflex_pullover_times"), &times, 1, 3);
-        pT->addBy = 1;
-        pT->onOptionChange->Add([save]() {
+        auto pT = window->AddIntOptions(GetTranslatedText("t_giroflex_pullover_times"), &times, 1, 3, 1);
+        pT->onValueChange->Add([save]() {
             StepApply(&times, &ltim);
             if (times < 1) times = 1; if (times > 3) times = 3;
             s_abordTimes = times; save();
@@ -1607,10 +1589,10 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
         static int strobIdx;
         strobIdx = g_icons[iconIndex].strobe ? 1 : 0;
         auto optSt = window->AddOptions(GetTranslatedText("t_giroflex_strobe"));
-        optSt->AddOption(GetTranslatedText("t_off"), 0);
-        optSt->AddOption(GetTranslatedText("t_on"), 1);
+        optSt->AddOption(0, GetTranslatedText("t_off"));
+        optSt->AddOption(1, GetTranslatedText("t_on"));
         optSt->SetOptionIndex(strobIdx);
-        optSt->onOptionChange->Add([optSt, iconIndex, save]() {
+        optSt->onValueChange->Add([optSt, iconIndex, save]() {
             g_icons[iconIndex].strobe = (optSt->GetCurrentOptionValue() == 1);
             g_icons[iconIndex].strobePhase = false;
             g_icons[iconIndex].strobeAccum = 0;
@@ -1623,9 +1605,8 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
         if (stMs < 10) stMs = 10;
         if (stMs > 100) stMs = 100;
         lstMs = stMs;
-        auto pMs = window->AddIntRange(GetTranslatedText("t_giroflex_strobe_ms"), &stMs, 10, 100);
-        pMs->addBy = 1;
-        pMs->onOptionChange->Add([iconIndex, save]() {
+        auto pMs = window->AddIntOptions(GetTranslatedText("t_giroflex_strobe_ms"), &stMs, 10, 100, 1);
+        pMs->onValueChange->Add([iconIndex, save]() {
             StepApply(&stMs, &lstMs);
             if (stMs < 10) stMs = 10;
             if (stMs > 100) stMs = 100;
@@ -1641,10 +1622,10 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
         static int actvIdx;
         actvIdx = g_icons[iconIndex].activatable ? 1 : 0;
         auto optAct = window->AddOptions(GetTranslatedText("t_giroflex_activatable"));
-        optAct->AddOption(GetTranslatedText("t_off"), 0);
-        optAct->AddOption(GetTranslatedText("t_on"), 1);
+        optAct->AddOption(0, GetTranslatedText("t_off"));
+        optAct->AddOption(1, GetTranslatedText("t_on"));
         optAct->SetOptionIndex(actvIdx);
-        optAct->onOptionChange->Add([optAct, iconIndex, save]() {
+        optAct->onValueChange->Add([optAct, iconIndex, save]() {
             g_icons[iconIndex].activatable = (optAct->GetCurrentOptionValue() == 1);
             save();
             if (s_panelOpen) UpdateIconVisual(iconIndex);
@@ -1657,18 +1638,17 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
     stepIdx = 0;
     for (int i = 0; i < 6; i++) if (vals[i] == s_menuStep) stepIdx = i;
     auto step = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-    step->AddOption("1",0); step->AddOption("5",1); step->AddOption("10",2);
-    step->AddOption("20",3); step->AddOption("50",4); step->AddOption("100",5);
+    step->AddOption(0, "1"); step->AddOption(1, "5"); step->AddOption(2, "10");
+    step->AddOption(3, "20"); step->AddOption(4, "50"); step->AddOption(5, "100");
     step->SetOptionIndex(stepIdx);
-    step->onOptionChange->Add([step, save]() {
+    step->onValueChange->Add([step, save]() {
         int vals2[6]={1,5,10,20,50,100};
         int v = step->GetCurrentOptionValue();
         if (v >= 0 && v < 6) s_menuStep = vals2[v];
         save();
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         s_editingIcon = -1;
         s_dragEdit = false;
         SaveSettings();
@@ -1680,18 +1660,16 @@ void GiroflexPanelSystem::OpenIconConfigMenu(int iconIndex)
 void GiroflexPanelSystem::OpenIconListMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_giroflex_icons"));
+        GetTranslatedText("t_giroflex_icons"), "");
     for (int i = 0; i < ICON_COUNT; i++)
     {
         int idx = i;
-        auto b = window->AddButton(g_icons[i].nameKey);
-        b->onClick->Add([window, idx]() {
+        window->AddButton(g_icons[i].nameKey, [window, idx]() {
             window->Close();
             GiroflexPanelSystem::OpenIconConfigMenu(idx);
         });
     }
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close(); GiroflexPanelSystem::OpenMainConfigMenu();
     });
 }
@@ -1699,30 +1677,26 @@ void GiroflexPanelSystem::OpenIconListMenu()
 void GiroflexPanelSystem::OpenMainConfigMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_giroflex_menu"));
+        GetTranslatedText("t_giroflex_menu"), "");
     {
-        auto b = window->AddButton(GetTranslatedText("t_giroflex_controller"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_giroflex_controller"), [window]() {
             window->Close(); GiroflexPanelSystem::OpenControllerConfigMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_giroflex_icons"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_giroflex_icons"), [window]() {
             window->Close(); GiroflexPanelSystem::OpenIconListMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_widget_giroflex"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_widget_giroflex"), [window]() {
             window->Close();
             s_widgetMenuReturn = 1;
             GiroflexPanelSystem::OpenWidgetConfigMenu();
         });
     }
     {
-        auto b = window->AddButton(GetTranslatedText("t_giroflex_group_move"));
-        b->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_giroflex_group_move"), [window]() {
             window->Close();
             GiroflexPanelSystem::OpenGroupIconsSelectMenu();
         });
@@ -1734,9 +1708,8 @@ void GiroflexPanelSystem::OpenMainConfigMenu()
         static int lastClickMs = 500;
         clickMs = s_clickMinMs;
         lastClickMs = clickMs;
-        auto r = window->AddIntRange(GetTranslatedText("t_giroflex_click_ms"), &clickMs, 100, 2000);
-        r->addBy = 100;
-        r->onOptionChange->Add([r]() {
+        auto r = window->AddIntOptions(GetTranslatedText("t_giroflex_click_ms"), &clickMs, 100, 2000, 100);
+        r->onValueChange->Add([r]() {
             // passo fixo de 100
             int delta = clickMs - lastClickMs;
             if (delta != 0)
@@ -1755,8 +1728,7 @@ void GiroflexPanelSystem::OpenMainConfigMenu()
         });
     }
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         SaveSettings();
         window->Close(); TestWindow::OpenWindow();
     });
@@ -1765,25 +1737,23 @@ void GiroflexPanelSystem::OpenMainConfigMenu()
 void GiroflexPanelSystem::OpenGroupIconsSelectMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_giroflex_group_move"));
+        GetTranslatedText("t_giroflex_group_move"), "");
     for (int i = 0; i < ICON_COUNT; i++)
     {
         int idx = i;
         auto opt = window->AddOptions(std::string(g_icons[i].nameKey));
-        opt->AddOption(GetTranslatedText("t_off"), 0);
-        opt->AddOption(GetTranslatedText("t_on"), 1);
+        opt->AddOption(0, GetTranslatedText("t_off"));
+        opt->AddOption(1, GetTranslatedText("t_on"));
         opt->SetOptionIndex(s_groupSel[i] ? 1 : 0);
-        opt->onOptionChange->Add([opt, idx]() {
+        opt->onValueChange->Add([opt, idx]() {
             s_groupSel[idx] = opt->GetCurrentOptionValue() == 1;
         });
     }
-    auto go = window->AddButton(GetTranslatedText("t_giroflex_group_go"));
-    go->onClick->Add([window]() {
+    window->AddButton(GetTranslatedText("t_giroflex_group_go"), [window]() {
         window->Close();
         GiroflexPanelSystem::OpenGroupIconsEditMenu();
     });
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         GiroflexPanelSystem::OpenMainConfigMenu();
     });
@@ -1792,7 +1762,7 @@ void GiroflexPanelSystem::OpenGroupIconsSelectMenu()
 void GiroflexPanelSystem::OpenGroupIconsEditMenu()
 {
     auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800,
-        GetTranslatedText("t_giroflex_group_move"));
+        GetTranslatedText("t_giroflex_group_move"), "");
 
     // baselines
     static float baseOffX[ICON_COUNT];
@@ -1822,33 +1792,29 @@ void GiroflexPanelSystem::OpenGroupIconsEditMenu()
         GiroflexPanelSystem::SaveSettings();
     };
 
-    auto px = window->AddIntRange("Offset X", &ox, -800, 800);
-    px->addBy = 1;
-    px->onOptionChange->Add([apply]() { StepApply(&ox, &lox); apply(); });
-    auto py = window->AddIntRange("Offset Y", &oy, -800, 800);
-    py->addBy = 1;
-    py->onOptionChange->Add([apply]() { StepApply(&oy, &loy); apply(); });
-    auto psz = window->AddIntRange(GetTranslatedText("t_giroflex_size"), &osz, -100, 100);
-    psz->addBy = 1;
-    psz->onOptionChange->Add([apply]() { StepApply(&osz, &losz); apply(); });
+    auto px = window->AddIntOptions("Offset X", &ox, -800, 800, 1);
+    px->onValueChange->Add([apply]() { StepApply(&ox, &lox); apply(); });
+    auto py = window->AddIntOptions("Offset Y", &oy, -800, 800, 1);
+    py->onValueChange->Add([apply]() { StepApply(&oy, &loy); apply(); });
+    auto psz = window->AddIntOptions(GetTranslatedText("t_giroflex_size"), &osz, -100, 100, 1);
+    psz->onValueChange->Add([apply]() { StepApply(&osz, &losz); apply(); });
 
     static int stepIdx = 0;
     int vals[6] = {1,5,10,20,50,100};
     stepIdx = 0;
     for (int i = 0; i < 6; i++) if (vals[i] == s_menuStep) stepIdx = i;
     auto step = window->AddOptions(GetTranslatedText("t_seatbelt_step"));
-    step->AddOption("1",0); step->AddOption("5",1); step->AddOption("10",2);
-    step->AddOption("20",3); step->AddOption("50",4); step->AddOption("100",5);
+    step->AddOption(0, "1"); step->AddOption(1, "5"); step->AddOption(2, "10");
+    step->AddOption(3, "20"); step->AddOption(4, "50"); step->AddOption(5, "100");
     step->SetOptionIndex(stepIdx);
-    step->onOptionChange->Add([step]() {
+    step->onValueChange->Add([step]() {
         int vals2[6]={1,5,10,20,50,100};
         int v = step->GetCurrentOptionValue();
         if (v >= 0 && v < 6) s_menuStep = vals2[v];
         GiroflexPanelSystem::SaveSettings();
     });
 
-    auto back = window->AddButton("~y~" + GetTranslatedText("t_back"));
-    back->onClick->Add([window]() {
+    window->AddButton("~y~" + GetTranslatedText("t_back"), [window]() {
         window->Close();
         GiroflexPanelSystem::OpenGroupIconsSelectMenu();
     });

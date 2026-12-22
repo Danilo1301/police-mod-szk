@@ -91,7 +91,7 @@ Checkpoint* Checkpoints::CreateCheckpoint(CVector position)
 
     AllCheckpoints.push_back(checkpoint);
 
-    menuDebug->AddLine("Checkpoint created");
+    menuSZK->AddLogMessage("Checkpoint created");
 
     return checkpoint;
 }
@@ -111,5 +111,5 @@ void Checkpoints::DestroyCheckpoint(Checkpoint* checkpoint)
     // Libera memória
     delete checkpoint;
 
-    menuDebug->AddLine("Checkpoint destroyed");
+    menuSZK->AddLogMessage("Checkpoint destroyed");
 }

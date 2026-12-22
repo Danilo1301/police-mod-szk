@@ -263,7 +263,7 @@ void TrafficControl::Update()
 {
     if (s_slowEnabled)
     {
-        s_slowAccumMs += (int)menuSZK->deltaTime;
+        s_slowAccumMs += (int)g_deltaTime;
         if (s_slowAccumMs >= SLOW_INTERVAL_MS)
         {
             s_slowAccumMs = 0;
@@ -276,7 +276,7 @@ void TrafficControl::Update()
     {
         ApplyDensityStopSpawn();
     }
-    s_accumMs += (int)menuSZK->deltaTime;
+    s_accumMs += (int)g_deltaTime;
     if (s_accumMs < FREEZE_INTERVAL_MS) return;
     s_accumMs = 0;
     FreezeNearby();

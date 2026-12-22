@@ -300,7 +300,7 @@ static void SetHeliWorldTransform(Vehicle* vehicle, float x, float y, float z,
     if (vehicle->ref <= 0 || !CAR_DEFINED(vehicle->ref)) return;
     // Ponteiro pode ficar velho (pool reaproveitada) -> sempre renova antes de escrever na matriz
     {
-        void* fresh = menuSZK->GetCVehicleFromRef(vehicle->ref);
+        void* fresh = GetVehicleFromRef(vehicle->ref);
         if (fresh) vehicle->ptr = fresh;
     }
     if (!vehicle->ptr) return;
@@ -1575,7 +1575,7 @@ void DualPatrol::CreateMenu()
 {
     EnsureFolder();
     ReloadPoliceSkinsFromApoioP(); // sempre recarrega backup_peds.ini (novos peds no menu)
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_convoy"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_convoy"), "");
 
     auto list = LoadApoioVehiclesFromIni("backup_vehicles.ini", false);
     auto skinList = LoadApoioVehiclesFromIni("backup_peds.ini", false);
@@ -1588,8 +1588,8 @@ void DualPatrol::CreateMenu()
 
     if (list.empty())
     {
-        window->AddText(GetTranslatedText("t_no_backup_vehicle"));
-        window->AddText(GetTranslatedText("t_create_vehicle_sections_with_name_and_id"));
+        window->AddItem(GetTranslatedText("t_no_backup_vehicle"));
+        window->AddItem(GetTranslatedText("t_create_vehicle_sections_with_name_and_id"));
     }
     else
     {
@@ -1601,8 +1601,7 @@ void DualPatrol::CreateMenu()
             std::vector<std::string> names;
             for (size_t i = 0; i < list.size(); i++)
                 names.push_back(list[i].name);
-            auto button = window->AddButton(GetTranslatedText("t_police_car") + ": " + names[selectedVehicleIndex]);
-            button->onClick->Add([window, names]() {
+            window->AddButton(GetTranslatedText("t_police_car") + ": " + names[selectedVehicleIndex], [window, names]() {
                 auto nm = names;
                 DualPatrol::SaveSettings();
                 window->Close();
@@ -1619,30 +1618,30 @@ void DualPatrol::CreateMenu()
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_map_blip"));
-            options->AddOption(GetTranslatedText("t_off"), 0);
-            options->AddOption(GetTranslatedText("t_on"), 1);
+            options->AddOption(0, GetTranslatedText("t_off"));
+            options->AddOption(1, GetTranslatedText("t_on"));
             options->SetOptionIndex(showBlips ? 1 : 0);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 showBlips = (options->GetCurrentOptionValue() == 1);
             });
         }
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_follow_on_foot"));
-            options->AddOption(GetTranslatedText("t_off"), 0);
-            options->AddOption(GetTranslatedText("t_on"), 1);
+            options->AddOption(0, GetTranslatedText("t_off"));
+            options->AddOption(1, GetTranslatedText("t_on"));
             options->SetOptionIndex(followOnFoot ? 1 : 0);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 followOnFoot = (options->GetCurrentOptionValue() == 1);
             });
         }
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_auto_positioning"));
-            options->AddOption(GetTranslatedText("t_off"), 0);
-            options->AddOption(GetTranslatedText("t_on"), 1);
+            options->AddOption(0, GetTranslatedText("t_off"));
+            options->AddOption(1, GetTranslatedText("t_on"));
             options->SetOptionIndex(autoPosition ? 1 : 0);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 autoPosition = (options->GetCurrentOptionValue() == 1);
                 SaveSettings();
             });
@@ -1655,12 +1654,12 @@ void DualPatrol::CreateMenu()
             int selectedIdx = 0;
             for (size_t i = 0; i < dists.size(); i++)
             {
-                options->AddOption(std::to_string(dists[i]) + " m", dists[i]);
+                options->AddOption(dists[i], std::to_string(dists[i]) + " m");
                 if ((int)followDistance == dists[i])
                     selectedIdx = (int)i;
             }
             options->SetOptionIndex(selectedIdx);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 followDistance = (float)options->GetCurrentOptionValue();
             });
         }
@@ -1668,12 +1667,12 @@ void DualPatrol::CreateMenu()
         {
             auto options = window->AddOptions(GetTranslatedText("t_officers_in_police_car"));
             for (int n = 1; n <= 4; n++)
-                options->AddOption(std::to_string(n), n);
+                options->AddOption(n, std::to_string(n));
             int idx = selectedOccupants - 1;
             if (idx < 0) idx = 0;
             if (idx > 3) idx = 3;
             options->SetOptionIndex(idx);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedOccupants = options->GetCurrentOptionValue();
                 if (selectedOccupants < 1) selectedOccupants = 1;
                 if (selectedOccupants > 4) selectedOccupants = 4;
@@ -1692,8 +1691,7 @@ void DualPatrol::CreateMenu()
                 names.push_back(sk.name + " (" + std::to_string(sk.id) + ")");
             }
             std::string curName = names.empty() ? std::string("-") : names[selectedSkinIndex];
-            auto button = window->AddButton(GetTranslatedText("t_uniform") + ": " + curName);
-            button->onClick->Add([window, names]() {
+            window->AddButton(GetTranslatedText("t_uniform") + ": " + curName, [window, names]() {
                 auto nm = names;
                 DualPatrol::SaveSettings();
                 window->Close();
@@ -1711,19 +1709,19 @@ void DualPatrol::CreateMenu()
                 // Remap do MultiRemap para a viatura selecionada (menu nao fecha)
         {
             auto options = window->AddOptions(GetTranslatedText("t_remap"));
-            options->AddOption(GetTranslatedText("t_default"), 0);
-            options->AddOption(GetTranslatedText("t_random"), 1);
+            options->AddOption(0, GetTranslatedText("t_default"));
+            options->AddOption(1, GetTranslatedText("t_random"));
             if (multiRemap && !list.empty())
             {
                 int mid = list[selectedVehicleIndex].vehicleModelId;
                 auto remaps = multiRemap->GetModelInfoRemaps(mid);
                 for (size_t i = 0; i < remaps.size(); i++)
-                    options->AddOption(remaps[i], (int)i + 2);
+                    options->AddOption((int)i + 2, remaps[i]);
             }
             if (selectedRemapIndex < 0)
                 selectedRemapIndex = 0;
             options->SetOptionIndex(selectedRemapIndex);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedRemapIndex = options->GetCurrentOptionValue();
             });
             // Ao trocar viatura, reseta remap para Padrao (lista pode ser de outro model)
@@ -1732,8 +1730,7 @@ void DualPatrol::CreateMenu()
         }
 
         {
-            auto button = window->AddButton(GetTranslatedText("t_spawn_unit"));
-            button->onClick->Add([window, list, skinList]() {
+            window->AddButton(GetTranslatedText("t_spawn_unit"), [window, list, skinList]() {
                 DualPatrol::SaveSettings();
                 // Mantém o menu aberto após spawn
                 if (selectedVehicleIndex < 0 || selectedVehicleIndex >= (int)list.size())
@@ -1763,16 +1760,14 @@ void DualPatrol::CreateMenu()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_delete_all"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_delete_all"), [window]() {
             DualPatrol::SaveSettings();
             DualPatrol::RemoveVehiclesOnly();
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back"), [window]() {
             DualPatrol::SaveSettings();
             window->Close();
             OptionsWindow::OpenWindow();
@@ -1783,12 +1778,12 @@ void DualPatrol::CreateMenu()
 void DualPatrol::CreateHeliMenu()
 {
     EnsureFolder();
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_helicopter_backup"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_helicopter_backup"), "");
 
     auto list = LoadApoioVehiclesFromIni("backup_helicopters.ini", true);
     if (list.empty())
     {
-        window->AddText(GetTranslatedText("t_no_backup_heli"));
+        window->AddItem(GetTranslatedText("t_no_backup_heli"));
     }
     else
     {
@@ -1800,8 +1795,7 @@ void DualPatrol::CreateHeliMenu()
             std::vector<std::string> names;
             for (size_t i = 0; i < list.size(); i++)
                 names.push_back(list[i].name);
-            auto button = window->AddButton(GetTranslatedText("t_helicopter") + ": " + names[selectedHeliIndex]);
-            button->onClick->Add([window, names]() {
+            window->AddButton(GetTranslatedText("t_helicopter") + ": " + names[selectedHeliIndex], [window, names]() {
                 auto nm = names;
                 DualPatrol::SaveSettings();
                 window->Close();
@@ -1818,11 +1812,11 @@ void DualPatrol::CreateHeliMenu()
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_mode"));
-            options->AddOption(GetTranslatedText("t_follow"), 0);
-            options->AddOption(GetTranslatedText("t_orbit"), 1);
-            options->AddOption(GetTranslatedText("t_orbit_lock"), 2);
+            options->AddOption(0, GetTranslatedText("t_follow"));
+            options->AddOption(1, GetTranslatedText("t_orbit"));
+            options->AddOption(2, GetTranslatedText("t_orbit_lock"));
             options->SetOptionIndex(selectedHeliMode);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliMode = options->GetCurrentOptionValue();
             });
         }
@@ -1833,19 +1827,19 @@ void DualPatrol::CreateHeliMenu()
             int sel = 0;
             for (int h = 50; h <= 150; h += 10, idx++)
             {
-                options->AddOption(std::to_string(h), h);
+                options->AddOption(h, std::to_string(h));
                 if (selectedHeliHeight == h) sel = idx;
             }
-            options->AddOption(GetTranslatedText("t_variable_1_10_50"), 1001);
+            options->AddOption(1001, GetTranslatedText("t_variable_1_10_50"));
             if (selectedHeliHeight == 1001) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_2_50_100"), 1002);
+            options->AddOption(1002, GetTranslatedText("t_variable_2_50_100"));
             if (selectedHeliHeight == 1002) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_3_100_160"), 1003);
+            options->AddOption(1003, GetTranslatedText("t_variable_3_100_160"));
             if (selectedHeliHeight == 1003) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_4_10_150"), 1004);
+            options->AddOption(1004, GetTranslatedText("t_variable_4_10_150"));
             if (selectedHeliHeight == 1004) sel = idx;
             options->SetOptionIndex(sel);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliHeight = options->GetCurrentOptionValue();
             });
         }
@@ -1856,19 +1850,19 @@ void DualPatrol::CreateHeliMenu()
             int sel = 0;
             for (int r = 10; r <= 150; r += 10, idx++)
             {
-                options->AddOption(std::to_string(r), r);
+                options->AddOption(r, std::to_string(r));
                 if (selectedHeliRadius == r) sel = idx;
             }
-            options->AddOption(GetTranslatedText("t_variable_1_10_50"), 1001);
+            options->AddOption(1001, GetTranslatedText("t_variable_1_10_50"));
             if (selectedHeliRadius == 1001) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_2_50_100"), 1002);
+            options->AddOption(1002, GetTranslatedText("t_variable_2_50_100"));
             if (selectedHeliRadius == 1002) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_3_100_160"), 1003);
+            options->AddOption(1003, GetTranslatedText("t_variable_3_100_160"));
             if (selectedHeliRadius == 1003) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_4_10_150"), 1004);
+            options->AddOption(1004, GetTranslatedText("t_variable_4_10_150"));
             if (selectedHeliRadius == 1004) sel = idx;
             options->SetOptionIndex(sel);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliRadius = options->GetCurrentOptionValue();
             });
         }
@@ -1879,19 +1873,19 @@ void DualPatrol::CreateHeliMenu()
             int sel = 0;
             for (int s = 10; s <= 200; s += 10, idx++)
             {
-                options->AddOption(std::to_string(s), s);
+                options->AddOption(s, std::to_string(s));
                 if (selectedHeliSpeed == s) sel = idx;
             }
-            options->AddOption(GetTranslatedText("t_variable_1_10_50"), 1001);
+            options->AddOption(1001, GetTranslatedText("t_variable_1_10_50"));
             if (selectedHeliSpeed == 1001) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_2_50_100"), 1002);
+            options->AddOption(1002, GetTranslatedText("t_variable_2_50_100"));
             if (selectedHeliSpeed == 1002) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_3_100_160"), 1003);
+            options->AddOption(1003, GetTranslatedText("t_variable_3_100_160"));
             if (selectedHeliSpeed == 1003) sel = idx; idx++;
-            options->AddOption(GetTranslatedText("t_variable_4_10_150"), 1004);
+            options->AddOption(1004, GetTranslatedText("t_variable_4_10_150"));
             if (selectedHeliSpeed == 1004) sel = idx;
             options->SetOptionIndex(sel);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliSpeed = options->GetCurrentOptionValue();
             });
         }
@@ -1902,31 +1896,31 @@ void DualPatrol::CreateHeliMenu()
             int sel = 0;
             for (int a = 0; a <= 60; a += 5, idx++)
             {
-                options->AddOption(std::to_string(a), a);
+                options->AddOption(a, std::to_string(a));
                 if (selectedHeliAngle == a) sel = idx;
             }
             options->SetOptionIndex(sel);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliAngle = options->GetCurrentOptionValue();
             });
         }
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_direction"));
-            options->AddOption(GetTranslatedText("t_counterclockwise"), 0);
-            options->AddOption(GetTranslatedText("t_clockwise"), 1);
+            options->AddOption(0, GetTranslatedText("t_counterclockwise"));
+            options->AddOption(1, GetTranslatedText("t_clockwise"));
             options->SetOptionIndex(selectedHeliDirection);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliDirection = options->GetCurrentOptionValue();
             });
         }
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_map_blip"));
-            options->AddOption(GetTranslatedText("t_off"), 0);
-            options->AddOption(GetTranslatedText("t_on"), 1);
+            options->AddOption(0, GetTranslatedText("t_off"));
+            options->AddOption(1, GetTranslatedText("t_on"));
             options->SetOptionIndex(showBlips ? 1 : 0);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 showBlips = (options->GetCurrentOptionValue() == 1);
             });
         }
@@ -1934,10 +1928,10 @@ void DualPatrol::CreateHeliMenu()
         {
         {
             auto options = window->AddOptions(GetTranslatedText("t_auto_heli_after_callout"));
-            options->AddOption(GetTranslatedText("t_off"), 0);
-            options->AddOption(GetTranslatedText("t_on"), 1);
+            options->AddOption(0, GetTranslatedText("t_off"));
+            options->AddOption(1, GetTranslatedText("t_on"));
             options->SetOptionIndex(autoHeliEnabled ? 1 : 0);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 autoHeliEnabled = (options->GetCurrentOptionValue() == 1);
             });
         }
@@ -1948,36 +1942,35 @@ void DualPatrol::CreateHeliMenu()
             int sel = 0;
             for (int t = 5; t <= 20; t += 5, idx++)
             {
-                options->AddOption(std::to_string(t) + " s", t);
+                options->AddOption(t, std::to_string(t) + " s");
                 if (autoHeliOrbitSeconds == t) sel = idx;
             }
             options->SetOptionIndex(sel);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 autoHeliOrbitSeconds = options->GetCurrentOptionValue();
             });
         }
 
         {
             auto options = window->AddOptions(GetTranslatedText("t_remap"));
-            options->AddOption(GetTranslatedText("t_default"), 0);
-            options->AddOption(GetTranslatedText("t_random"), 1);
+            options->AddOption(0, GetTranslatedText("t_default"));
+            options->AddOption(1, GetTranslatedText("t_random"));
             if (multiRemap && !list.empty())
             {
                 int mid = list[selectedHeliIndex].vehicleModelId;
                 auto remaps = multiRemap->GetModelInfoRemaps(mid);
                 for (size_t i = 0; i < remaps.size(); i++)
-                    options->AddOption(remaps[i], (int)i + 2);
+                    options->AddOption((int)i + 2, remaps[i]);
             }
             if (selectedHeliRemapIndex < 0)
                 selectedHeliRemapIndex = 0;
             options->SetOptionIndex(selectedHeliRemapIndex);
-            options->onOptionChange->Add([options]() {
+            options->onValueChange->Add([options]() {
                 selectedHeliRemapIndex = options->GetCurrentOptionValue();
             });
         }
 
-                        auto button = window->AddButton(GetTranslatedText("t_spawn_helicopter"));
-            button->onClick->Add([window, list]() {
+            window->AddButton(GetTranslatedText("t_spawn_helicopter"), [window, list]() {
                 DualPatrol::SaveSettings();
                 // Mantém o menu aberto após spawn
                 if (selectedHeliIndex < 0 || selectedHeliIndex >= (int)list.size())
@@ -1994,16 +1987,14 @@ void DualPatrol::CreateHeliMenu()
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_delete_all"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_delete_all"), [window]() {
             DualPatrol::SaveSettings();
             DualPatrol::RemoveHelisOnly();
         });
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window]() {
+        window->AddButton(GetTranslatedText("t_back"), [window]() {
             DualPatrol::SaveSettings();
             window->Close();
             OptionsWindow::OpenWindow();

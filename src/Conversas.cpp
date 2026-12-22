@@ -329,21 +329,20 @@ void Conversas::OpenConversarMenu(Ped* ped)
 
     const int pedRef = ped->ref;
 
-    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_talk"));
+    auto window = menuSZK->CreateWindow(g_defaultMenuPosition.x, g_defaultMenuPosition.y, 800, GetTranslatedText("t_talk"), "");
 
     if (s_conversations.empty())
     {
-        window->AddText(GetTranslatedText("t_no_conversation_found"));
-        window->AddText(GetTranslatedText("t_put_ini_files_in"));
-        window->AddText("data/conversations/");
+        window->AddItem(GetTranslatedText("t_no_conversation_found"));
+        window->AddItem(GetTranslatedText("t_put_ini_files_in"));
+        window->AddItem("data/conversations/");
     }
     else
     {
         for (const auto& conv : s_conversations)
         {
             Conversation convCopy = conv;
-            auto button = window->AddButton(conv.name);
-            button->onClick->Add([pedRef, convCopy]() {
+            window->AddButton(conv.name, [pedRef, convCopy]() {
                 // V98: NAO fecha o menu: toca a conversa e o menu continua aberto para escolher outra fala
                 auto p = Peds::GetPed(pedRef);
                 if (!p || !Peds::IsValid(p)) return;
@@ -353,8 +352,7 @@ void Conversas::OpenConversarMenu(Ped* ped)
     }
 
     {
-        auto button = window->AddButton(GetTranslatedText("t_back"));
-        button->onClick->Add([window, pedRef]() {
+        window->AddButton(GetTranslatedText("t_back"), [window, pedRef]() {
             window->Close();
             auto p = Peds::GetPed(pedRef);
             if (p && Peds::IsValid(p))

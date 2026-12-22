@@ -1,10 +1,13 @@
 #pragma once
 
-#include "menuSZK/IWidget.h"
+#include "pch.h"
+#include <vector>
+
+
 
 struct WorldWidget
 {
-    IWidget* widget;
+    mszk::IWidget* widget;
     int attachToPed = -1;
     int attachToVehicle = -1;
 };

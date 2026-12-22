@@ -67,7 +67,7 @@ Ped::~Ped()
 
     if(widgetOptions)
     {
-        widgetOptions->Close();
+        widgetOptions->Destroy();
         widgetOptions = nullptr;
     }
     RemoveWorldWidgetsForPed(ref);
@@ -110,7 +110,7 @@ void Ped::Update()
     {
         if (widgetOptions)
         {
-            widgetOptions->visible = false;
+            widgetOptions->SetVisible(false);
         }
         flags.showWidget = false;
     }
@@ -123,7 +123,7 @@ void Ped::Update()
             modData->GetFileFromMenuSZK("assets/widget_background1.png"),
             modData->GetFile("assets/widgets/widget_pullover.png")
         );
-        widget->visible = false;
+        widget->SetVisible(false);
 
         WorldWidget w;
         w.widget = widget;
@@ -187,7 +187,7 @@ void Ped::Update()
         if (flags.beeingEscorted && IsInAnyCar())
             widgetVisible = false;
 
-        widgetOptions->visible = widgetVisible;
+        widgetOptions->SetVisible(widgetVisible);
     }
 
     if(ACTOR_DEAD(ref) && wasAlive && CREATE_INJURED_PED)
@@ -231,7 +231,7 @@ void Ped::Update()
             if (!newPed) newPed = Peds::GetPed(newPedRef);
             if (!newPed)
             {
-                Peds::AddPed(newPedRef, menuSZK->GetCPedFromRef(newPedRef));
+                Peds::AddPed(newPedRef, GetPedFromRef(newPedRef));
                 newPed = Peds::GetPed(newPedRef);
             }
             if (!newPed)
@@ -298,7 +298,7 @@ void Ped::Update()
     if (flags.keepDown && flags.isInconcious && !flags.isBeingTreated && !flags.isRescuePatient
         && ACTOR_DEFINED(ref) && !ACTOR_DEAD(ref) && ref != GetPlayerActor())
     {
-        flags.keepDownTimer += menuSZK->deltaTime;
+        flags.keepDownTimer += g_deltaTime;
         // Confere a cada ~400ms e so reaplica se a anim sumiu (evita ficar em pe por 1-2s)
         if (flags.keepDownTimer >= 400)
         {
@@ -319,7 +319,7 @@ void Ped::Update()
         if(!isIn)
         {
             isLeavingCar = false;
-            menuDebug->AddLine("~y~Ped left the vehicle");
+            menuSZK->AddLogMessage("~y~Ped left the vehicle");
 
             // Algemado: fica parado na posicao com mao pra tras (bomber), sem andar
             if (flags.isHandcuffed && ACTOR_DEFINED(ref))
@@ -332,7 +332,7 @@ void Ped::Update()
                 } catch (...) {}
             }
 
-            g_onPedLeaveVehicle->Emit(ref);
+            g_onPedLeaveVehicle.Emit(ref);
         }
     }
 
@@ -343,9 +343,9 @@ void Ped::Update()
         if(isIn)
         {
             isEnteringCar = false;
-            menuDebug->AddLine("~y~Ped entered the vehicle");
+            menuSZK->AddLogMessage("~y~Ped entered the vehicle");
 
-            g_onPedEnterVehicle->Emit(ref);
+            g_onPedEnterVehicle.Emit(ref);
         }
     }
 
@@ -356,7 +356,7 @@ void Ped::Update()
     // Rendicao pendente (apos dano): espera o tempo minimo e o ped estar de pe
     if (flags.pendingSurrenderMs > 0 && !flags.isHandcuffed && !flags.isInconcious)
     {
-        int dtp = menuSZK ? menuSZK->deltaTime : 16;
+        int dtp = menuSZK ? g_deltaTime : 16;
         flags.pendingSurrenderWaitedMs += dtp;
         if (ACTOR_DEAD(ref) || ACTOR_HEALTH(ref) <= 0 || IsInAnyCar())
         {
@@ -420,7 +420,7 @@ void Ped::Update()
             }
             else if (flags.damageGraceMs > 0)
             {
-                flags.damageGraceMs -= (menuSZK ? menuSZK->deltaTime : 16);
+                flags.damageGraceMs -= (menuSZK ? g_deltaTime : 16);
                 if (flags.damageGraceMs < 0) flags.damageGraceMs = 0;
                 damageIgnored = true;
             }
@@ -583,13 +583,13 @@ void Ped::EnterVehicle(int vehicleRef, int seatId)
 
     if(IsInAnyCar())
     {
-        menuDebug->AddLine("~r~cant enter vehicle: already in one");
+        menuSZK->AddLogMessage("~r~cant enter vehicle: already in one");
         return;
     }
 
     if(seatId < 0)
     {
-        menuDebug->AddLine("~r~cant enter vehicle: seat is NONE");
+        menuSZK->AddLogMessage("~r~cant enter vehicle: seat is NONE");
         return;
     }
 
@@ -632,12 +632,12 @@ void Ped::EnterVehicle(int vehicleRef, int seatId)
 
 void Ped::EnterPreviousVehicle()
 {
-    menuDebug->AddLine("enter previous vehicle");
+    menuSZK->AddLogMessage("enter previous vehicle");
 
     auto vehicle = Vehicles::GetVehicle(previousVehicle);
     if(!vehicle)
     {
-        menuDebug->AddLine("~r~no valid vehicle");
+        menuSZK->AddLogMessage("~r~no valid vehicle");
         return;
     }
 
@@ -647,7 +647,7 @@ void Ped::EnterPreviousVehicle()
 
     if(!vehicle->GetSeatThatPedBelongs(ref, seatId))
     {
-        menuDebug->AddLine("~r~ped does not belong to vehicle");
+        menuSZK->AddLogMessage("~r~ped does not belong to vehicle");
         return;
     }
 
@@ -857,7 +857,7 @@ void Ped::TryInitializeInventory()
 
 void Ped::OnEnterBackCheckpoint()
 {
-    menuDebug->AddLine("entrou no checkpoint");
+    menuSZK->AddLogMessage("entrou no checkpoint");
 
     flags.showBackCheckpoint = false;
 

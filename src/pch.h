@@ -6,10 +6,21 @@
 #include "Logger.h"
 
 // MenuSZK
-#include "menuSZK/IMenuSZK.h"
-extern IMenuSZK_v1* menuSZK;
+#include "menuSZK/mszk.h"
+#include "ui/Draw.h"
 
-#define menuDebug menuSZK->debug
+// Texto traduzido pelo MenuSZK (src/Localization.cpp)
+std::string GetTranslatedText(const std::string& key);
+
+#define RADAR_ICON_BIG 50.0f
+#define RADAR_ICON_MEDIUM 25.0f
+#define RADAR_ICON_SMALL 12.0f
+
+// tempo do ultimo frame (ms), atualizado nos eventos registrados em PoliceMod::OnModLoad
+inline int g_deltaTime = 0;
+
+// modo debug: ligado, como era o padrao de menuSZK->debug->enabled
+inline bool g_debugEnabled = true;
 
 #define NO_PED_FOUND -1
 
@@ -28,19 +39,20 @@ extern IMenuSZK_v1* menuSZK;
 #include <iostream>
 #include <algorithm>
 
-#include "EventListener.h"
+#include "utils/eventListener.h"
+#include "ui/Box.h"
 
 inline bool blockInput = false;
 
-inline void* textureBlip = nullptr;
-inline void* textureCircle = nullptr;
-inline void* textureBigCircle = nullptr;
+inline mszk::ITexture* textureBlip = nullptr;
+inline mszk::ITexture* textureCircle = nullptr;
+inline mszk::ITexture* textureBigCircle = nullptr;
 
 // Blip de regiao do sequestro (mesmo estilo QTH: textureBigCircle size 150, cor vermelha)
 inline bool g_kidnapRegionActive = false;
 inline CVector g_kidnapRegionPos = CVector(0, 0, 0);
-inline void* texturePoliceDP = nullptr;
-inline void* textureHospitalDP = nullptr;
+inline mszk::ITexture* texturePoliceDP = nullptr;
+inline mszk::ITexture* textureHospitalDP = nullptr;
 
 inline CVector* g_playerPosition = new CVector(0, 0, 0);
 
@@ -58,9 +70,9 @@ inline void ApplyDefaultMenuScale()
 }
 inline int g_lastPlayerVehicle = -1;
 
-inline EventListener<int>* g_onPedEnterVehicle = new EventListener<int>();
-inline EventListener<int>* g_onPedLeaveVehicle = new EventListener<int>();
-inline EventListener<int>* g_onVehicleDestroy = new EventListener<int>();
+inline E_EventListener<int> g_onPedEnterVehicle;
+inline E_EventListener<int> g_onPedLeaveVehicle;
+inline E_EventListener<int> g_onVehicleDestroy;
 
 inline std::vector<int> g_vehiclesToDestroy;
 inline std::vector<int> g_pedsToDestroy;

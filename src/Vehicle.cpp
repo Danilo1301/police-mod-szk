@@ -33,7 +33,7 @@ Vehicle::Vehicle(int ref, void* ptr)
             modData->GetFileFromMenuSZK("assets/widget_background1.png"),
             modData->GetFile("assets/widgets/widget_frisk_car.png")
         );
-        widget->visible = false;
+        widget->SetVisible(false);
 
         WorldWidget w;
         w.widget = widget;
@@ -109,7 +109,7 @@ Vehicle::~Vehicle()
 
     if(widgetOptions)
     {
-        widgetOptions->Close();
+        widgetOptions->Destroy();
         widgetOptions = nullptr;
     }
     RemoveWorldWidgetsForVehicle(ref);
@@ -129,8 +129,8 @@ Vehicle::~Vehicle()
 
 void Vehicle::Update()
 {
-    timeAlive = std::min(timeAlive + (int)menuSZK->deltaTime, 100000);
-    timeSinceLastRepair = std::min(timeSinceLastRepair + (int)menuSZK->deltaTime, 100000);
+    timeAlive = std::min(timeAlive + (int)g_deltaTime, 100000);
+    timeSinceLastRepair = std::min(timeSinceLastRepair + (int)g_deltaTime, 100000);
 
     auto carPosition = GetPosition();
     auto playerPosition = *g_playerPosition;
@@ -146,7 +146,7 @@ void Vehicle::Update()
             if(g_canShowCarWidgetAnyTime) widgetVisible = true;
         }
 
-        widgetOptions->visible = widgetVisible;
+        widgetOptions->SetVisible(widgetVisible);
     }
  
     if(!hasInitializedPeds)
@@ -236,13 +236,13 @@ void Vehicle::Update()
             }
         }
         if (showRemoveWidget)
-            widgetOptions->visible = true;
+            widgetOptions->SetVisible(true);
         else if (playerInThisCar || playerInAnyCar)
         {
             // Dentro de qualquer viatura: nao forca o widget de tirar
             // (o bloco de showWidget padrao ja rodou acima; se so tinha tirar, esconde)
             if (hasTrunkPeds && !flags.showWidget && !g_canShowCarWidgetAnyTime)
-                widgetOptions->visible = false;
+                widgetOptions->SetVisible(false);
         }
     }
 }

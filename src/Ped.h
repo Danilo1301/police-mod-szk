@@ -80,7 +80,7 @@ public:
     
     ePedFlags flags;
 
-    IWidget* widgetOptions = nullptr;
+    mszk::IWidget* widgetOptions = nullptr;
 
     int prevSeatId = -1;
     int previousVehicle = -1;

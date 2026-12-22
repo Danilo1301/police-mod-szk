@@ -101,11 +101,11 @@ void AudioVariationGroup::LoadNewAudio(std::string src, bool in3d)
     IAudio* audio = nullptr;
 
     if (in3d)
-        audio = menuSZK->Load3DAudio(src);
+        audio = menuSZK->GetOrLoad3DAudio(src);
 
     // Fallback: se 3D falhar (ou in3d=false), tenta áudio 2D normal
     if (!audio)
-        audio = menuSZK->LoadAudio(src);
+        audio = menuSZK->GetOrLoadAudio(src);
 
     if (!audio)
     {

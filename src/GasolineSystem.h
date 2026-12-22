@@ -6,7 +6,6 @@
 #include <string>
 
 class Checkpoint;
-class IWindow;
 
 struct RefuelPoint
 {
@@ -122,27 +121,27 @@ private:
     static bool s_creditosEnabled;
     static float s_creditosPosX, s_creditosPosY, s_creditosSize;
     static int s_creditosMenuStep;
-    static void* s_creditosTexture;
-    static IContainer* s_creditosHud;
+    static mszk::ITexture* s_creditosTexture;
+    static ui::Box* s_creditosHud;
     static bool s_showRefuelMarker;
     static bool s_showBorder;
     static bool s_showIcon;
     static bool s_showWorldBlip;
-    static void* s_reserveIconTexture;
-    static IContainer* s_reserveIconHud;
+    static mszk::ITexture* s_reserveIconTexture;
+    static ui::Box* s_reserveIconHud;
     static bool s_reserveIconTestMode;
     static std::map<int, bool> s_lowFuelWarned;
     static std::map<int, bool> s_aircraftReserveSoundWarned;
 
-    static void* s_barTexture;
-    static void* s_fillTexture;
-    static void* s_iconTexture;
-    static void* s_mapIconTexture;
+    static mszk::ITexture* s_barTexture;
+    static mszk::ITexture* s_fillTexture;
+    static mszk::ITexture* s_iconTexture;
+    static mszk::ITexture* s_mapIconTexture;
 
-    static IContainer* s_barBg;
-    static IContainer* s_barFill;
-    static IContainer* s_barMask; // não usado (estilo vida)
-    static IContainer* s_iconHud;
+    static ui::Box* s_barBg;
+    static ui::Box* s_barFill;
+    static ui::Box* s_barMask; // não usado (estilo vida)
+    static ui::Box* s_iconHud;
 
     static std::vector<GasStation*> s_stations;
     static std::map<int, float> s_fuel;
@@ -157,7 +156,7 @@ private:
     static bool s_refuelDismissed; // fechou manualmente: so volta ao sair e reentrar
     static bool s_forceRefuel; // abastecer pelo menu de teste
     static bool s_wasAtPump;
-    static IWindow* s_refuelWindow;
-    static IWidget* s_refuelWidget;
+    static mszk::IWindow* s_refuelWindow;
+    static mszk::IWidget* s_refuelWidget;
     static int s_refuelWidgetVehicle;
 };

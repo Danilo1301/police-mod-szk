@@ -1,8 +1,6 @@
 #include "Peds.h"
 
-#include "menuSZK/IMenuSZK.h"
 #include "CleoFunctions.h"
-extern IMenuSZK_v1* menuSZK;
 
 std::map<int, Ped*> Peds::peds;
 
@@ -28,7 +26,7 @@ Ped* Peds::RegisterPed(int ref)
         return NULL;
     }
 
-    auto ptr = menuSZK->GetCPedFromRef(ref);
+    auto ptr = GetPedFromRef(ref);
 
     auto ped = new Ped(ref, ptr);
     peds[ref] = ped;

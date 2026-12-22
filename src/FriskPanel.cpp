@@ -14,13 +14,13 @@ static const unsigned char BASE_BG_A = 210;
 static const int REVEAL_INTERVAL_MS = 350;
 
 struct PanelInst {
-    IContainer* root = nullptr;
-    IContainer* badge = nullptr;
-    IContainer* title = nullptr;
-    IContainer* subtitle = nullptr;
-    IContainer* sep = nullptr;
-    IContainer* itemLines[MAX_ITEMS] = {};
-    IContainer* footer = nullptr;
+    ui::Box* root = nullptr;
+    ui::Box* badge = nullptr;
+    ui::Box* title = nullptr;
+    ui::Box* subtitle = nullptr;
+    ui::Box* sep = nullptr;
+    ui::Box* itemLines[MAX_ITEMS] = {};
+    ui::Box* footer = nullptr;
 
     int itemCount = 0;
     std::string itemTexts[MAX_ITEMS];
@@ -44,15 +44,15 @@ static PanelInst s_panels[MAX_PANELS];
 static bool s_inited = false;
 static std::function<void()> s_pendingOnClosed; // aplicado no proximo Show
 
-static IContainer* MakeLabel(IContainer* parent, const std::string& tag, float fontSize, CRGBA color, CVector2D size)
+static ui::Box* MakeLabel(ui::Box* parent, const std::string& tag, float fontSize, CRGBA color, CVector2D size)
 {
-    auto label = menuSZK->CreateContainer(tag);
+    auto label = ui::Box::Create(tag);
     label->drawBackground = false;
     label->size = size;
     label->text = "";
-    label->textHorizontalAlign = HorizontalAlign::Left;
-    label->textVerticalAlign = VerticalAlign::Middle;
-    label->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    label->textHorizontalAlign = ui::HorizontalAlign::Left;
+    label->textVerticalAlign = ui::VerticalAlign::Middle;
+    label->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
 
     auto font = &label->textFont;
     font->fontSize = fontSize;
@@ -122,7 +122,7 @@ static void SetPanelAlpha(PanelInst& p, float a)
     if (alpha > 255) alpha = 255;
     p.root->backgroundColor = CRGBA(15, 18, 25, alpha);
 
-    auto applyText = [a](IContainer* c, CRGBA base) {
+    auto applyText = [a](ui::Box* c, CRGBA base) {
         if (!c) return;
         unsigned char ta = (unsigned char)(base.a * a);
         c->textFont.color = CRGBA(base.r, base.g, base.b, ta);
@@ -219,29 +219,29 @@ static void ApplyLayoutOne(PanelInst& p)
 
 static void CreateOnePanel(PanelInst& p, int index)
 {
-    auto root = menuSZK->CreateContainer("friskPanel" + std::to_string(index));
-    root->horizontalAlign = HorizontalAlign::Left;
-    root->verticalAlign = VerticalAlign::Top;
+    auto root = ui::Box::Create("friskPanel" + std::to_string(index));
+    root->horizontalAlign = ui::HorizontalAlign::Left;
+    root->verticalAlign = ui::VerticalAlign::Top;
     root->localOffset = CVector2D((float)CALLOUT_UI_POS_X, (float)CALLOUT_UI_POS_Y);
     root->size = CVector2D(BASE_PANEL_W, BASE_PANEL_H);
     root->drawBackground = true;
     root->backgroundColor = CRGBA(15, 18, 25, BASE_BG_A);
-    root->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    root->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     root->isVisible = false;
     root->hideWhenPauseGame = true;
 
-    menuSZK->GetRootContainer()->AddChild(root);
+    ui::Box::Root()->AddChild(root);
     p.root = root;
 
-    auto badge = menuSZK->CreateContainer("friskBadge" + std::to_string(index));
+    auto badge = ui::Box::Create("friskBadge" + std::to_string(index));
     badge->size = CVector2D(44, 26);
     badge->localOffset = CVector2D(10, 10);
     badge->drawBackground = true;
     badge->backgroundColor = CRGBA(30, 90, 180, 255);
     badge->text = "REV";
-    badge->textHorizontalAlign = HorizontalAlign::Middle;
-    badge->textVerticalAlign = VerticalAlign::Middle;
-    badge->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    badge->textHorizontalAlign = ui::HorizontalAlign::Middle;
+    badge->textVerticalAlign = ui::VerticalAlign::Middle;
+    badge->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     badge->textFont.fontSize = 1.2f;
     badge->textFont.color = CRGBA(255, 255, 255);
     badge->textFont.align = eFontAlignment::ALIGN_CENTER;
@@ -256,12 +256,12 @@ static void CreateOnePanel(PanelInst& p, int index)
     p.subtitle->localOffset = CVector2D(12, 38);
     p.subtitle->text = "Itens encontrados";
 
-    auto sep = menuSZK->CreateContainer("friskSep" + std::to_string(index));
+    auto sep = ui::Box::Create("friskSep" + std::to_string(index));
     sep->size = CVector2D(BASE_TEXT_W, 2);
     sep->localOffset = CVector2D(12, 60);
     sep->drawBackground = true;
     sep->backgroundColor = CRGBA(255, 255, 255, 80);
-    sep->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    sep->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     root->AddChild(sep);
     p.sep = sep;
 
@@ -394,7 +394,7 @@ void FriskPanel::ApplyLayout()
 
 void FriskPanel::Update()
 {
-    int dt = (int)menuSZK->deltaTime;
+    int dt = (int)g_deltaTime;
     if (dt < 0) dt = 0;
     if (dt > 100) dt = 100;
 

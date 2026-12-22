@@ -48,7 +48,7 @@ void AIFireman::Start()
         }
 
         // Reemite destino a cada 2s
-        *pDriveReissue += menuSZK ? menuSZK->deltaTime : 50;
+        *pDriveReissue += menuSZK ? g_deltaTime : 50;
         if (*pDriveReissue >= 2000)
         {
             *pDriveReissue = 0;

@@ -1,7 +1,7 @@
 #pragma once
 
 // Empilha paineis laterais (ocorrencia / consultas / revista / bafometro)
-// Ordem visual (de cima pra baixo, VerticalAlign::Top):
+// Ordem visual (de cima pra baixo, ui::VerticalAlign::Top):
 //   1) ocorrencia sempre no topo
 //   2) pop-ups antigos
 //   3) pop-ups novos na BASE

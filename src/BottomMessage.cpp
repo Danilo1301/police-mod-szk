@@ -3,14 +3,14 @@
 
 int s_timer = 0.0f;
 int s_currentIndex = -1;
-IContainer* s_container = nullptr;
+ui::Box* s_container = nullptr;
 
 std::vector<IMessage> BottomMessage::Messages;
 
 static CRGBA s_defaultColor = CRGBA(255, 255, 255);
 
 // Uma cor so na linha inteira (primeiro ~x~ define a cor; nomes ficam no texto)
-static std::string ApplyGtaColorToContainer(IContainer* container, const std::string& message)
+static std::string ApplyGtaColorToContainer(ui::Box* container, const std::string& message)
 {
     if (!container) return message;
 
@@ -62,23 +62,23 @@ static std::string ApplyGtaColorToContainer(IContainer* container, const std::st
 
 void BottomMessage::Initialize()
 {
-    auto container = menuSZK->CreateContainer("bottomMessage");
-    container->horizontalAlign = HorizontalAlign::Middle;
-    container->verticalAlign = VerticalAlign::Bottom;
+    auto container = ui::Box::Create("bottomMessage");
+    container->horizontalAlign = ui::HorizontalAlign::Middle;
+    container->verticalAlign = ui::VerticalAlign::Bottom;
     container->localOffset = CVector2D(0, -100);
-    container->clickThroughMode = ClickThroughMode::ClickThroughThisAndChildren;
+    container->clickThroughMode = ui::ClickThroughMode::ClickThroughThisAndChildren;
     container->drawBackground = false;
 
     container->text = "";
-    container->textHorizontalAlign = HorizontalAlign::Middle;
-    container->textVerticalAlign = VerticalAlign::Middle;
+    container->textHorizontalAlign = ui::HorizontalAlign::Middle;
+    container->textVerticalAlign = ui::VerticalAlign::Middle;
 
     auto font = &container->textFont;
     font->fontSize = 2.0f;
     font->align = eFontAlignment::ALIGN_CENTER;
     font->color = s_defaultColor;
 
-    menuSZK->GetRootContainer()->AddChild(container);
+    ui::Box::Root()->AddChild(container);
 
     s_container = container;
 }
@@ -87,7 +87,7 @@ void BottomMessage::Update()
 {
     if (!s_container) return;
 
-    int dt = menuSZK->deltaTime;
+    int dt = g_deltaTime;
 
     if (Messages.empty()) {
         s_container->text = "";

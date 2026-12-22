@@ -1,0 +1,5 @@
+# origem (no projeto) > destino (na pasta do jogo no celular)
+# troque SEUMOD pelo LOCAL_MODULE do Android.mk
+libs/arm64-v8a/libPoliceModSZK_64.so > mods/libPoliceModSZK_64.so
+libs/armeabi-v7a/libPoliceModSZK.so > mods/libPoliceModSZK.so
+GAME_FOLDER/mods > mods

@@ -221,7 +221,7 @@ void NearbyRobberySystem::ClearActive(bool fromAbort)
 
 void NearbyRobberySystem::Update()
 {
-    float dt = menuSZK ? (float)menuSZK->deltaTime : 50.0f;
+    float dt = menuSZK ? (float)g_deltaTime : 50.0f;
 
     // --- Ativo: logica de vitima / criminoso ---
     if (s_active)

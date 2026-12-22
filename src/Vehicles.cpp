@@ -25,7 +25,7 @@ Vehicle* Vehicles::RegisterVehicle(int ref)
         return NULL;
     }
 
-    auto ptr = menuSZK->GetCVehicleFromRef(ref);
+    auto ptr = GetVehicleFromRef(ref);
 
     auto veh = new Vehicle(ref, ptr);
     vehicles[ref] = veh;

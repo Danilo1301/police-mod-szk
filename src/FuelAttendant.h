@@ -19,7 +19,6 @@ inline int FUELNPC_WEAPON_ENABLED = 0; // abastecer_npc_arma_ativa (0/1)
 inline int FUELNPC_WEAPON_ID = 22;     // abastecer_npc_arma_id (ID do equipamento, ex.: 22 = 9mm)
 
 class IniReaderWriter;
-class IWindow;
 
 class FuelAttendant
 {

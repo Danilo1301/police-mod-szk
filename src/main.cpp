@@ -14,9 +14,8 @@ MYMODCFG(com.daniloszk.policemod, PoliceMod, MOD_VERSION, DaniloSZK / Twilight /
 #include "IMultiRemap.h"
 #include <mod/interface.h>
 
-#include "menucompat/MenuCompat.h"
+#include "ui/Box.h"
 
-IMenuSZK_v1* menuSZK = NULL;
 IMultiRemap* multiRemap = NULL;
 
 ModData* modData = new ModData("policeModSZK");
@@ -54,14 +53,12 @@ extern "C" void OnModLoad()
 {
     fileLog->Log("OnModLoad");
 
-    // 32 e 64 bits: o menuSZK_v2 e acessado pela camada de compatibilidade (src/menucompat/)
-    fileLog->Log("MenuCompat_Init: begin");
-    if (!MenuCompat_Init())
+    menuSZK = (mszk::IMenuSZK*)GetInterface("menuSZK_v2");
+    if (!menuSZK)
     {
         fileLog->Error("MenuSZK (menuSZK_v2) was not found");
         return;
     }
-    fileLog->Log("MenuCompat_Init: ok");
 
     // MultiRemap opcional — se nao estiver instalado, remap e ignorado
     loadInterface(&multiRemap, "MultiRemap");
@@ -76,12 +73,14 @@ extern "C" void OnModLoad()
 
     fileLog->Log("Initializing policeMod...");
 
-    if (menuSZK)
-    {
-        menuSZK->LogOnScreen(std::string("PoliceMod version: ") + modinfo->VersionString(), ScreenLogType::Special, VERY_LONG_TIME_MS);
-    }
+    menuSZK->LogOnScreen(std::string("PoliceMod version: ") + modinfo->VersionString(), ScreenLogType::Special, VERY_LONG_TIME_MS);
+    menuSZK->LogOnScreen("PoliceMod editors: ~y~CapTwilight007,", ScreenLogType::Special, VERY_LONG_TIME_MS);
+    menuSZK->LogOnScreen("~y~SAPMMODS, CORINGAHACKERTVOFICIAL, mglmagalhaesyt", ScreenLogType::Special, VERY_LONG_TIME_MS);
 
     policeMod->OnModLoad();
+
+    // depois do OnModLoad: o layout alterado no frame e aplicado no mesmo frame
+    menuSZK->onMenuProcess->Add([](unsigned int) { ui::Box::SyncAll(); });
 
     fileLog->Log("Mod loaded!");
 }
